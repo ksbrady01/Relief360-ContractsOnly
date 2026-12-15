@@ -1,0 +1,242 @@
+// Relief360 — SQLite Database Layer
+const Database = require('better-sqlite3');
+const path = require('path');
+
+const DB_PATH = process.env.DB_PATH || path.join(__dirname, 'relief360.db');
+const db = new Database(DB_PATH);
+
+// Enable WAL mode for better concurrent performance
+db.pragma('journal_mode = WAL');
+db.pragma('foreign_keys = ON');
+
+// ═══ SCHEMA ═══
+db.exec(`
+CREATE TABLE IF NOT EXISTS organizations (
+  id TEXT PRIMARY KEY,
+  name TEXT NOT NULL,
+  short_name TEXT NOT NULL,
+  created_at DATETIME DEFAULT CURRENT_TIMESTAMP
+);
+
+CREATE TABLE IF NOT EXISTS opportunities (
+  id TEXT PRIMARY KEY,
+  title TEXT NOT NULL,
+  agency TEXT,
+  service_type TEXT,
+  value REAL DEFAULT 0,
+  stage TEXT DEFAULT 'Qualification',
+  owner_initials TEXT,
+  owner_name TEXT,
+  org_id TEXT REFERENCES organizations(id),
+  readiness INTEGER DEFAULT 0,
+  risk TEXT DEFAULT 'Medium',
+  due_date TEXT,
+  naics TEXT,
+  solicitation TEXT,
+  notes TEXT,
+  created_at DATETIME DEFAULT CURRENT_TIMESTAMP,
+  updated_at DATETIME DEFAULT CURRENT_TIMESTAMP
+);
+
+CREATE TABLE IF NOT EXISTS contracts (
+  id TEXT PRIMARY KEY,
+  title TEXT NOT NULL,
+  customer TEXT,
+  org_id TEXT REFERENCES organizations(id),
+  owner_initials TEXT,
+  owner_name TEXT,
+  contract_type TEXT DEFAULT 'Government',
+  start_date TEXT,
+  end_date TEXT,
+  ceiling REAL DEFAULT 0,
+  funded REAL DEFAULT 0,
+  status TEXT DEFAULT 'Draft',
+  created_at DATETIME DEFAULT CURRENT_TIMESTAMP,
+  updated_at DATETIME DEFAULT CURRENT_TIMESTAMP
+);
+
+CREATE TABLE IF NOT EXISTS modifications (
+  id TEXT PRIMARY KEY,
+  contract_id TEXT REFERENCES contracts(id),
+  title TEXT NOT NULL,
+  description TEXT,
+  status TEXT DEFAULT 'Proposed',
+  mod_date TEXT,
+  changes TEXT, -- JSON array
+  created_at DATETIME DEFAULT CURRENT_TIMESTAMP
+);
+
+CREATE TABLE IF NOT EXISTS tasks (
+  id TEXT PRIMARY KEY,
+  title TEXT NOT NULL,
+  description TEXT,
+  priority TEXT DEFAULT 'Medium',
+  status TEXT DEFAULT 'To Do',
+  category TEXT DEFAULT 'Administrative',
+  owner_initials TEXT,
+  owner_name TEXT,
+  org_id TEXT REFERENCES organizations(id),
+  due_date TEXT,
+  related_ref TEXT,
+  related_type TEXT,
+  created_at DATETIME DEFAULT CURRENT_TIMESTAMP,
+  updated_at DATETIME DEFAULT CURRENT_TIMESTAMP
+);
+
+CREATE TABLE IF NOT EXISTS documents (
+  id TEXT PRIMARY KEY,
+  name TEXT NOT NULL,
+  doc_type TEXT,
+  category TEXT,
+  size TEXT,
+  owner_initials TEXT,
+  owner_name TEXT,
+  org_id TEXT REFERENCES organizations(id),
+  related_ref TEXT,
+  uploaded_at TEXT,
+  version TEXT DEFAULT '1.0',
+  status TEXT DEFAULT 'Draft',
+  created_at DATETIME DEFAULT CURRENT_TIMESTAMP
+);
+
+CREATE TABLE IF NOT EXISTS approvals (
+  id TEXT PRIMARY KEY,
+  title TEXT NOT NULL,
+  approval_type TEXT,
+  related_ref TEXT,
+  requestor_initials TEXT,
+  requestor_name TEXT,
+  request_date TEXT,
+  amount TEXT,
+  status TEXT DEFAULT 'Pending',
+  priority TEXT DEFAULT 'Medium',
+  description TEXT,
+  created_at DATETIME DEFAULT CURRENT_TIMESTAMP,
+  updated_at DATETIME DEFAULT CURRENT_TIMESTAMP
+);
+
+CREATE TABLE IF NOT EXISTS obligations (
+  id TEXT PRIMARY KEY,
+  title TEXT NOT NULL,
+  contract_id TEXT REFERENCES contracts(id),
+  due_date TEXT,
+  recurrence TEXT,
+  status TEXT DEFAULT 'Upcoming',
+  owner TEXT,
+  created_at DATETIME DEFAULT CURRENT_TIMESTAMP
+);
+
+CREATE TABLE IF NOT EXISTS audit_log (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  entity_type TEXT NOT NULL,
+  entity_id TEXT NOT NULL,
+  action TEXT NOT NULL,
+  changes TEXT, -- JSON
+  user_name TEXT DEFAULT 'System',
+  created_at DATETIME DEFAULT CURRENT_TIMESTAMP
+);
+`);
+
+// ═══ SEED DATA ═══
+function seedIfEmpty() {
+  const count = db.prepare('SELECT COUNT(*) as c FROM organizations').get().c;
+  if (count > 0) return;
+
+  console.log('  ✦ Seeding database...');
+
+  // Organizations
+  const insOrg = db.prepare('INSERT INTO organizations (id, name, short_name) VALUES (?, ?, ?)');
+  insOrg.run('o1', 'Relief Enterprise, Inc.', 'Relief Enterprise');
+  insOrg.run('o2', 'Relief Texas', 'Relief Texas');
+  insOrg.run('o3', 'Zlynx Enterprise', 'Zlynx Enterprise');
+
+  // Opportunities
+  const insOpp = db.prepare('INSERT INTO opportunities (id,title,agency,service_type,value,stage,owner_initials,owner_name,org_id,readiness,risk,due_date,naics,solicitation) VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?)');
+  const AG = ['GSA','DHS','VA','USACE','DoD','HHS','USDA','DOT'];
+  const SV = ['Janitorial Services','Facility Services','Grounds Maintenance','Facility Support','Facilities Ops & Maint.'];
+  const OW = [{i:'MC',n:'M. Carter'},{i:'AR',n:'A. Rodriguez'},{i:'JP',n:'J. Patel'},{i:'JR',n:'J. Rivera'},{i:'SP',n:'S. Patel'},{i:'RL',n:'R. Lawson'},{i:'EM',n:'E. Morgan'},{i:'JD',n:'J. Davis'}];
+  const STG = ['Qualification','Pursuit','Pre-Proposal','Proposal Development','Submitted'];
+  const titles = ['General Janitorial – Region 4','Facilities Ops & Maintenance','Grounds Maintenance – North','Janitorial – Federal Complex','Facility Support – Multi-Site','Janitorial – Southwest','Facilities Ops – Region 2','Grounds Maintenance – North','Janitorial – Region 5','Facility Support – East','Facility Services – Medical','Janitorial & Facility – HQ','Grounds Maintenance – Central','Janitorial Maintenance Svcs','Facility Support – West Coast','General Janitorial – Region 3','Building Maintenance – Midwest','Grounds & Exterior – SE','Janitorial – Installation A','Federal Facility Cleaning','Custodial – Region 1','Maintenance & Janitorial – B','Facility Services – Training','Grounds – Installation C'];
+  const vals = [4750000,3620000,2980000,2450000,1860000,1740000,1320000,1140000,1950000,1970000,1230000,1860000,3195000,150000,2100000,385000,265000,1680000,890000,1420000,760000,980000,1550000,670000];
+  const sa = [3,2,1,1,0,0,1,1,2,3,2,3,0,4,3,4,4,0,2,1,0,3,2,4];
+  const rd = [78,65,71,68,52,48,72,60,62,76,58,74,46,100,82,100,100,55,64,69,43,70,56,100];
+  const rk = [1,1,0,1,2,1,0,1,0,1,1,0,1,0,1,0,0,2,1,0,2,1,1,0];
+  const dd = ['2026-01-06','2026-01-08','2026-01-13','2026-01-16','2026-01-20','2026-02-02','2026-01-27','2026-02-03','2026-01-29','2026-01-22','2026-02-04','2026-01-26','2026-02-05','2025-12-29','2026-01-10','2025-12-18','2025-12-20','2026-02-10','2026-01-15','2026-02-01','2026-02-15','2026-01-30','2026-02-08','2025-12-15'];
+  const RK = ['Low','Medium','High'];
+  const orgs = ['o1','o2','o3'];
+
+  const insOppMany = db.transaction(() => {
+    titles.forEach((t, i) => {
+      insOpp.run(`OP-0${26431+i*46}`,t,AG[i%8],SV[i%5],vals[i],STG[sa[i]],OW[i%8].i,OW[i%8].n,orgs[i%3],rd[i],RK[rk[i]],dd[i],'561720',`SOL-2026-${1000+i}`);
+    });
+  });
+  insOppMany();
+
+  // Contracts
+  const insCon = db.prepare('INSERT INTO contracts (id,title,customer,org_id,owner_initials,owner_name,contract_type,start_date,end_date,ceiling,funded,status) VALUES (?,?,?,?,?,?,?,?,?,?,?,?)');
+  const CU = ['U.S. General Services Admin. (GSA)','U.S. Dept. of Veterans Affairs (VA)','U.S. Dept. of Homeland Security (DHS)','U.S. Army Corps of Engineers (USACE)','U.S. Dept. of Defense (DoD)','U.S. Dept. of HHS','U.S. Dept. of Agriculture (USDA)','U.S. Dept. of Transportation (DOT)'];
+  const contracts = [
+    ['FA-00127','Federal Janitorial Services',CU[0],'o1','MC','M. Carter','Government','2024-01-01','2026-12-31',3600000,2400000,'Active'],
+    ['FA-00131','Grounds Maintenance Services',CU[1],'o2','JR','J. Rivera','Government','2024-04-01','2026-09-30',1200000,600000,'Pending Approval'],
+    ['FA-00134','Facility Services Operations',CU[2],'o1','SP','S. Patel','Government','2025-01-01','2027-12-31',5000000,3750000,'Active'],
+    ['FA-00139','Janitorial & Facility Support',CU[6],'o3','RL','R. Lawson','Service Agreement','2023-07-01','2026-06-30',2000000,1200000,'Renewal Review'],
+    ['FA-00142','Grounds & Exterior Maint.',CU[7],'o3','EM','E. Morgan','Government','2024-01-01','2026-12-31',1800000,1440000,'Active'],
+    ['FA-00145','Building Custodial Services',CU[0],'o1','MC','M. Carter','Government','2025-04-01','2027-03-31',2800000,1900000,'Active'],
+    ['FA-00148','Facility Maint. – Region 3',CU[4],'o2','AR','A. Rodriguez','Subcontract','2024-09-01','2026-08-15',1500000,800000,'Pending Approval'],
+    ['FA-00151','Janitorial – Medical Center',CU[5],'o3','SP','S. Patel','Government','2024-12-01','2026-11-30',3200000,2100000,'Active'],
+    ['FA-00154','Grounds – Installation Site',CU[4],'o1','JP','J. Patel','Government','2025-07-01','2027-06-30',900000,450000,'Active'],
+    ['FA-00157','Exterior Maint. – Complex',CU[1],'o3','EM','E. Morgan','Service Agreement','2023-05-01','2026-04-30',1100000,880000,'Renewal Review'],
+  ];
+  const insConMany = db.transaction(() => { contracts.forEach(c => insCon.run(...c)); });
+  insConMany();
+
+  // Modifications
+  const insMod = db.prepare('INSERT INTO modifications (id,contract_id,title,description,status,mod_date,changes) VALUES (?,?,?,?,?,?,?)');
+  const mods = [
+    ['MOD-001','FA-00127','Incremental Funding','Added $600K funding for continued base year performance.','Applied','2024-06-15','[{"f":"Funded Amount","c":"$600,000","p":"$1,200,000","a":"accept"}]'],
+    ['MOD-002','FA-00127','Scope Adjustment','Added Building D to scope. Ceiling increased by $400K.','Applied','2025-01-10','[{"f":"Scope","c":"3 buildings","p":"4 buildings","a":"accept"},{"f":"Ceiling","c":"$3,200,000","p":"$3,600,000","a":"accept"}]'],
+    ['MOD-003','FA-00127','Key Personnel Change','Replaced PM due to reassignment. No cost impact.','Applied','2025-08-20','[{"f":"Project Manager","c":"T. Williams","p":"M. Carter","a":"accept"}]'],
+    ['MOD-004','FA-00127','Option Year 1 Exercise','Government exercises Option Year 1. Period extended 1 year, additional $180K obligated.','Proposed','2026-01-15','[{"f":"End Date","c":"31 Dec 2026","p":"31 Dec 2027","a":null},{"f":"Funded Amount","c":"$840,000","p":"$1,020,000","a":null},{"f":"Option Period","c":"Base Year","p":"Option Year 1","a":null}]'],
+    ['MOD-005','FA-00131','Initial Funding','Initial obligation of funds for base period.','Applied','2024-10-01','[{"f":"Funded Amount","c":"$0","p":"$600,000","a":"accept"}]'],
+    ['MOD-006','FA-00134','Base Period Funding','Incremental funding added for expanded operations.','Applied','2025-04-15','[{"f":"Funded Amount","c":"$2,000,000","p":"$3,750,000","a":"accept"}]'],
+    ['MOD-007','FA-00134','CLIN 003 Addition','Added emergency response CLIN. Ceiling adjusted.','Applied','2025-11-01','[{"f":"CLINs","c":"2 CLINs","p":"3 CLINs","a":"accept"},{"f":"Ceiling","c":"$4,500,000","p":"$5,000,000","a":"accept"}]'],
+  ];
+  const insModMany = db.transaction(() => { mods.forEach(m => insMod.run(...m)); });
+  insModMany();
+
+  // Tasks
+  const insTask = db.prepare('INSERT INTO tasks (id,title,description,priority,status,category,owner_initials,owner_name,org_id,due_date,related_ref,related_type) VALUES (?,?,?,?,?,?,?,?,?,?,?,?)');
+  const tasks = [
+    ['TSK-001','Complete Past Performance write-up','Draft 3 past performance citations for OP-026431 proposal.','High','In Progress','Proposal','MC','M. Carter','o1','2026-01-04','OP-026431','opp'],
+    ['TSK-002','Review amendment SOL-2026-1000','Review posted amendment for Region 4 solicitation.','Critical','To Do','Review','AR','A. Rodriguez','o1','2026-01-03','OP-026431','opp'],
+    ['TSK-003','Submit insurance certificate','Annual insurance certificate due for FA-00127.','Medium','To Do','Compliance','JD','J. Davis','o1','2026-03-01','FA-00127','con'],
+    ['TSK-004','Pricing volume – final review','Final review of pricing volume for Facilities Ops bid.','High','In Review','Proposal','JP','J. Patel','o1','2026-01-05','OP-026477','opp'],
+    ['TSK-005','MOD-004 approval routing','Route MOD-004 through contracting officer for approval.','Critical','In Progress','Contract','MC','M. Carter','o1','2026-01-20','FA-00127','con'],
+    ['TSK-006','Update staffing plan','Update staffing plan for Region 5 contract.','Medium','To Do','Deliverable','SP','S. Patel','o3','2026-01-31','FA-00151','con'],
+    ['TSK-007','Prepare renewal package','Compile renewal package for FA-00139.','High','In Progress','Contract','RL','R. Lawson','o3','2026-02-15','FA-00139','con'],
+    ['TSK-008','Quality inspection report','Conduct Q1 quality inspection at Federal Complex.','Medium','To Do','Deliverable','MC','M. Carter','o1','2026-02-15','FA-00127','con'],
+    ['TSK-009','Teaming agreement – USACE bid','Finalize teaming agreement for Grounds Maintenance opportunity.','High','In Review','Administrative','JP','J. Patel','o1','2026-01-10','OP-026523','opp'],
+    ['TSK-010','Monthly invoice – FA-00134','Prepare and submit December invoice.','Medium','Complete','Administrative','SP','S. Patel','o1','2025-12-31','FA-00134','con'],
+  ];
+  const insTaskMany = db.transaction(() => { tasks.forEach(t => insTask.run(...t)); });
+  insTaskMany();
+
+  // Obligations
+  const insObl = db.prepare('INSERT INTO obligations (id,title,contract_id,due_date,recurrence,status,owner) VALUES (?,?,?,?,?,?,?)');
+  [
+    ['OBL-001','Monthly Performance Report','FA-00127','2026-01-31','Monthly','Complete','M. Carter'],
+    ['OBL-002','Quality Control Inspection','FA-00127','2026-02-15','Quarterly','Upcoming','M. Carter'],
+    ['OBL-003','Annual Insurance Certificate','FA-00127','2026-03-01','Annual','Upcoming','J. Davis'],
+    ['OBL-004','Staffing Plan','FA-00134','2025-02-01','One-time','Complete','S. Patel'],
+    ['OBL-005','Renewal Decision Notice','FA-00139','2026-03-31','One-time','Overdue','R. Lawson'],
+  ].forEach(o => insObl.run(...o));
+
+  // Audit log entry
+  db.prepare('INSERT INTO audit_log (entity_type, entity_id, action, user_name) VALUES (?,?,?,?)').run('system','seed','Database seeded with demo data','System');
+
+  console.log('  ✦ Database seeded successfully');
+}
+
+seedIfEmpty();
+
+module.exports = db;

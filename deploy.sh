@@ -116,6 +116,26 @@ else
 fi
 cd "${APP_DIR}"
 
+# ── INSTALL NPM DEPENDENCIES ──
+info "Installing npm dependencies (SQLite)..."
+cd "${APP_DIR}"
+
+# Install build tools for better-sqlite3 native compilation
+if [[ "$PKG" == "apt" ]]; then
+  apt-get install -y -qq build-essential python3
+else
+  $INSTALL gcc gcc-c++ make python3 2>/dev/null || true
+fi
+
+npm install --production 2>&1 | tail -3
+log "Dependencies installed"
+
+# ── SERVER ALREADY IN REPO (server.js, db.js) ──
+# Skip creating server.js — it's now in the repo with SQLite support
+info "Server files found in repository"
+
+# Legacy cleanup — remove inline server if deploy.sh created one before
+if false; then
 # ── CREATE NODE SERVER ──
 info "Creating production server..."
 cat > "${APP_DIR}/server.js" << 'SERVEREOF'
@@ -163,7 +183,8 @@ SERVEREOF
 cat > "${APP_DIR}/package.json" << 'PKGEOF'
 {"name":"relief360","version":"1.0.0","main":"server.js","scripts":{"start":"node server.js"}}
 PKGEOF
-log "Server created"
+fi  # end of legacy if false block
+log "Server ready (SQLite database)"
 
 # ── PERMISSIONS ──
 chown -R ${USER}:${GROUP} "${APP_DIR}"

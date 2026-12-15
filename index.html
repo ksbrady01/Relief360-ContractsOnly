@@ -286,6 +286,29 @@ const I={
 // ═══ COUNTER HOOK ═══
 function useCtr(t,d=1200){const[c,setC]=useState(0);useEffect(()=>{let s=Date.now();const f=()=>{const p=Math.min((Date.now()-s)/d,1);setC(Math.round((1-Math.pow(1-p,4))*t));if(p<1)requestAnimationFrame(f)};requestAnimationFrame(f)},[t]);return c}
 
+// ═══ API DATA SERVICE ═══
+const API_BASE = '/api';
+const api = {
+  get: async (path) => { try { const r = await fetch(`${API_BASE}${path}`); if(!r.ok) throw new Error(r.status); return r.json(); } catch(e) { console.warn('API fallback:', e); return null; } },
+  post: async (path, data) => { try { const r = await fetch(`${API_BASE}${path}`, {method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(data)}); return r.json(); } catch(e) { console.warn('API error:', e); return null; } },
+  patch: async (path, data) => { try { const r = await fetch(`${API_BASE}${path}`, {method:'PATCH',headers:{'Content-Type':'application/json'},body:JSON.stringify(data)}); return r.json(); } catch(e) { console.warn('API error:', e); return null; } },
+  del: async (path) => { try { const r = await fetch(`${API_BASE}${path}`, {method:'DELETE'}); return r.json(); } catch(e) { console.warn('API error:', e); return null; } },
+};
+
+// Hook to load data from API with localStorage fallback
+function useApiData(path, fallback, deps=[]) {
+  const[data, setData] = useState(() => ls(path.replace(/\//g,'_'), fallback));
+  const[loaded, setLoaded] = useState(false);
+  useEffect(() => {
+    api.get(path).then(d => {
+      if (d && Array.isArray(d) && d.length > 0) { setData(d); setLoaded(true); }
+      else if (d && !Array.isArray(d)) { setData(d); setLoaded(true); }
+      else { setLoaded(true); } // Use fallback
+    });
+  }, deps);
+  return [data, setData, loaded];
+}
+
 // ═══ TOAST ═══
 function Toasts({ts,rm}){return <div className="fixed top-20 right-5 z-[100] space-y-2.5 max-w-sm">{ts.map(t=>(
   <div key={t.id} className={`flex items-center gap-3 px-5 py-3.5 rounded-2xl shadow-2xl border ${t.out?'toast-exit':'toast-enter'} ${t.type==='success'?'bg-emerald-50 border-emerald-200':'bg-blue-50 border-blue-200'}`} style={{backdropFilter:'blur(8px)'}}>
@@ -1332,6 +1355,14 @@ function App(){
   const[opps,sOp]=useState(()=>ls('opps',mkO()));
   const[cons,sCo]=useState(()=>ls('cons',mkC()));
   const[tasks,sTk]=useState(()=>ls('tasks',mkTasks()));
+  const[dbConnected,setDbC]=useState(false);
+
+  // Load from API on mount
+  useEffect(()=>{
+    api.get('/opportunities').then(d=>{if(d&&d.length){sOp(d.map(r=>({id:r.id,title:r.title,agency:r.agency,svc:r.service_type,value:r.value,stage:r.stage,owner:{i:r.owner_initials,n:r.owner_name},org:ORGS.find(o=>o.id===r.org_id)||ORGS[0],readiness:r.readiness,risk:r.risk,due:r.due_date,naics:r.naics,sol:r.solicitation,notes:r.notes||''})));setDbC(true)}});
+    api.get('/contracts').then(d=>{if(d&&d.length)sCo(d.map(r=>({id:r.id,title:r.title,cu:r.customer,org:ORGS.find(o=>o.id===r.org_id)||ORGS[0],ow:{i:r.owner_initials,n:r.owner_name},type:r.contract_type,start:r.start_date,end:r.end_date,ceil:r.ceiling,fund:r.funded,st:r.status})))});
+    api.get('/tasks').then(d=>{if(d&&d.length)sTk(d.map(r=>({id:r.id,title:r.title,desc:r.description,pri:r.priority,st:r.status,cat:r.category,owner:{i:r.owner_initials,n:r.owner_name},org:ORGS.find(o=>o.id===r.org_id)||ORGS[0],due:r.due_date,ref:r.related_ref,refType:r.related_type,created:r.created_at?.slice(0,10)})))});
+  },[]);
   const[orgF,sOrgF]=useState('all');
   const[pan,sPan]=useState(false);
   const[pk,sPk]=useState(0);
@@ -1341,12 +1372,12 @@ function App(){
 
   const go=useCallback(p=>{sPg(p);sPk(k=>k+1)},[]);
   const toast=useCallback((type,title,msg)=>{const id=Date.now();sTs(t=>[...t,{id,type,title,msg}]);setTimeout(()=>sTs(t=>t.map(x=>x.id===id?{...x,out:true}:x)),3500);setTimeout(()=>sTs(t=>t.filter(x=>x.id!==id)),4000)},[]);
-  const addOpp=useCallback(o=>sOp(p=>[o,...p]),[]);
-  const addCon=useCallback(c=>sCo(p=>[c,...p]),[]);
-  const updOpp=useCallback((id,u)=>sOp(p=>p.map(o=>o.id===id?{...o,...u}:o)),[]);
-  const updCon=useCallback((id,u)=>sCo(p=>p.map(c=>c.id===id?{...c,...u}:c)),[]);
-  const addTask=useCallback(t=>sTk(p=>[t,...p]),[]);
-  const updTask=useCallback((id,u)=>sTk(p=>p.map(t=>t.id===id?{...t,...u}:t)),[]);
+  const addOpp=useCallback(o=>{sOp(p=>[o,...p]);api.post('/opportunities',{id:o.id,title:o.title,agency:o.agency,service_type:o.svc,value:o.value,stage:o.stage,owner_initials:o.owner?.i,owner_name:o.owner?.n,org_id:o.org?.id,readiness:o.readiness,risk:o.risk,due_date:o.due,naics:o.naics,solicitation:o.sol,notes:o.notes})},[]);
+  const addCon=useCallback(c=>{sCo(p=>[c,...p]);api.post('/contracts',{id:c.id,title:c.title,customer:c.cu,org_id:c.org?.id,owner_initials:c.ow?.i,owner_name:c.ow?.n,contract_type:c.type,start_date:c.start,end_date:c.end,ceiling:c.ceil,funded:c.fund,status:c.st})},[]);
+  const updOpp=useCallback((id,u)=>{sOp(p=>p.map(o=>o.id===id?{...o,...u}:o));api.patch(`/opportunities/${id}`,u)},[]);
+  const updCon=useCallback((id,u)=>{sCo(p=>p.map(c=>c.id===id?{...c,...u}:c));api.patch(`/contracts/${id}`,u)},[]);
+  const addTask=useCallback(t=>{sTk(p=>[t,...p]);api.post('/tasks',{id:t.id,title:t.title,description:t.desc,priority:t.pri,status:t.st,category:t.cat,owner_initials:t.owner?.i,owner_name:t.owner?.n,org_id:t.org?.id,due_date:t.due,related_ref:t.ref,related_type:t.refType})},[]);
+  const updTask=useCallback((id,u)=>{sTk(p=>p.map(t=>t.id===id?{...t,...u}:t));const apiU={};if(u.st)apiU.status=u.st;if(u.pri)apiU.priority=u.pri;if(u.title)apiU.title=u.title;api.patch(`/tasks/${id}`,apiU)},[]);
 
   const ctx={pg,go,opps,cons,tasks,orgF,setOrgF:sOrgF,pan,setPan:sPan,toast,addOpp,addCon,updOpp,updCon,addTask,updTask};
   const showI=['Overview','Contracts','Bid Opportunities','Tasks','Approvals','Funding','Deliverables','Renewals','Modifications'].includes(pg);

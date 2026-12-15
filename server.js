@@ -1,0 +1,247 @@
+// Relief360 — Production Server with SQLite API
+const http = require('http');
+const fs = require('fs');
+const path = require('path');
+const db = require('./db');
+
+const PORT = process.env.PORT || 5000;
+const DIR = __dirname;
+const MIME = {'.html':'text/html; charset=utf-8','.css':'text/css','.js':'application/javascript','.json':'application/json','.png':'image/png','.jpg':'image/jpeg','.svg':'image/svg+xml','.ico':'image/x-icon','.woff2':'font/woff2'};
+
+function parseBody(req) {
+  return new Promise((resolve) => {
+    let body = '';
+    req.on('data', c => body += c);
+    req.on('end', () => { try { resolve(JSON.parse(body)); } catch { resolve({}); } });
+  });
+}
+
+function json(res, data, status = 200) {
+  res.writeHead(status, {'Content-Type':'application/json','Access-Control-Allow-Origin':'*'});
+  res.end(JSON.stringify(data));
+}
+
+function audit(type, id, action, changes) {
+  db.prepare('INSERT INTO audit_log (entity_type, entity_id, action, changes) VALUES (?,?,?,?)').run(type, id, action, JSON.stringify(changes));
+}
+
+const server = http.createServer(async (req, res) => {
+  // CORS
+  if (req.method === 'OPTIONS') {
+    res.writeHead(204, {'Access-Control-Allow-Origin':'*','Access-Control-Allow-Methods':'GET,POST,PUT,DELETE,PATCH','Access-Control-Allow-Headers':'Content-Type'});
+    return res.end();
+  }
+
+  const url = new URL(req.url, `http://${req.headers.host}`);
+  const p = url.pathname;
+  const method = req.method;
+
+  // ═══ API ROUTES ═══
+  if (p.startsWith('/api/')) {
+
+    // Health
+    if (p === '/api/health') return json(res, {status:'ok',app:'Relief360',uptime:process.uptime(),db:'connected',tables:db.prepare("SELECT COUNT(*) as c FROM sqlite_master WHERE type='table'").get().c});
+
+    // ── ORGANIZATIONS ──
+    if (p === '/api/organizations' && method === 'GET') {
+      return json(res, db.prepare('SELECT * FROM organizations ORDER BY name').all());
+    }
+
+    // ── OPPORTUNITIES ──
+    if (p === '/api/opportunities' && method === 'GET') {
+      return json(res, db.prepare('SELECT * FROM opportunities ORDER BY created_at DESC').all());
+    }
+    if (p === '/api/opportunities' && method === 'POST') {
+      const b = await parseBody(req);
+      const id = b.id || `OP-${Date.now() % 100000}`;
+      db.prepare('INSERT INTO opportunities (id,title,agency,service_type,value,stage,owner_initials,owner_name,org_id,readiness,risk,due_date,naics,solicitation,notes) VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)').run(id,b.title,b.agency,b.service_type,b.value||0,b.stage||'Qualification',b.owner_initials,b.owner_name,b.org_id,b.readiness||0,b.risk||'Medium',b.due_date,b.naics,b.solicitation,b.notes);
+      audit('opportunity',id,'created',b);
+      return json(res, {id,...b}, 201);
+    }
+    const oppMatch = p.match(/^\/api\/opportunities\/(.+)$/);
+    if (oppMatch && method === 'PUT') {
+      const b = await parseBody(req);
+      const id = oppMatch[1];
+      const sets = Object.keys(b).filter(k=>k!=='id').map(k=>`${k.replace(/([A-Z])/g,'_$1').toLowerCase()}=?`);
+      if (sets.length) {
+        db.prepare(`UPDATE opportunities SET ${sets.join(',')}, updated_at=CURRENT_TIMESTAMP WHERE id=?`).run(...Object.values(b).filter((_,i)=>Object.keys(b)[i]!=='id'), id);
+        audit('opportunity',id,'updated',b);
+      }
+      return json(res, db.prepare('SELECT * FROM opportunities WHERE id=?').get(id));
+    }
+    if (oppMatch && method === 'PATCH') {
+      const b = await parseBody(req); const id = oppMatch[1];
+      // Simple field updates
+      Object.entries(b).forEach(([k,v]) => {
+        const col = k === 'stage' ? 'stage' : k === 'readiness' ? 'readiness' : k === 'risk' ? 'risk' : k === 'value' ? 'value' : k === 'notes' ? 'notes' : k === 'owner_initials' ? 'owner_initials' : k === 'owner_name' ? 'owner_name' : null;
+        if (col) db.prepare(`UPDATE opportunities SET ${col}=?, updated_at=CURRENT_TIMESTAMP WHERE id=?`).run(v, id);
+      });
+      audit('opportunity',id,'patched',b);
+      return json(res, db.prepare('SELECT * FROM opportunities WHERE id=?').get(id));
+    }
+    if (oppMatch && method === 'DELETE') {
+      const id = oppMatch[1];
+      db.prepare('DELETE FROM opportunities WHERE id=?').run(id);
+      audit('opportunity',id,'deleted',{});
+      return json(res, {deleted:true});
+    }
+
+    // ── CONTRACTS ──
+    if (p === '/api/contracts' && method === 'GET') {
+      return json(res, db.prepare('SELECT * FROM contracts ORDER BY created_at DESC').all());
+    }
+    if (p === '/api/contracts' && method === 'POST') {
+      const b = await parseBody(req);
+      const id = b.id || `FA-00${300+Math.floor(Math.random()*700)}`;
+      db.prepare('INSERT INTO contracts (id,title,customer,org_id,owner_initials,owner_name,contract_type,start_date,end_date,ceiling,funded,status) VALUES (?,?,?,?,?,?,?,?,?,?,?,?)').run(id,b.title,b.customer,b.org_id,b.owner_initials,b.owner_name,b.contract_type||'Government',b.start_date,b.end_date,b.ceiling||0,b.funded||0,b.status||'Draft');
+      audit('contract',id,'created',b);
+      return json(res, {id,...b}, 201);
+    }
+    const conMatch = p.match(/^\/api\/contracts\/(.+)$/);
+    if (conMatch && method === 'PATCH') {
+      const b = await parseBody(req); const id = conMatch[1];
+      Object.entries(b).forEach(([k,v]) => {
+        const col = {status:'status',funded:'funded',ceiling:'ceiling',end_date:'end_date',start_date:'start_date',title:'title',customer:'customer',owner_initials:'owner_initials',owner_name:'owner_name'}[k];
+        if (col) db.prepare(`UPDATE contracts SET ${col}=?, updated_at=CURRENT_TIMESTAMP WHERE id=?`).run(v, id);
+      });
+      audit('contract',id,'patched',b);
+      return json(res, db.prepare('SELECT * FROM contracts WHERE id=?').get(id));
+    }
+
+    // ── MODIFICATIONS ──
+    if (p === '/api/modifications' && method === 'GET') {
+      return json(res, db.prepare('SELECT * FROM modifications ORDER BY mod_date DESC').all());
+    }
+    const modByContract = p.match(/^\/api\/contracts\/(.+)\/modifications$/);
+    if (modByContract && method === 'GET') {
+      return json(res, db.prepare('SELECT * FROM modifications WHERE contract_id=? ORDER BY mod_date').all(modByContract[1]));
+    }
+    if (p === '/api/modifications' && method === 'POST') {
+      const b = await parseBody(req);
+      const id = b.id || `MOD-${Date.now() % 10000}`;
+      db.prepare('INSERT INTO modifications (id,contract_id,title,description,status,mod_date,changes) VALUES (?,?,?,?,?,?,?)').run(id,b.contract_id,b.title,b.description,b.status||'Proposed',b.mod_date,JSON.stringify(b.changes||[]));
+      audit('modification',id,'created',b);
+      return json(res, {id,...b}, 201);
+    }
+    const modMatch = p.match(/^\/api\/modifications\/(.+)$/);
+    if (modMatch && method === 'PATCH') {
+      const b = await parseBody(req); const id = modMatch[1];
+      if (b.status) db.prepare('UPDATE modifications SET status=? WHERE id=?').run(b.status, id);
+      if (b.changes) db.prepare('UPDATE modifications SET changes=? WHERE id=?').run(JSON.stringify(b.changes), id);
+      audit('modification',id,'patched',b);
+      return json(res, db.prepare('SELECT * FROM modifications WHERE id=?').get(id));
+    }
+
+    // ── TASKS ──
+    if (p === '/api/tasks' && method === 'GET') {
+      return json(res, db.prepare('SELECT * FROM tasks ORDER BY created_at DESC').all());
+    }
+    if (p === '/api/tasks' && method === 'POST') {
+      const b = await parseBody(req);
+      const id = b.id || `TSK-${Date.now() % 10000}`;
+      db.prepare('INSERT INTO tasks (id,title,description,priority,status,category,owner_initials,owner_name,org_id,due_date,related_ref,related_type) VALUES (?,?,?,?,?,?,?,?,?,?,?,?)').run(id,b.title,b.description,b.priority||'Medium',b.status||'To Do',b.category||'Administrative',b.owner_initials,b.owner_name,b.org_id,b.due_date,b.related_ref,b.related_type);
+      audit('task',id,'created',b);
+      return json(res, {id,...b}, 201);
+    }
+    const taskMatch = p.match(/^\/api\/tasks\/(.+)$/);
+    if (taskMatch && method === 'PATCH') {
+      const b = await parseBody(req); const id = taskMatch[1];
+      Object.entries(b).forEach(([k,v]) => {
+        const col = {status:'status',priority:'priority',title:'title',description:'description',due_date:'due_date',category:'category',owner_initials:'owner_initials',owner_name:'owner_name'}[k];
+        if (col) db.prepare(`UPDATE tasks SET ${col}=?, updated_at=CURRENT_TIMESTAMP WHERE id=?`).run(v, id);
+      });
+      audit('task',id,'patched',b);
+      return json(res, db.prepare('SELECT * FROM tasks WHERE id=?').get(id));
+    }
+    if (taskMatch && method === 'DELETE') {
+      db.prepare('DELETE FROM tasks WHERE id=?').run(taskMatch[1]);
+      return json(res, {deleted:true});
+    }
+
+    // ── DOCUMENTS ──
+    if (p === '/api/documents' && method === 'GET') {
+      return json(res, db.prepare('SELECT * FROM documents ORDER BY uploaded_at DESC').all());
+    }
+
+    // ── APPROVALS ──
+    if (p === '/api/approvals' && method === 'GET') {
+      return json(res, db.prepare('SELECT * FROM approvals ORDER BY request_date DESC').all());
+    }
+    const aprMatch = p.match(/^\/api\/approvals\/(.+)$/);
+    if (aprMatch && method === 'PATCH') {
+      const b = await parseBody(req); const id = aprMatch[1];
+      if (b.status) db.prepare('UPDATE approvals SET status=?, updated_at=CURRENT_TIMESTAMP WHERE id=?').run(b.status, id);
+      audit('approval',id,'patched',b);
+      return json(res, db.prepare('SELECT * FROM approvals WHERE id=?').get(id));
+    }
+
+    // ── OBLIGATIONS ──
+    if (p === '/api/obligations' && method === 'GET') {
+      const cid = url.searchParams.get('contract_id');
+      return json(res, cid ? db.prepare('SELECT * FROM obligations WHERE contract_id=?').all(cid) : db.prepare('SELECT * FROM obligations').all());
+    }
+
+    // ── AUDIT LOG ──
+    if (p === '/api/audit' && method === 'GET') {
+      const entity = url.searchParams.get('entity_id');
+      return json(res, entity ? db.prepare('SELECT * FROM audit_log WHERE entity_id=? ORDER BY created_at DESC LIMIT 50').all(entity) : db.prepare('SELECT * FROM audit_log ORDER BY created_at DESC LIMIT 100').all());
+    }
+
+    // ── DASHBOARD STATS ──
+    if (p === '/api/dashboard' && method === 'GET') {
+      const orgId = url.searchParams.get('org_id');
+      const where = orgId && orgId !== 'all' ? `WHERE org_id='${orgId}'` : '';
+      const stages = ['Qualification','Pursuit','Pre-Proposal','Proposal Development','Submitted'];
+      const stageQ = stages.map(s => `'${s}'`).join(',');
+
+      return json(res, {
+        pipeline: db.prepare(`SELECT COALESCE(SUM(value),0) as v FROM opportunities ${where ? where + ' AND' : 'WHERE'} stage IN (${stageQ})`).get().v,
+        activeBids: db.prepare(`SELECT COUNT(*) as c FROM opportunities ${where ? where + ' AND' : 'WHERE'} stage IN (${stageQ})`).get().c,
+        activeContracts: db.prepare(`SELECT COUNT(*) as c FROM contracts ${where ? where + ' AND' : 'WHERE'} status='Active'`).get().c,
+        totalCeiling: db.prepare(`SELECT COALESCE(SUM(ceiling),0) as v FROM contracts ${where}`).get().v,
+        totalFunded: db.prepare(`SELECT COALESCE(SUM(funded),0) as v FROM contracts ${where}`).get().v,
+        pendingApprovals: db.prepare(`SELECT COUNT(*) as c FROM contracts ${where ? where + ' AND' : 'WHERE'} status='Pending Approval'`).get().c,
+        renewalReview: db.prepare(`SELECT COUNT(*) as c FROM contracts ${where ? where + ' AND' : 'WHERE'} status='Renewal Review'`).get().c,
+        openTasks: db.prepare(`SELECT COUNT(*) as c FROM tasks ${where ? where + ' AND' : 'WHERE'} status != 'Complete'`).get().c,
+        overdueTasks: db.prepare(`SELECT COUNT(*) as c FROM tasks ${where ? where + ' AND' : 'WHERE'} status != 'Complete' AND due_date < date('now')`).get().c,
+      });
+    }
+
+    return json(res, {error:'Not found'}, 404);
+  }
+
+  // ═══ HEALTH CHECK ═══
+  if (p === '/health') return json(res, {status:'ok',app:'Relief360',uptime:process.uptime(),db:'connected'});
+
+  // ═══ STATIC FILES ═══
+  let fp = path.join(DIR, p === '/' ? '/index.html' : p.split('?')[0]);
+  if (!fp.startsWith(DIR)) { res.writeHead(403); return res.end('Forbidden'); }
+  const ext = path.extname(fp).toLowerCase();
+  fs.readFile(fp, (err, data) => {
+    if (err) {
+      fs.readFile(path.join(DIR, 'index.html'), (e2, idx) => {
+        if (e2) { res.writeHead(500); return res.end('Error'); }
+        res.writeHead(200, {'Content-Type':'text/html; charset=utf-8','Cache-Control':'no-cache'});
+        res.end(idx);
+      });
+      return;
+    }
+    res.writeHead(200, {
+      'Content-Type': MIME[ext]||'application/octet-stream',
+      'Cache-Control': ext==='.html' ? 'no-cache' : 'public, max-age=31536000',
+      'X-Content-Type-Options':'nosniff','X-Frame-Options':'SAMEORIGIN',
+    });
+    res.end(data);
+  });
+});
+
+server.listen(PORT, '0.0.0.0', () => {
+  console.log(`\n  ✦ Relief360 Production Server`);
+  console.log(`  ✦ http://0.0.0.0:${PORT}`);
+  console.log(`  ✦ Database: SQLite (relief360.db)`);
+  console.log(`  ✦ API: /api/*`);
+  console.log(`  ✦ PID: ${process.pid} | ${new Date().toISOString()}\n`);
+});
+
+process.on('SIGTERM', () => { db.close(); server.close(() => process.exit(0)); });
+process.on('SIGINT', () => { db.close(); server.close(() => process.exit(0)); });
