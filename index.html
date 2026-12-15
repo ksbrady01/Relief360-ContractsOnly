@@ -491,7 +491,7 @@ function Intel(){
   insights.push({c:'blue',t:'MOD-004 Awaiting Review',d:'Option Year 1 exercise for FA-00127. End date extension and $180K funding increase proposed.',a:'Review changes',act:()=>go('Modification Review'),
     items:[{id:'MOD-004',title:'Option Year 1 Exercise',sub:'FA-00127 · End date extension to Dec 2027 · $180K increase',badge:'Proposed',bc:'#3B82F6',nav:()=>go('Modification Review')}]});
 
-  const suggested=pg==='Bid Opportunities'?['Which bids need attention this week?','What are the highest value opportunities?','Show me high-risk bids']:pg==='Contracts'?['Which contracts have upcoming renewals?','Show funding status across contracts','Any pending approvals?']:pg==='Tasks'?['What are my critical tasks?','Show overdue items','Summarize my workload']:['Give me a status overview','What needs attention today?','Show upcoming deadlines'];
+  const suggested=pg==='Bid Opportunities'?['Which bids need attention this week?','What are the highest value opportunities?','Show me high-risk bids','Any email changes detected?']:pg==='Contracts'?['Which contracts have upcoming renewals?','Show funding status across contracts','Any pending approvals?','Check inbox for contract changes']:pg==='Tasks'?['What are my critical tasks?','Show overdue items','Summarize my workload']:['Give me a status overview','What needs attention today?','Show upcoming deadlines','Check email for contract changes'];
 
   const ask=(question)=>{
     setQ('');setThinking(true);
@@ -523,8 +523,12 @@ function Intel(){
       } else if(ql.includes('workload')||ql.includes('my')){
         const myTasks=tasks.filter(t=>t.st!=='Complete');
         answer=`Open workload: ${myTasks.length} tasks\n\n${myTasks.slice(0,6).map(t=>`• ${t.id}: [${t.pri}] ${t.title} — due ${fD(t.due)}`).join('\n')}\n\n${myTasks.filter(t=>t.pri==='Critical').length} critical, ${myTasks.filter(t=>new Date(t.due)<new Date()).length} overdue.`;
+      } else if(ql.includes('email')||ql.includes('inbox')||ql.includes('staging')||ql.includes('monitor')){
+        const pc=staged.filter(s=>s.st==='pending');
+        answer=pc.length>0?`📧 Email Monitor found ${pc.length} pending change${pc.length>1?'s':''}:\n\n${pc.map(s=>`• ${s.id}: ${s.subject}\n  From: ${s.from} · ${s.detected}\n  Contract: ${s.con} · ${s.changes.length} change(s)`).join('\n\n')}\n\nOpen the staging area (bell icon) to review and push changes.`:`📧 No pending email changes detected.\n\nClick "Scan Now" in the staging area to check for new emails. The monitor checks for:\n• Modification notices\n• Funding/payment changes\n• Option year exercises\n• Rate adjustments`;
+        setShowStaging(true);
       } else {
-        answer=`Based on current data:\n\n• ${opps.filter(o=>STG.includes(o.stage)).length} active opportunities in pipeline\n• ${cons.length} contracts under management\n• ${tasks.filter(t=>t.st!=='Complete').length} open tasks\n• ${overdue.length} overdue items\n\nAsk me about: bids, contracts, tasks, deadlines, funding, or status overview.`;
+        answer=`Based on current data:\n\n• ${opps.filter(o=>STG.includes(o.stage)).length} active opportunities in pipeline\n• ${cons.length} contracts under management\n• ${tasks.filter(t=>t.st!=='Complete').length} open tasks\n• ${overdue.length} overdue items\n• 📧 ${staged.filter(s=>s.st==='pending').length} email changes in staging\n\nAsk me about: bids, contracts, tasks, deadlines, funding, emails, or status overview.`;
       }
       // Build links from referenced data
       const links=[];
@@ -550,11 +554,31 @@ function Intel(){
   const dClrs={red:'text-red-700',amber:'text-amber-700',blue:'text-blue-700',teal:'text-teal-700'};
   const aClrs={red:'text-red-600',amber:'text-amber-600',blue:'text-blue-600',teal:'text-teal-600'};
 
+  // Email Monitor & Staging Area
+  const[showStaging,setShowStaging]=useState(false);
+  const[staged,setStaged]=useState([
+    {id:'STG-001',type:'mod',from:'contracting.officer@gsa.gov',subject:'MOD-005 Funding Increase — FA-00127',con:'FA-00127',detected:'2 hours ago',changes:[{f:'Funded Amount',old:'$1,530,000',nw:'$1,710,000'},{f:'Period of Performance',old:'Dec 2026',nw:'Jun 2027'}],st:'pending',pri:'high'},
+    {id:'STG-002',type:'money',from:'finance@usace.army.mil',subject:'Re: Payment Schedule Update — FA-00134',con:'FA-00134',detected:'4 hours ago',changes:[{f:'Q2 Payment',old:'$425,000',nw:'$450,000'},{f:'Payment Date',old:'Mar 31',nw:'Apr 15'}],st:'pending',pri:'medium'},
+    {id:'STG-003',type:'mod',from:'co.region4@gsa.gov',subject:'Option Year 2 Exercise Notice — FA-00131',con:'FA-00131',detected:'Yesterday',changes:[{f:'Option Year',old:'Year 1',nw:'Year 2'},{f:'Ceiling',old:'$1,200,000',nw:'$1,440,000'},{f:'End Date',old:'Jun 2026',nw:'Jun 2027'}],st:'pending',pri:'high'},
+    {id:'STG-004',type:'money',from:'accounts@usda.gov',subject:'Invoice Adjustment — FA-00142',con:'FA-00142',detected:'Yesterday',changes:[{f:'Monthly Rate',old:'$75,000',nw:'$78,500'}],st:'pending',pri:'low'},
+  ]);
+  const[scanning,setScanning]=useState(false);
+  const scanEmail=()=>{setScanning(true);setTimeout(()=>{setScanning(false);toast('success','Email Scan Complete',`${staged.filter(s=>s.st==='pending').length} items in staging area`)},2000)};
+  const pushChange=(id)=>{setStaged(staged.map(s=>s.id===id?{...s,st:'applied'}:s));toast('success','Applied',`${id} changes pushed to contract`)};
+  const dismissChange=(id)=>{setStaged(staged.map(s=>s.id===id?{...s,st:'dismissed'}:s));toast('info','Dismissed',`${id} removed from staging`)};
+  const pendingCount=staged.filter(s=>s.st==='pending').length;
+
   return <div className="w-[340px] bg-white border-l border-slate-200 flex flex-col overflow-hidden" style={{animation:'slideRight .45s var(--spring) both'}}>
     {/* Header */}
     <div className="flex items-center justify-between px-5 py-3.5 border-b border-slate-100 shrink-0">
       <div className="flex items-center gap-2.5"><div className="w-9 h-9 rounded-xl bg-gradient-to-br from-blue-500 to-indigo-600 flex items-center justify-center shadow-md shadow-blue-500/20" style={{animation:'float 3s ease-in-out infinite'}}><I.Star c="white" s={18}/></div><span className="font-black text-[16px] text-slate-800">Relief Intelligence</span></div>
-      <button onClick={()=>setPan(true)} className="w-8 h-8 rounded-xl bg-slate-100 flex items-center justify-center hover:bg-slate-200 hover:rotate-90 transition-all"><I.X c="#94A3B8" s={14}/></button>
+      <div className="flex items-center gap-1.5">
+        <button onClick={()=>setShowStaging(!showStaging)} className={`relative w-8 h-8 rounded-xl flex items-center justify-center transition-all ${showStaging?'bg-royal-500 text-white':'bg-slate-100 hover:bg-slate-200'}`} title="Email Monitor & Staging">
+          <I.Bell c={showStaging?'white':'#64748B'} s={14}/>
+          {pendingCount>0&&<span className="absolute -top-1 -right-1 w-5 h-5 bg-red-500 rounded-full text-[9px] font-black text-white flex items-center justify-center border-2 border-white" style={{animation:'pulse 2s infinite'}}>{pendingCount}</span>}
+        </button>
+        <button onClick={()=>setPan(true)} className="w-8 h-8 rounded-xl bg-slate-100 flex items-center justify-center hover:bg-slate-200 hover:rotate-90 transition-all"><I.X c="#94A3B8" s={14}/></button>
+      </div>
     </div>
 
     {/* Scrollable body */}
@@ -573,6 +597,48 @@ function Intel(){
           </div>
         </div>)}
         {thinking&&<div className="flex justify-start fu"><div className="bg-slate-100 rounded-2xl px-4 py-3 flex items-center gap-2"><span className="w-2 h-2 rounded-full bg-slate-400" style={{animation:'pulse 1s infinite'}}></span><span className="w-2 h-2 rounded-full bg-slate-400" style={{animation:'pulse 1s infinite .2s'}}></span><span className="w-2 h-2 rounded-full bg-slate-400" style={{animation:'pulse 1s infinite .4s'}}></span></div></div>}
+      </div>}
+
+      {/* Email Monitor Staging Area */}
+      {showStaging&&<div className="px-4 py-3 border-b border-slate-100">
+        <div className="flex items-center justify-between mb-3">
+          <span className="text-[11px] font-black text-slate-400 uppercase tracking-widest">Email Monitor — Staging Area</span>
+          <button onClick={scanEmail} disabled={scanning} className={`px-2.5 py-1 rounded-lg text-[11px] font-black flex items-center gap-1 ${scanning?'bg-slate-100 text-slate-400':'bg-royal-500 text-white btn-spring'}`}>{scanning?<><span className="w-3 h-3 border-2 border-slate-300 border-t-slate-500 rounded-full animate-spin"></span>Scanning...</>:<><I.Search c="white" s={10}/>Scan Now</>}</button>
+        </div>
+        {pendingCount>0&&<div className="p-2.5 rounded-xl bg-amber-50 border border-amber-200 mb-3 fu"><p className="text-[12px] font-black text-amber-800">📧 {pendingCount} email{pendingCount>1?'s':''} detected with contract changes</p><p className="text-[11px] text-amber-600 font-semibold">Review below and push approved changes to the system</p></div>}
+        <div className="space-y-2.5">{staged.filter(s=>s.st==='pending').map((s,i)=>{
+          const[exp,setExp]=useState(false);
+          return <div key={s.id} className="rounded-xl border overflow-hidden fu" style={{borderColor:s.pri==='high'?'#FCA5A540':s.pri==='medium'?'#FDE68A60':'#E2E8F040',animationDelay:`${i*.05}s`}}>
+            <div className="p-3 cursor-pointer" onClick={()=>setExp(!exp)}>
+              <div className="flex items-center gap-2 mb-1">
+                <span className={`w-7 h-7 rounded-lg flex items-center justify-center ${s.type==='mod'?'bg-purple-100':'bg-emerald-100'}`}><span className="text-[8px] font-black" style={{color:s.type==='mod'?'#7C3AED':'#059669'}}>{s.type==='mod'?'MOD':'$$$'}</span></span>
+                <span className="text-[13px] font-black text-slate-800 flex-1 truncate">{s.subject}</span>
+                <span className={`px-1.5 py-0.5 rounded text-[9px] font-black ${s.pri==='high'?'bg-red-100 text-red-700':s.pri==='medium'?'bg-amber-100 text-amber-700':'bg-slate-100 text-slate-600'}`}>{s.pri}</span>
+                <svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="#94A3B8" strokeWidth="3" strokeLinecap="round" className={`transition-transform ${exp?'rotate-180':''}`}><polyline points="6 9 12 15 18 9"/></svg>
+              </div>
+              <div className="flex items-center gap-2 text-[11px] text-slate-500 font-semibold"><span>From: {s.from}</span><span>·</span><span>{s.detected}</span><span>·</span><span className="text-royal-500 font-black">{s.con}</span></div>
+            </div>
+            {exp&&<div className="px-3 pb-3 pt-1 border-t border-slate-100" style={{animation:'fadeUp .2s var(--smooth) both'}}>
+              <h5 className="text-[11px] font-black text-slate-400 uppercase tracking-widest mb-2">Detected Changes</h5>
+              <div className="space-y-1.5 mb-3">{s.changes.map((ch,ci)=><div key={ci} className="flex items-center gap-2 text-[12px] p-2 rounded-lg bg-slate-50">
+                <span className="font-bold text-slate-600 w-28">{ch.f}</span>
+                <span className="line-through text-red-400 font-semibold">{ch.old}</span>
+                <span className="text-slate-400">→</span>
+                <span className="font-black text-emerald-600">{ch.nw}</span>
+              </div>)}</div>
+              <div className="flex gap-2">
+                <button onClick={e=>{e.stopPropagation();pushChange(s.id)}} className="flex-1 py-2 rounded-xl text-[12px] font-black bg-emerald-500 text-white btn-spring shadow-md shadow-emerald-500/15 flex items-center justify-center gap-1"><I.Check s={12} c="white"/>Push Changes</button>
+                <button onClick={e=>{e.stopPropagation();dismissChange(s.id)}} className="flex-1 py-2 rounded-xl text-[12px] font-black bg-slate-100 text-slate-600 hover:bg-slate-200">Dismiss</button>
+              </div>
+            </div>}
+          </div>})}
+        {staged.filter(s=>s.st==='applied').length>0&&<div className="mt-2 pt-2 border-t border-slate-100">
+          <span className="text-[11px] font-black text-slate-400 uppercase tracking-widest block mb-2">Recently Applied</span>
+          {staged.filter(s=>s.st==='applied').map((s,i)=><div key={i} className="flex items-center gap-2 p-2 rounded-lg bg-emerald-50 mb-1">
+            <I.Check s={12} c="#10B981"/><span className="text-[12px] font-bold text-emerald-800 flex-1 truncate">{s.subject}</span><span className="text-[10px] text-emerald-600 font-semibold">{s.con}</span>
+          </div>)}
+        </div>}
+        {staged.filter(s=>s.st==='pending').length===0&&staged.filter(s=>s.st==='applied').length===0&&<div className="text-center py-4"><p className="text-[13px] text-slate-400 font-bold">No pending changes</p><p className="text-[11px] text-slate-400 mt-1">Click "Scan Now" to check for new emails</p></div>}
       </div>}
 
       {/* Insights */}
