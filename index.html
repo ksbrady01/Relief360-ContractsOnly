@@ -745,6 +745,11 @@ function BidOpps(){
   const[sel,setSel]=useState(null);const[modal,setModal]=useState(false);const[det,setDet]=useState(null);const[awardM,setAwardM]=useState(null);
   const[importM,setImportM]=useState(false);const[calM,setCalM]=useState(false);const[assessM,setAssessM]=useState(false);const[propM,setPropM]=useState(false);
   const[fO,sO]=useState('all');const[fW,sW]=useState('all');const[fA,sA]=useState('all');
+  const[dragId,setDragId]=useState(null);const[dragOver,setDragOver]=useState(null);
+  const onDS=(e,o)=>{setDragId(o.id);e.dataTransfer.effectAllowed='move';e.dataTransfer.setData('text/plain',o.id)};
+  const onDE=(e,stg)=>{e.preventDefault();e.dataTransfer.dropEffect='move';setDragOver(stg)};
+  const onDrop=(e,stg)=>{e.preventDefault();setDragOver(null);if(dragId){const o=opps.find(x=>x.id===dragId);if(o&&o.stage!==stg){updOpp(o.id,{stage:stg});toast('success','Stage Updated',`"${o.title}" → ${stg}`)}}setDragId(null)};
+  const onDEnd=()=>{setDragId(null);setDragOver(null)};
   let fo=opps.filter(o=>STG.includes(o.stage));
   if(orgF!=='all')fo=fo.filter(o=>o.org.id===orgF);if(fO!=='all')fo=fo.filter(o=>o.org.id===fO);if(fW!=='all')fo=fo.filter(o=>o.owner.i===fW);if(fA!=='all')fo=fo.filter(o=>o.agency===fA);
   const mv=(opp,d)=>{const i2=STG.indexOf(opp.stage)+d;if(i2>=0&&i2<STG.length){updOpp(opp.id,{stage:STG[i2]});toast('success','Stage Updated',`Moved to ${STG[i2]}`)}};
@@ -760,9 +765,11 @@ function BidOpps(){
       <div><span className="text-[10px] font-black text-slate-400 uppercase tracking-widest block mb-1.5">Agency</span><select className="field-fancy min-w-[100px]" value={fA} onChange={e=>sA(e.target.value)}><option value="all">All</option>{AG.map(a=><option key={a} value={a}>{a}</option>)}</select></div>
       <button onClick={()=>{sO('all');sW('all');sA('all')}} className="text-[13px] text-royal-500 font-black hover:text-royal-700 pb-2 transition-colors">Clear</button>
     </div>
-    <div className="flex gap-3 overflow-x-auto pb-3 flex-1">{STG.map((stg,si)=>{const so=fo.filter(o=>o.stage===stg);const sv2=so.reduce((s,o)=>s+o.value,0);return <div key={stg} className="flex-1 min-w-[240px] flex flex-col" style={{animation:`stageSlide .45s var(--spring) ${.1+si*.07}s both`}}>
+    <div className="flex gap-3 overflow-x-auto pb-3 flex-1">{STG.map((stg,si)=>{const so=fo.filter(o=>o.stage===stg);const sv2=so.reduce((s,o)=>s+o.value,0);return <div key={stg} className="flex-1 min-w-[240px] flex flex-col" style={{animation:`stageSlide .45s var(--spring) ${.1+si*.07}s both`}} onDragOver={e=>onDE(e,stg)} onDragLeave={()=>setDragOver(null)} onDrop={e=>onDrop(e,stg)}>
       <div className="rounded-t-xl px-3.5 py-2.5" style={{background:`linear-gradient(135deg,${SC[stg]},${SC[stg]}cc)`}}><div className="text-white font-black text-[15px]">{stg}</div><div className="text-white/80 text-[13px] font-bold">{so.length} Opps | {fmt(sv2)}</div></div>
-      <div className="flex-1 bg-slate-50/80 rounded-b-xl p-2 space-y-2 overflow-y-auto" style={{maxHeight:'calc(100vh - 380px)'}}>{so.map((opp,i)=><div key={opp.id} onClick={()=>setDet(opp)} className={`kcard2 bg-white rounded-xl p-3.5 shadow-sm border cursor-pointer ${det?.id===opp.id?'sel2 border-royal-400':'border-slate-100'}`} style={{animation:`cardEnter .4s var(--spring) ${.15+si*.05+i*.04}s both`,perspective:'600px'}}>
+      <div className={`flex-1 rounded-b-xl p-2 space-y-2 overflow-y-auto transition-all duration-300 ${dragOver===stg?'bg-blue-50 ring-2 ring-blue-300 ring-inset scale-[1.01]':'bg-slate-50/80'}`} style={{maxHeight:'calc(100vh - 380px)'}}>
+        {so.length===0&&dragOver===stg&&<div className="text-center py-8 text-[13px] font-bold text-blue-400">Drop here to move to {stg}</div>}
+        {so.map((opp,i)=><div key={opp.id} draggable onDragStart={e=>onDS(e,opp)} onDragEnd={onDEnd} onClick={()=>setDet(opp)} className={`kcard2 bg-white rounded-xl p-3.5 shadow-sm border cursor-grab active:cursor-grabbing transition-all duration-200 ${dragId===opp.id?'opacity-40 scale-95 rotate-1':''} ${det?.id===opp.id?'sel2 border-royal-400':'border-slate-100'}`} style={{animation:`cardEnter .4s var(--spring) ${.15+si*.05+i*.04}s both`,perspective:'600px'}}>
         <div className="font-black text-[15px] text-slate-800 mb-0.5 leading-tight">{opp.title}</div>
         <div className="text-[13px] text-slate-500 font-bold mb-2">{opp.agency}</div>
         <div className="flex items-center gap-2 text-[12px] text-slate-500 mb-2"><I.Cal s={12} c="#94A3B8"/><span className="font-bold">{fD(opp.due)}</span><span className="ml-auto font-black text-slate-800 text-[14px]">{fF(opp.value)}</span></div>
@@ -772,7 +779,8 @@ function BidOpps(){
           {STG.indexOf(opp.stage)<4&&<button onClick={e=>{e.stopPropagation();mv(opp,1)}} className="flex-1 text-[11px] font-black text-white bg-gradient-to-r from-royal-500 to-royal-600 rounded-lg py-1.5 hover:shadow-md transition-all flex items-center justify-center gap-1">Advance<I.ChR s={10} c="white"/></button>}
           <button onClick={e=>{e.stopPropagation();setSel(opp)}} className="text-[11px] font-black text-royal-500 bg-royal-50 rounded-lg px-2.5 py-1.5 hover:bg-royal-100 transition-colors">Review</button>
         </div>}
-      </div>)}</div>
+      </div>)}
+      </div>
     </div>})}</div>
     {sel&&<div className="fixed right-0 top-[62px] bottom-0 w-[340px] bg-white border-l border-slate-200 shadow-2xl z-30 overflow-y-auto" style={{animation:'slideRight .4s var(--spring) both'}}>
       <div className="flex items-center justify-between px-5 py-3.5 border-b border-slate-200"><span className="font-black text-[16px]">Bid / No-Bid Review</span><button onClick={()=>setSel(null)} className="w-8 h-8 rounded-xl bg-slate-100 flex items-center justify-center hover:bg-slate-200 hover:rotate-90 transition-all"><I.X s={14} c="#64748B"/></button></div>
