@@ -466,15 +466,22 @@ function Intel(){
   const dueThisWeek=opps.filter(o=>{const d=new Date(o.due);const now=new Date();const week=new Date(now.getTime()+7*86400000);return d>=now&&d<=week&&STG.includes(o.stage)});
   const highRisk=opps.filter(o=>o.risk==='High'&&STG.includes(o.stage));
 
+  const[expCard,setExpCard]=useState(null);
   const insights=[];
-  if(overdue.length>0)insights.push({c:'red',t:`${overdue.length} Overdue Task${overdue.length>1?'s':''}`,d:overdue.map(t=>t.title).slice(0,2).join(', ')+(overdue.length>2?` +${overdue.length-2} more`:''),a:'View tasks',act:()=>go('Tasks')});
-  if(urgent.length>0)insights.push({c:'red',t:`${urgent.length} Critical Task${urgent.length>1?'s':''}`,d:urgent.map(t=>t.title).slice(0,2).join(', '),a:'View critical',act:()=>go('Tasks')});
-  if(dueThisWeek.length>0)insights.push({c:'amber',t:`${dueThisWeek.length} Bid${dueThisWeek.length>1?'s':''} Due This Week`,d:dueThisWeek.map(o=>`${o.id}: ${o.title}`).slice(0,2).join('; '),a:'View pipeline',act:()=>go('Bid Opportunities')});
-  if(renewals.length>0)insights.push({c:'amber',t:`${renewals.length} Contract Renewal${renewals.length>1?'s':''} Pending`,d:renewals.map(c=>`${c.id} – ${c.title}`).join(', '),a:'View contracts',act:()=>go('Contracts')});
-  if(pendApp.length>0)insights.push({c:'blue',t:`${pendApp.length} Pending Approval${pendApp.length>1?'s':''}`,d:pendApp.map(c=>`${c.id} – ${c.title}`).join(', '),a:'Review',act:()=>go('Contracts')});
-  if(highRisk.length>0)insights.push({c:'red',t:`${highRisk.length} High-Risk Opportunit${highRisk.length>1?'ies':'y'}`,d:highRisk.map(o=>o.title).slice(0,2).join(', '),a:'View bids',act:()=>go('Bid Opportunities')});
-  // Always show the MOD-004 card
-  insights.push({c:'blue',t:'MOD-004 Awaiting Review',d:'Option Year 1 exercise for FA-00127. End date extension and $180K funding increase proposed.',a:'Review changes',act:()=>go('Modification Review')});
+  if(overdue.length>0)insights.push({c:'red',t:`${overdue.length} Overdue Task${overdue.length>1?'s':''}`,d:overdue.map(t=>t.title).slice(0,2).join(', ')+(overdue.length>2?` +${overdue.length-2} more`:''),a:'View tasks',act:()=>go('Tasks'),
+    items:overdue.map(t=>({id:t.id,title:t.title,sub:`${t.pri} · Due ${fD(t.due)} · ${t.owner?.n||''}`,badge:t.pri,bc:t.pri==='Critical'?'#EF4444':'#F59E0B',nav:()=>go('Tasks')}))});
+  if(urgent.length>0)insights.push({c:'red',t:`${urgent.length} Critical Task${urgent.length>1?'s':''}`,d:urgent.map(t=>t.title).slice(0,2).join(', '),a:'View critical',act:()=>go('Tasks'),
+    items:urgent.map(t=>({id:t.id,title:t.title,sub:`${t.st} · Due ${fD(t.due)} · ${t.cat}`,badge:'Critical',bc:'#EF4444',nav:()=>go('Tasks')}))});
+  if(dueThisWeek.length>0)insights.push({c:'amber',t:`${dueThisWeek.length} Bid${dueThisWeek.length>1?'s':''} Due This Week`,d:dueThisWeek.map(o=>`${o.id}: ${o.title}`).slice(0,2).join('; '),a:'View pipeline',act:()=>go('Bid Opportunities'),
+    items:dueThisWeek.map(o=>({id:o.id,title:o.title,sub:`${o.agency} · ${fF(o.value)} · Due ${fD(o.due)}`,badge:o.stage,bc:SC[o.stage],nav:()=>go('Bid Opportunities')}))});
+  if(renewals.length>0)insights.push({c:'amber',t:`${renewals.length} Contract Renewal${renewals.length>1?'s':''} Pending`,d:renewals.map(c=>`${c.id} – ${c.title}`).join(', '),a:'View contracts',act:()=>go('Contracts'),
+    items:renewals.map(c=>({id:c.id,title:c.title,sub:`${c.cu} · Ends ${fD(c.end)} · ${fF(c.ceil)}`,badge:'Renewal',bc:'#F59E0B',nav:()=>go('Contracts')}))});
+  if(pendApp.length>0)insights.push({c:'blue',t:`${pendApp.length} Pending Approval${pendApp.length>1?'s':''}`,d:pendApp.map(c=>`${c.id} – ${c.title}`).join(', '),a:'Review',act:()=>go('Contracts'),
+    items:pendApp.map(c=>({id:c.id,title:c.title,sub:`${c.cu} · ${fF(c.ceil)}`,badge:'Pending',bc:'#3B82F6',nav:()=>go('Contracts')}))});
+  if(highRisk.length>0)insights.push({c:'red',t:`${highRisk.length} High-Risk Opportunit${highRisk.length>1?'ies':'y'}`,d:highRisk.map(o=>o.title).slice(0,2).join(', '),a:'View bids',act:()=>go('Bid Opportunities'),
+    items:highRisk.map(o=>({id:o.id,title:o.title,sub:`${o.agency} · ${fF(o.value)} · Readiness ${o.readiness}%`,badge:'High Risk',bc:'#EF4444',nav:()=>go('Bid Opportunities')}))});
+  insights.push({c:'blue',t:'MOD-004 Awaiting Review',d:'Option Year 1 exercise for FA-00127. End date extension and $180K funding increase proposed.',a:'Review changes',act:()=>go('Modification Review'),
+    items:[{id:'MOD-004',title:'Option Year 1 Exercise',sub:'FA-00127 · End date extension to Dec 2027 · $180K increase',badge:'Proposed',bc:'#3B82F6',nav:()=>go('Modification Review')}]});
 
   const suggested=pg==='Bid Opportunities'?['Which bids need attention this week?','What are the highest value opportunities?','Show me high-risk bids']:pg==='Contracts'?['Which contracts have upcoming renewals?','Show funding status across contracts','Any pending approvals?']:pg==='Tasks'?['What are my critical tasks?','Show overdue items','Summarize my workload']:['Give me a status overview','What needs attention today?','Show upcoming deadlines'];
 
@@ -541,10 +548,20 @@ function Intel(){
       {/* Insights */}
       <div className="px-4 py-3">
         <span className="text-[11px] font-black text-slate-400 uppercase tracking-widest block mb-3">Actionable Insights</span>
-        <div className="space-y-2.5">{insights.slice(0,5).map((c,i)=><div key={i} onClick={c.act} className={`intel2 p-3.5 rounded-2xl border-l-4 shadow-sm cursor-pointer fu ${clrs[c.c]}`} style={{animationDelay:`${.08+i*.07}s`}}>
-          <p className={`text-[14px] font-black mb-0.5 ${tClrs[c.c]}`}>{c.t}</p>
-          <p className={`text-[12px] leading-relaxed ${dClrs[c.c]}`}>{c.d}</p>
-          {c.a&&<button className={`mt-2 text-[12px] font-black flex items-center gap-1 group ${aClrs[c.c]}`}>{c.a} <span className="group-hover:translate-x-1 transition-transform"><I.ArrR s={12}/></span></button>}
+        <div className="space-y-2.5">{insights.slice(0,5).map((c,i)=><div key={i} className={`intel2 rounded-2xl border-l-4 shadow-sm cursor-pointer fu overflow-hidden ${clrs[c.c]}`} style={{animationDelay:`${.08+i*.07}s`}}>
+          <div className="p-3.5" onClick={()=>setExpCard(expCard===i?null:i)}>
+            <div className="flex items-center justify-between"><p className={`text-[14px] font-black mb-0.5 ${tClrs[c.c]}`}>{c.t}</p><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" className={`transition-transform duration-300 ${expCard===i?'rotate-180':''}`} style={{color:c.c==='red'?'#EF4444':c.c==='amber'?'#F59E0B':'#3B82F6'}}><polyline points="6 9 12 15 18 9"/></svg></div>
+            <p className={`text-[12px] leading-relaxed ${dClrs[c.c]}`}>{c.d}</p>
+          </div>
+          {expCard===i&&c.items&&<div className="border-t px-3 pb-3 pt-2 space-y-1.5" style={{borderColor:'rgba(0,0,0,.06)',animation:'fadeUp .25s var(--smooth) both'}}>
+            {c.items.map((it,j)=><div key={j} onClick={e=>{e.stopPropagation();it.nav()}} className="flex items-center gap-2.5 p-2.5 rounded-xl bg-white/80 hover:bg-white hover:shadow-md transition-all cursor-pointer group">
+              <div className="w-8 h-8 rounded-lg flex items-center justify-center shrink-0" style={{background:it.bc+'20'}}><span className="text-[9px] font-black" style={{color:it.bc}}>{it.id.split('-')[0]}</span></div>
+              <div className="flex-1 min-w-0"><p className="text-[13px] font-black text-slate-800 truncate">{it.title}</p><p className="text-[11px] text-slate-500 font-semibold truncate">{it.sub}</p></div>
+              <span className="text-[9px] font-black px-1.5 py-0.5 rounded-lg text-white shrink-0" style={{background:it.bc}}>{it.badge}</span>
+            </div>)}
+            <button onClick={e=>{e.stopPropagation();c.act()}} className={`w-full mt-1 text-[12px] font-black flex items-center justify-center gap-1 py-2 rounded-xl hover:bg-white/50 transition-all group ${aClrs[c.c]}`}>View All <span className="group-hover:translate-x-1 transition-transform"><I.ArrR s={12}/></span></button>
+          </div>}
+          {expCard!==i&&c.a&&<div className="px-3.5 pb-3"><button onClick={e=>{e.stopPropagation();setExpCard(i)}} className={`text-[12px] font-black flex items-center gap-1 group ${aClrs[c.c]}`}>Show details <span className="group-hover:translate-x-1 transition-transform"><I.ArrR s={12}/></span></button></div>}
         </div>)}</div>
       </div>
 
