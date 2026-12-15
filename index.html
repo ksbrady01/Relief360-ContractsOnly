@@ -414,8 +414,8 @@ function HoverBar({pct,color,label,value,count}){
 
 // ═══ HEADER ═══
 function Header(){
-  const{pg,go,orgF,setOrgF,opps,cons,toast}=useApp();
-  const[q,setQ]=useState('');const[showS,setShowS]=useState(false);const[showO,setShowO]=useState(false);
+  const{pg,go,orgF,setOrgF,opps,cons,toast,dark,setDark,user,onLogout}=useApp();
+  const[q,setQ]=useState('');const[showS,setShowS]=useState(false);const[showO,setShowO]=useState(false);const[showU,setShowU]=useState(false);
   const pgs=['Overview','Bid Opportunities','Contracts','Reports'];
   const res=q.length>=2?[...opps.filter(o=>o.title.toLowerCase().includes(q.toLowerCase())||o.id.toLowerCase().includes(q.toLowerCase())).slice(0,3).map(o=>({...o,k:'opp'})),...cons.filter(c=>c.title.toLowerCase().includes(q.toLowerCase())||c.id.toLowerCase().includes(q.toLowerCase())).slice(0,3).map(c=>({...c,k:'con'}))]:[];
   return <header className="h-[62px] flex items-center px-5 gap-4 z-50 relative" style={{background:'linear-gradient(135deg,#0B1426 0%,#0F1D35 50%,#111D33 100%)',animation:'headerSlide .6s var(--smooth) both'}}>
@@ -436,15 +436,15 @@ function Header(){
         <div><div className="text-[14px] font-bold text-slate-800">{r.title}</div><div className="text-[12px] text-slate-400 font-semibold">{r.id}</div></div>
       </button>)}
     </div>}</div>
-    {(()=>{const{dark,setDark}=useApp();return <button onClick={()=>setDark(!dark)} className="p-2.5 text-slate-400 hover:text-white transition-all hover:scale-110 duration-300" style={{animation:'fadeDown .4s var(--smooth) .28s both'}} title={dark?'Light mode':'Dark mode'}>{dark?<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round"><circle cx="12" cy="12" r="5"/><line x1="12" y1="1" x2="12" y2="3"/><line x1="12" y1="21" x2="12" y2="23"/><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/><line x1="1" y1="12" x2="3" y2="12"/><line x1="21" y1="12" x2="23" y2="12"/><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"/><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"/></svg>:<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>}</button>})()}
+    <button onClick={()=>setDark(!dark)} className="p-2.5 text-slate-400 hover:text-white transition-all hover:scale-110 duration-300" style={{animation:'fadeDown .4s var(--smooth) .28s both'}} title={dark?'Light mode':'Dark mode'}>{dark?<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round"><circle cx="12" cy="12" r="5"/><line x1="12" y1="1" x2="12" y2="3"/><line x1="12" y1="21" x2="12" y2="23"/><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/><line x1="1" y1="12" x2="3" y2="12"/><line x1="21" y1="12" x2="23" y2="12"/><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"/><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"/></svg>:<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>}</button>
     <button className="relative p-2.5 text-slate-400 hover:text-white transition-all hover:scale-110 duration-300" style={{animation:'fadeDown .4s var(--smooth) .3s both'}}><I.Bell/><span className="absolute top-1 right-1 w-3 h-3 bg-red-500 rounded-full border-2 border-navy-900" style={{animation:'pulse 2s infinite'}}></span></button>
-    {(()=>{const{user,onLogout}=useApp();const[showU,setShowU]=useState(false);return <div className="relative"><button onClick={()=>setShowU(!showU)} className="w-10 h-10 rounded-full bg-gradient-to-br from-royal-400 to-royal-600 flex items-center justify-center text-white text-sm font-black cursor-pointer shadow-lg shadow-blue-500/25 pb2" style={{animationDelay:'.35s'}}>{user?.initials||'KB'}</button>
+    <div className="relative"><button onClick={()=>setShowU(!showU)} className="w-10 h-10 rounded-full bg-gradient-to-br from-royal-400 to-royal-600 flex items-center justify-center text-white text-sm font-black cursor-pointer shadow-lg shadow-blue-500/25 pb2" style={{animationDelay:'.35s'}}>{user?.initials||'KB'}</button>
     {showU&&<div className="absolute top-full mt-2 right-0 bg-white rounded-2xl shadow-2xl border border-slate-200 py-3 w-56 z-50 su" style={{boxShadow:'0 20px 40px -8px rgba(0,0,0,.2)'}}>
       <div className="px-5 pb-3 border-b border-slate-100"><p className="text-[15px] font-black text-slate-800">{user?.full_name}</p><p className="text-[12px] text-slate-500 font-semibold">{user?.role} · {user?.email}</p></div>
       <button onClick={()=>{setShowU(false);go('User Settings')}} className="w-full text-left px-5 py-2.5 text-[13px] font-bold text-slate-700 hover:bg-slate-50 flex items-center gap-2 transition-colors mt-1"><I.Users s={14} c="#64748B"/>My Profile</button>
       <button onClick={()=>{setShowU(false);go('Administration')}} className="w-full text-left px-5 py-2.5 text-[13px] font-bold text-slate-700 hover:bg-slate-50 flex items-center gap-2 transition-colors"><I.Gear s={14} c="#64748B"/>Administration</button>
       <button onClick={()=>{setShowU(false);onLogout()}} className="w-full text-left px-5 py-2.5 text-[13px] font-bold text-red-600 hover:bg-red-50 flex items-center gap-2 transition-colors"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg>Sign Out</button>
-    </div>}</div>})()}
+    </div>}</div>
   </header>
 }
 
@@ -460,6 +460,33 @@ function Sidebar(){
   </aside>
 }
 
+function StagedItem({s,i,pushChange,dismissChange}){
+  const[exp,setExp]=useState(false);
+  return <div className="rounded-xl border overflow-hidden fu" style={{borderColor:s.pri==='high'?'#FCA5A540':s.pri==='medium'?'#FDE68A60':'#E2E8F040',animationDelay:`${i*.05}s`}}>
+    <div className="p-3 cursor-pointer" onClick={()=>setExp(!exp)}>
+      <div className="flex items-center gap-2 mb-1">
+        <span className={`w-7 h-7 rounded-lg flex items-center justify-center ${s.type==='mod'?'bg-purple-100':'bg-emerald-100'}`}><span className="text-[8px] font-black" style={{color:s.type==='mod'?'#7C3AED':'#059669'}}>{s.type==='mod'?'MOD':'$$$'}</span></span>
+        <span className="text-[13px] font-black text-slate-800 flex-1 truncate">{s.subject}</span>
+        <span className={`px-1.5 py-0.5 rounded text-[9px] font-black ${s.pri==='high'?'bg-red-100 text-red-700':s.pri==='medium'?'bg-amber-100 text-amber-700':'bg-slate-100 text-slate-600'}`}>{s.pri}</span>
+        <svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="#94A3B8" strokeWidth="3" strokeLinecap="round" className={`transition-transform ${exp?'rotate-180':''}`}><polyline points="6 9 12 15 18 9"/></svg>
+      </div>
+      <div className="flex items-center gap-2 text-[11px] text-slate-500 font-semibold"><span>From: {s.from}</span><span>·</span><span>{s.detected}</span><span>·</span><span className="text-royal-500 font-black">{s.con}</span></div>
+    </div>
+    {exp&&<div className="px-3 pb-3 pt-1 border-t border-slate-100" style={{animation:'fadeUp .2s var(--smooth) both'}}>
+      <h5 className="text-[11px] font-black text-slate-400 uppercase tracking-widest mb-2">Detected Changes</h5>
+      <div className="space-y-1.5 mb-3">{s.changes.map((ch,ci)=><div key={ci} className="flex items-center gap-2 text-[12px] p-2 rounded-lg bg-slate-50">
+        <span className="font-bold text-slate-600 w-28">{ch.f}</span>
+        <span className="line-through text-red-400 font-semibold">{ch.old}</span>
+        <span className="text-slate-400">→</span>
+        <span className="font-black text-emerald-600">{ch.nw}</span>
+      </div>)}</div>
+      <div className="flex gap-2">
+        <button onClick={e=>{e.stopPropagation();pushChange(s.id)}} className="flex-1 py-2 rounded-xl text-[12px] font-black bg-emerald-500 text-white btn-spring shadow-md shadow-emerald-500/15 flex items-center justify-center gap-1"><I.Check s={12} c="white"/>Push Changes</button>
+        <button onClick={e=>{e.stopPropagation();dismissChange(s.id)}} className="flex-1 py-2 rounded-xl text-[12px] font-black bg-slate-100 text-slate-600 hover:bg-slate-200">Dismiss</button>
+      </div>
+    </div>}
+  </div>
+}
 // ═══ RELIEF INTELLIGENCE — FULL CONTEXTUAL ASSISTANT ═══
 function Intel(){
   const{pg,pan,setPan,opps,cons,tasks,go,toast}=useApp();
@@ -606,32 +633,7 @@ function Intel(){
           <button onClick={scanEmail} disabled={scanning} className={`px-2.5 py-1 rounded-lg text-[11px] font-black flex items-center gap-1 ${scanning?'bg-slate-100 text-slate-400':'bg-royal-500 text-white btn-spring'}`}>{scanning?<><span className="w-3 h-3 border-2 border-slate-300 border-t-slate-500 rounded-full animate-spin"></span>Scanning...</>:<><I.Search c="white" s={10}/>Scan Now</>}</button>
         </div>
         {pendingCount>0&&<div className="p-2.5 rounded-xl bg-amber-50 border border-amber-200 mb-3 fu"><p className="text-[12px] font-black text-amber-800">📧 {pendingCount} email{pendingCount>1?'s':''} detected with contract changes</p><p className="text-[11px] text-amber-600 font-semibold">Review below and push approved changes to the system</p></div>}
-        <div className="space-y-2.5">{staged.filter(s=>s.st==='pending').map((s,i)=>{
-          const[exp,setExp]=useState(false);
-          return <div key={s.id} className="rounded-xl border overflow-hidden fu" style={{borderColor:s.pri==='high'?'#FCA5A540':s.pri==='medium'?'#FDE68A60':'#E2E8F040',animationDelay:`${i*.05}s`}}>
-            <div className="p-3 cursor-pointer" onClick={()=>setExp(!exp)}>
-              <div className="flex items-center gap-2 mb-1">
-                <span className={`w-7 h-7 rounded-lg flex items-center justify-center ${s.type==='mod'?'bg-purple-100':'bg-emerald-100'}`}><span className="text-[8px] font-black" style={{color:s.type==='mod'?'#7C3AED':'#059669'}}>{s.type==='mod'?'MOD':'$$$'}</span></span>
-                <span className="text-[13px] font-black text-slate-800 flex-1 truncate">{s.subject}</span>
-                <span className={`px-1.5 py-0.5 rounded text-[9px] font-black ${s.pri==='high'?'bg-red-100 text-red-700':s.pri==='medium'?'bg-amber-100 text-amber-700':'bg-slate-100 text-slate-600'}`}>{s.pri}</span>
-                <svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="#94A3B8" strokeWidth="3" strokeLinecap="round" className={`transition-transform ${exp?'rotate-180':''}`}><polyline points="6 9 12 15 18 9"/></svg>
-              </div>
-              <div className="flex items-center gap-2 text-[11px] text-slate-500 font-semibold"><span>From: {s.from}</span><span>·</span><span>{s.detected}</span><span>·</span><span className="text-royal-500 font-black">{s.con}</span></div>
-            </div>
-            {exp&&<div className="px-3 pb-3 pt-1 border-t border-slate-100" style={{animation:'fadeUp .2s var(--smooth) both'}}>
-              <h5 className="text-[11px] font-black text-slate-400 uppercase tracking-widest mb-2">Detected Changes</h5>
-              <div className="space-y-1.5 mb-3">{s.changes.map((ch,ci)=><div key={ci} className="flex items-center gap-2 text-[12px] p-2 rounded-lg bg-slate-50">
-                <span className="font-bold text-slate-600 w-28">{ch.f}</span>
-                <span className="line-through text-red-400 font-semibold">{ch.old}</span>
-                <span className="text-slate-400">→</span>
-                <span className="font-black text-emerald-600">{ch.nw}</span>
-              </div>)}</div>
-              <div className="flex gap-2">
-                <button onClick={e=>{e.stopPropagation();pushChange(s.id)}} className="flex-1 py-2 rounded-xl text-[12px] font-black bg-emerald-500 text-white btn-spring shadow-md shadow-emerald-500/15 flex items-center justify-center gap-1"><I.Check s={12} c="white"/>Push Changes</button>
-                <button onClick={e=>{e.stopPropagation();dismissChange(s.id)}} className="flex-1 py-2 rounded-xl text-[12px] font-black bg-slate-100 text-slate-600 hover:bg-slate-200">Dismiss</button>
-              </div>
-            </div>}
-          </div>})}
+        <div className="space-y-2.5">{staged.filter(s=>s.st==='pending').map((s,i)=><StagedItem key={s.id} s={s} i={i} pushChange={pushChange} dismissChange={dismissChange}/>)}
         {staged.filter(s=>s.st==='applied').length>0&&<div className="mt-2 pt-2 border-t border-slate-100">
           <span className="text-[11px] font-black text-slate-400 uppercase tracking-widest block mb-2">Recently Applied</span>
           {staged.filter(s=>s.st==='applied').map((s,i)=><div key={i} className="flex items-center gap-2 p-2 rounded-lg bg-emerald-50 mb-1">
@@ -2188,8 +2190,8 @@ function ContractActivityPage(){
   const atRisk=fc.filter(c=>c.ceil>0&&c.fund/c.ceil>=.85);
   const orgName=orgF==='all'?'All Organizations':ORGS.find(o=>o.id===orgF)?.name;
   // Mini sparkline component
-  const Spark=({data,color})=>{const max=Math.max(...data);const pts=data.map((d,i)=>`${i*(100/(data.length-1))},${100-d/max*80}`).join(' ');
-    return <svg viewBox="0 0 100 100" className="w-full h-12" preserveAspectRatio="none"><defs><linearGradient id={`sg${color.slice(1)}`} x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stopColor={color} stopOpacity=".3"/><stop offset="100%" stopColor={color} stopOpacity=".02"/></linearGradient></defs><polygon points={`0,100 ${pts} 100,100`} fill={`url(#sg${color.slice(1)})`}/><polyline points={pts} fill="none" stroke={color} strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" className="prog"/></svg>};
+  const Spark=({data,color})=>{const max=Math.max(...data,1);const pts=data.map((d,i)=>{const x=i*(100/(data.length-1));const y=100-d/max*80;return x+','+y}).join(' ');
+    return <svg viewBox="0 0 100 100" className="w-full h-12" preserveAspectRatio="none"><polygon points={'0,100 '+pts+' 100,100'} fill={color} opacity="0.15"/><polyline points={pts} fill="none" stroke={color} strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round"/></svg>};
 
   return <div style={{animation:'fadeUp .5s var(--smooth) both'}}>
     {/* Hero Header */}
@@ -2422,7 +2424,7 @@ function AppMain({user,onLogout}){
     events.forEach(e=>window.addEventListener(e,reset));reset();
     return()=>{clearTimeout(timer);events.forEach(e=>window.removeEventListener(e,reset))};
   },[onLogout]);
-  const[welcome,setWelcome]=useState(()=>!sessionStorage.getItem('r360_welcomed'));
+  const[welcome,setWelcome]=useState(false);
   const[pg,sPg]=useState(ls('pg','Overview'));
   const[opps,sOp]=useState(()=>ls('opps',mkO()));
   const[cons,sCo]=useState(()=>ls('cons',mkC()));
