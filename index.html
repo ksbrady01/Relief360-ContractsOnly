@@ -451,7 +451,7 @@ function Header(){
 // ═══ SIDEBAR ═══
 function Sidebar(){
   const{pg,go}=useApp();
-  const its=[{ic:I.Home,p:'Overview',l:'Home'},{ic:I.File,p:'Documents',l:'Docs'},{ic:I.Clip,p:'Tasks',l:'Tasks'},{ic:I.Cal,p:'Calendar',l:'Cal'},{ic:I.Bar,p:'Reports',l:'Reports'},{ic:I.Dol,p:'Cost Tracking',l:'Costs'},{ic:I.Shield,p:'Audit Trail',l:'Audit'}];
+  const its=[{ic:I.Home,p:'Overview',l:'Home'},{ic:I.Bar,p:'Contract Activity',l:'Activity'},{ic:I.File,p:'Documents',l:'Docs'},{ic:I.Clip,p:'Tasks',l:'Tasks'},{ic:I.Cal,p:'Calendar',l:'Cal'},{ic:I.Bar,p:'Reports',l:'Reports'},{ic:I.Dol,p:'Cost Tracking',l:'Costs'},{ic:I.Shield,p:'Audit Trail',l:'Audit'}];
   return <aside className="w-[72px] flex flex-col items-center py-4 gap-1.5" style={{background:'linear-gradient(180deg,#0B1426,#0D1729)',animation:'sidebarSlide .5s var(--smooth) .1s both'}}>
     {its.map((t,i)=>{const a=pg===t.p||(i===0&&pg==='Overview');return <button key={i} onClick={()=>go(t.p)} className={`sb2 w-14 h-14 rounded-xl flex flex-col items-center justify-center gap-0.5 ${a?'act3':''}`} style={{animation:`fadeUp .4s var(--smooth) ${.2+i*.06}s both`}}>
       <t.ic c={a?'#60A5FA':'#94A3B8'} s={24}/><span className={`text-[9px] font-black uppercase tracking-wider ${a?'text-blue-400':'text-slate-500'}`}>{t.l}</span>
@@ -2174,6 +2174,123 @@ function UserSettingsPage(){
   </div>
 }
 
+// ═══ CONTRACT ACTIVITY DASHBOARD ═══
+function ContractActivityPage(){
+  const{opps,cons,tasks,orgF,go,toast,user}=useApp();
+  const fc=orgF==='all'?cons:cons.filter(c=>c.org?.id===orgF);const fo=orgF==='all'?opps:opps.filter(o=>o.org?.id===orgF);const ft=orgF==='all'?tasks:tasks.filter(t=>t.org?.id===orgF);
+  const tc=fc.reduce((s,c)=>s+c.ceil,0);const tf=fc.reduce((s,c)=>s+c.fund,0);const pv=fo.filter(o=>STG.includes(o.stage)).reduce((s,o)=>s+o.value,0);
+  const overdue=ft.filter(t=>t.st!=='Complete'&&new Date(t.due)<new Date());
+  const expiring=fc.filter(c=>{const d=Math.round((new Date(c.end)-new Date())/(86400000));return d>0&&d<=90});
+  const atRisk=fc.filter(c=>c.ceil>0&&c.fund/c.ceil>=.85);
+  const orgName=orgF==='all'?'All Organizations':ORGS.find(o=>o.id===orgF)?.name;
+  // Mini sparkline component
+  const Spark=({data,color})=>{const max=Math.max(...data);const pts=data.map((d,i)=>`${i*(100/(data.length-1))},${100-d/max*80}`).join(' ');
+    return <svg viewBox="0 0 100 100" className="w-full h-12" preserveAspectRatio="none"><defs><linearGradient id={`sg${color.slice(1)}`} x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stopColor={color} stopOpacity=".3"/><stop offset="100%" stopColor={color} stopOpacity=".02"/></linearGradient></defs><polygon points={`0,100 ${pts} 100,100`} fill={`url(#sg${color.slice(1)})`}/><polyline points={pts} fill="none" stroke={color} strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" className="prog"/></svg>};
+
+  return <div style={{animation:'fadeUp .5s var(--smooth) both'}}>
+    {/* Hero Header */}
+    <div className="relative rounded-3xl overflow-hidden mb-6 p-8 fu" style={{background:'linear-gradient(135deg, #0B1426 0%, #1E3A5F 50%, #0F172A 100%)'}}>
+      <div className="absolute inset-0 opacity-[.06]" style={{backgroundImage:'radial-gradient(circle at 1px 1px, white 1px, transparent 1px)',backgroundSize:'24px 24px'}}></div>
+      <div className="absolute top-0 right-0 w-64 h-64 opacity-20" style={{background:'radial-gradient(circle, #3B82F6 0%, transparent 70%)',filter:'blur(40px)'}}></div>
+      <div className="relative z-10">
+        <div className="flex items-center gap-3 mb-2"><span className="text-[13px] font-black text-blue-400 uppercase tracking-widest">Contract Activity Report</span><span className="px-2 py-0.5 rounded-full text-[11px] font-black bg-blue-500/20 text-blue-300 border border-blue-500/30">{orgName}</span></div>
+        <h1 className="text-[38px] font-black text-white tracking-tight leading-tight mb-2">Good {new Date().getHours()<12?'morning':new Date().getHours()<17?'afternoon':'evening'}, {user?.full_name?.split(' ')[0]||'there'}</h1>
+        <p className="text-[15px] text-blue-200/70 font-semibold">Here's your contract portfolio activity and areas needing attention</p>
+      </div>
+      <div className="relative z-10 grid grid-cols-5 gap-4 mt-6">
+        {[{l:'Portfolio Value',v:fmt(tc),sub:fc.length+' contracts',c:'#60A5FA'},{l:'Pipeline',v:fmt(pv),sub:fo.filter(o=>STG.includes(o.stage)).length+' bids',c:'#34D399'},{l:'Funded',v:Math.round(tf/Math.max(tc,1)*100)+'%',sub:fmt(tf)+' of '+fmt(tc),c:'#A78BFA'},{l:'Open Tasks',v:ft.filter(t=>t.st!=='Complete').length,sub:overdue.length+' overdue',c:'#FBBF24'},{l:'Expiring Soon',v:expiring.length,sub:'within 90 days',c:'#F87171'}
+        ].map((m,i)=><div key={i} className="p-4 rounded-2xl fu" style={{background:'rgba(255,255,255,.07)',backdropFilter:'blur(12px)',animation:`fadeUp .5s var(--smooth) ${.2+i*.08}s both`}}>
+          <span className="text-[11px] font-bold uppercase tracking-wider" style={{color:m.c}}>{m.l}</span>
+          <div className="text-[28px] font-black text-white mt-1 leading-none">{m.v}</div>
+          <span className="text-[11px] font-semibold text-white/50">{m.sub}</span>
+        </div>)}
+      </div>
+    </div>
+
+    {/* Activity Graphs Row */}
+    <div className="grid grid-cols-3 gap-4 mb-6">
+      {[{l:'New Contracts by Month',data:[3,5,4,7,6,8,5,9,7,10,8,fc.length],c:'#3B82F6'},{l:'Modifications by Month',data:[1,2,1,3,2,4,2,3,5,3,4,2],c:'#10B981'},{l:'Pipeline Value Trend',data:[20,25,30,28,35,38,42,45,40,47,44,Math.round(pv/1e6)],c:'#8B5CF6'}].map((g,gi)=>
+      <div key={gi} className="bg-white rounded-2xl p-5 shadow-sm border border-slate-100 fu" style={{animationDelay:`${.3+gi*.08}s`}}>
+        <div className="flex items-center justify-between mb-3"><h3 className="text-[15px] font-black text-slate-800">{g.l}</h3><span className="text-[12px] font-bold text-slate-400">12 Months</span></div>
+        <Spark data={g.data} color={g.c}/>
+        <div className="flex items-center justify-between mt-2"><span className="text-[11px] text-slate-400 font-semibold">Jan</span><span className="text-[20px] font-black" style={{color:g.c}}>{g.data[g.data.length-1]}{gi===2?'M':''}</span><span className="text-[11px] text-slate-400 font-semibold">Dec</span></div>
+      </div>)}
+    </div>
+
+    {/* Attention Areas */}
+    <div className="mb-6 fu" style={{animationDelay:'.5s'}}>
+      <h2 className="text-[22px] font-black text-slate-900 mb-4 flex items-center gap-2"><I.Alert c="#EF4444" s={22}/>Areas Needing Attention <span className="px-2.5 py-0.5 rounded-full bg-red-100 text-red-700 text-[13px] font-black">{overdue.length+expiring.length+atRisk.length}</span></h2>
+      <div className="grid grid-cols-3 gap-4">
+        {/* Overdue Tasks */}
+        <div className="bg-white rounded-2xl p-5 shadow-sm border border-red-100 fu" style={{animationDelay:'.55s'}}>
+          <div className="flex items-center gap-2 mb-3"><div className="w-10 h-10 rounded-xl bg-red-100 flex items-center justify-center"><I.Clk c="#EF4444" s={20}/></div><div><span className="text-[16px] font-black text-red-600">{overdue.length}</span><p className="text-[11px] font-bold text-slate-500 uppercase">Overdue Tasks</p></div></div>
+          <div className="space-y-2">{overdue.slice(0,4).map((t,i)=><div key={i} onClick={()=>go('Tasks')} className="p-2.5 rounded-xl bg-red-50 border border-red-100 cursor-pointer hover:shadow-md transition-all fu" style={{animationDelay:`${.6+i*.04}s`}}>
+            <p className="text-[13px] font-black text-slate-800 truncate">{t.title}</p>
+            <p className="text-[11px] text-red-600 font-semibold">{t.id} · Due {fD(t.due)}</p>
+          </div>)}</div>
+          {overdue.length>4&&<button onClick={()=>go('Tasks')} className="mt-2 text-[12px] font-black text-red-600 flex items-center gap-1">+{overdue.length-4} more <I.ArrR s={10}/></button>}
+          {overdue.length===0&&<p className="text-[13px] text-slate-400 font-semibold py-4 text-center">No overdue tasks</p>}
+        </div>
+        {/* Expiring Contracts */}
+        <div className="bg-white rounded-2xl p-5 shadow-sm border border-amber-100 fu" style={{animationDelay:'.6s'}}>
+          <div className="flex items-center gap-2 mb-3"><div className="w-10 h-10 rounded-xl bg-amber-100 flex items-center justify-center"><I.Warn c="#F59E0B" s={20}/></div><div><span className="text-[16px] font-black text-amber-600">{expiring.length}</span><p className="text-[11px] font-bold text-slate-500 uppercase">Expiring (90 days)</p></div></div>
+          <div className="space-y-2">{expiring.slice(0,4).map((c,i)=>{const days=Math.round((new Date(c.end)-new Date())/(86400000));return <div key={i} onClick={()=>go('Contracts')} className="p-2.5 rounded-xl bg-amber-50 border border-amber-100 cursor-pointer hover:shadow-md transition-all fu" style={{animationDelay:`${.65+i*.04}s`}}>
+            <p className="text-[13px] font-black text-slate-800 truncate">{c.title}</p>
+            <p className="text-[11px] text-amber-600 font-semibold">{c.id} · {days} days left · {fF(c.ceil)}</p>
+          </div>})}</div>
+          {expiring.length===0&&<p className="text-[13px] text-slate-400 font-semibold py-4 text-center">No contracts expiring soon</p>}
+        </div>
+        {/* Funding At Risk */}
+        <div className="bg-white rounded-2xl p-5 shadow-sm border border-purple-100 fu" style={{animationDelay:'.65s'}}>
+          <div className="flex items-center gap-2 mb-3"><div className="w-10 h-10 rounded-xl bg-purple-100 flex items-center justify-center"><I.Dol c="#7C3AED" s={20}/></div><div><span className="text-[16px] font-black text-purple-600">{atRisk.length}</span><p className="text-[11px] font-bold text-slate-500 uppercase">Funding At Risk</p></div></div>
+          <div className="space-y-2">{atRisk.slice(0,4).map((c,i)=>{const pct=Math.round(c.fund/c.ceil*100);return <div key={i} onClick={()=>go('Funding')} className="p-2.5 rounded-xl bg-purple-50 border border-purple-100 cursor-pointer hover:shadow-md transition-all fu" style={{animationDelay:`${.7+i*.04}s`}}>
+            <p className="text-[13px] font-black text-slate-800 truncate">{c.title}</p>
+            <div className="flex items-center gap-2 mt-1"><div className="flex-1 h-2 bg-purple-100 rounded-full overflow-hidden"><div className="h-full rounded-full prog" style={{width:`${pct}%`,background:pct>=90?'#EF4444':'#7C3AED'}}></div></div><span className="text-[11px] font-black text-purple-600">{pct}%</span></div>
+          </div>})}</div>
+          {atRisk.length===0&&<p className="text-[13px] text-slate-400 font-semibold py-4 text-center">No contracts at risk</p>}
+        </div>
+      </div>
+    </div>
+
+    {/* Contract Portfolio Status */}
+    <div className="grid grid-cols-2 gap-4 mb-6">
+      <div className="bg-white rounded-2xl p-5 shadow-sm border border-slate-100 fu" style={{animationDelay:'.7s'}}>
+        <h3 className="text-[17px] font-black text-slate-800 mb-4">Contract Status Distribution</h3>
+        <div className="space-y-3">{[{s:'Active',n:fc.filter(c=>c.st==='Active').length,c:'#10B981'},{s:'Pending Approval',n:fc.filter(c=>c.st==='Pending Approval').length,c:'#3B82F6'},{s:'Renewal Review',n:fc.filter(c=>c.st==='Renewal Review').length,c:'#F59E0B'},{s:'Draft',n:fc.filter(c=>c.st==='Draft').length,c:'#94A3B8'}].map((r,i)=>{const pct=fc.length?Math.round(r.n/fc.length*100):0;return <div key={i} className="fu" style={{animationDelay:`${.75+i*.05}s`}}>
+          <div className="flex justify-between text-[13px] mb-1"><span className="font-bold text-slate-700">{r.s}</span><span className="font-black" style={{color:r.c}}>{r.n} ({pct}%)</span></div>
+          <div className="h-3 bg-slate-100 rounded-full overflow-hidden"><div className="h-full rounded-full prog" style={{width:`${pct}%`,background:r.c}}></div></div>
+        </div>})}</div>
+      </div>
+      <div className="bg-white rounded-2xl p-5 shadow-sm border border-slate-100 fu" style={{animationDelay:'.75s'}}>
+        <h3 className="text-[17px] font-black text-slate-800 mb-4">Pipeline by Stage</h3>
+        <div className="space-y-3">{STG.map((stg,i)=>{const ops=fo.filter(o=>o.stage===stg);const val=ops.reduce((s,o)=>s+o.value,0);const pct=pv?Math.round(val/pv*100):0;return <div key={i} onClick={()=>go('Bid Opportunities')} className="cursor-pointer fu" style={{animationDelay:`${.8+i*.05}s`}}>
+          <div className="flex justify-between text-[13px] mb-1"><span className="font-bold text-slate-700">{stg}</span><span className="font-black" style={{color:SC[stg]}}>{ops.length} · {fmt(val)}</span></div>
+          <div className="h-3 bg-slate-100 rounded-full overflow-hidden"><div className="h-full rounded-full prog" style={{width:`${Math.max(pct,3)}%`,background:SC[stg]}}></div></div>
+        </div>})}</div>
+      </div>
+    </div>
+
+    {/* Recent Activity Timeline */}
+    <div className="bg-white rounded-2xl p-5 shadow-sm border border-slate-100 fu" style={{animationDelay:'.85s'}}>
+      <h3 className="text-[17px] font-black text-slate-800 mb-4">Recent Contract Activity</h3>
+      <div className="grid grid-cols-2 gap-x-6">{[
+        {t:'MOD-004 Option Year Exercise proposed',sub:'FA-00127 · Kim Brady',ic:I.File,clr:'#F59E0B',d:'Today'},
+        {t:'Funding updated to $1.53M',sub:'FA-00127 · Maria Garcia',ic:I.Dol,clr:'#3B82F6',d:'Today'},
+        {t:'Bid decision approved for OP-026523',sub:'Grounds Maintenance USACE',ic:I.Check,clr:'#10B981',d:'Yesterday'},
+        {t:'Q4 invoice approved — $425K',sub:'FA-00134 · S. Patel',ic:I.Dol,clr:'#6366F1',d:'Yesterday'},
+        {t:'Insurance certificate uploaded',sub:'FA-00131 · J. Davis',ic:I.Up,clr:'#8B5CF6',d:'2 days ago'},
+        {t:'Contract renewed — FA-00139',sub:'Janitorial & Facility Support',ic:I.Ref,clr:'#10B981',d:'3 days ago'},
+        {t:'New opportunity created',sub:'OP-026569 · RFP Region 2',ic:I.Plus,clr:'#3B82F6',d:'4 days ago'},
+        {t:'Task completed — Monthly invoice',sub:'TSK-010 · FA-00134',ic:I.Chk,clr:'#10B981',d:'5 days ago'},
+      ].map((ev,i)=><div key={i} onClick={()=>toast('info',ev.t,ev.sub)} className="flex gap-3 py-3 border-b border-slate-50 cursor-pointer hover:bg-slate-50/50 rounded-lg px-2 transition-colors fu" style={{animationDelay:`${.9+i*.04}s`}}>
+        <div className="w-9 h-9 rounded-xl flex items-center justify-center shrink-0" style={{background:ev.clr+'15'}}><ev.ic c={ev.clr} s={15}/></div>
+        <div className="flex-1 min-w-0"><p className="text-[13px] font-black text-slate-800 truncate">{ev.t}</p><p className="text-[11px] text-slate-500 font-semibold">{ev.sub}</p></div>
+        <span className="text-[11px] text-slate-400 font-semibold shrink-0">{ev.d}</span>
+      </div>)}</div>
+    </div>
+  </div>
+}
+
 function Placeholder({t}){return <div style={{animation:'fadeUp .5s var(--smooth) both'}} className="flex items-center justify-center h-full"><div className="text-center"><h1 className="text-[32px] font-black text-slate-800">{t}</h1><p className="text-[15px] text-slate-500 font-semibold mt-2">Coming soon</p></div></div>}
 
 // ═══ APP ═══
@@ -2301,6 +2418,7 @@ function AppMain({user,onLogout}){
     events.forEach(e=>window.addEventListener(e,reset));reset();
     return()=>{clearTimeout(timer);events.forEach(e=>window.removeEventListener(e,reset))};
   },[onLogout]);
+  const[welcome,setWelcome]=useState(()=>!sessionStorage.getItem('r360_welcomed'));
   const[pg,sPg]=useState(ls('pg','Overview'));
   const[opps,sOp]=useState(()=>ls('opps',mkO()));
   const[cons,sCo]=useState(()=>ls('cons',mkC()));
@@ -2343,10 +2461,33 @@ function AppMain({user,onLogout}){
     case 'Audit Trail':return <AuditTrailPage key={pk}/>;
     case 'Administration':return <AdminPage key={pk}/>;
     case 'User Settings':return <UserSettingsPage key={pk}/>;
+    case 'Contract Activity':return <ContractActivityPage key={pk}/>;
     default:return <Placeholder t={pg} key={pk}/>;
   }};
 
-  return <Ctx.Provider value={ctx}><div className="h-screen flex flex-col"><Header/><div className="flex flex-1 min-h-0"><Sidebar/><main className="flex-1 overflow-auto p-5 relative" style={{background:'#F1F5F9'}}>{render()}</main>{showI&&<Intel/>}</div><Toasts ts={ts} rm={id=>sTs(t=>t.filter(x=>x.id!==id))}/></div></Ctx.Provider>
+  return <Ctx.Provider value={ctx}><div className="h-screen flex flex-col"><Header/><div className="flex flex-1 min-h-0"><Sidebar/><main className="flex-1 overflow-auto p-5 relative" style={{background:'#F1F5F9'}}>{render()}</main>{showI&&<Intel/>}</div><Toasts ts={ts} rm={id=>sTs(t=>t.filter(x=>x.id!==id))}/>
+    {/* Welcome Modal */}
+    {welcome&&<div className="fixed inset-0 z-[100] flex items-center justify-center" style={{background:'rgba(0,0,0,.5)',backdropFilter:'blur(8px)',animation:'backdropIn .3s ease both'}}>
+      <div className="bg-white rounded-3xl shadow-2xl w-[520px] max-w-[90vw] overflow-hidden" style={{animation:'fadeUp .5s var(--spring) both'}}>
+        <div className="p-8 text-center" style={{background:'linear-gradient(135deg, #0B1426 0%, #1E3A5F 100%)'}}>
+          <div className="w-16 h-16 rounded-2xl bg-gradient-to-br from-blue-400 to-indigo-600 flex items-center justify-center mx-auto mb-4 shadow-xl shadow-blue-500/30" style={{animation:'float 3s ease-in-out infinite'}}><I.Star c="white" s={28}/></div>
+          <h2 className="text-[28px] font-black text-white mb-1">Welcome back, {user?.full_name?.split(' ')[0]}</h2>
+          <p className="text-[14px] text-blue-200/70 font-semibold">Relief Intelligence is ready. What would you like to review?</p>
+        </div>
+        <div className="p-6 space-y-3">
+          <button onClick={()=>{sessionStorage.setItem('r360_welcomed','1');setWelcome(false);go('Contract Activity');sPk(k=>k+1)}} className="w-full p-4 rounded-2xl border-2 border-royal-200 bg-royal-50/50 hover:bg-royal-100 transition-all text-left flex items-center gap-4 group">
+            <div className="w-12 h-12 rounded-xl bg-royal-500 flex items-center justify-center shrink-0 group-hover:scale-110 transition-transform shadow-lg shadow-blue-500/20"><I.Bar c="white" s={22}/></div>
+            <div><p className="text-[16px] font-black text-slate-800">Full Activity Summary</p><p className="text-[13px] text-slate-500 font-semibold">All organizations — contracts, pipeline, tasks, and attention areas</p></div>
+          </button>
+          {ORGS.map((o,i)=><button key={o.id} onClick={()=>{sessionStorage.setItem('r360_welcomed','1');setWelcome(false);sOrgF(o.id);go('Contract Activity');sPk(k=>k+1)}} className="w-full p-4 rounded-2xl border border-slate-200 hover:border-royal-300 hover:bg-royal-50/30 transition-all text-left flex items-center gap-4 group">
+            <div className="w-12 h-12 rounded-xl bg-slate-100 flex items-center justify-center shrink-0 group-hover:bg-royal-100 transition-colors"><span className="text-[14px] font-black text-slate-600 group-hover:text-royal-600">{o.s.split(' ')[0].slice(0,2)}</span></div>
+            <div><p className="text-[15px] font-black text-slate-800">{o.name}</p><p className="text-[12px] text-slate-500 font-semibold">View activity for this organization only</p></div>
+          </button>)}
+          <button onClick={()=>{sessionStorage.setItem('r360_welcomed','1');setWelcome(false)}} className="w-full py-3 text-[13px] font-black text-slate-400 hover:text-slate-600 transition-colors">Skip — go to dashboard</button>
+        </div>
+      </div>
+    </div>}
+  </div></Ctx.Provider>
 }
 
 ReactDOM.createRoot(document.getElementById('root')).render(<App/>);
