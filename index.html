@@ -911,47 +911,81 @@ function BidOpps(){
 
     {/* ── ASSESSMENTS MODAL ── */}
     <Modal open={assessM} onClose={()=>setAssessM(false)} title="Bid / No-Bid Assessments" w>
-      <div className="space-y-4">
-        <div className="grid grid-cols-3 gap-3 fu">{[{l:'Strong Fit',n:fo.filter(o=>o.readiness>=70).length,c:'#10B981'},{l:'Moderate',n:fo.filter(o=>o.readiness>=50&&o.readiness<70).length,c:'#F59E0B'},{l:'Weak / No Decision',n:fo.filter(o=>o.readiness<50).length,c:'#EF4444'}].map((m,i)=>(
-          <div key={i} className="card-3d rounded-xl p-4 text-center" style={{animationDelay:`${i*.06}s`}}><div className="text-[28px] font-black" style={{color:m.c}}>{m.n}</div><div className="text-[11px] font-bold text-slate-500 uppercase">{m.l}</div></div>
+      {(()=>{const[aFilt,setAFilt]=useState('all');const[aExp,setAExp]=useState(null);
+        const allA=fo.filter(o=>STG.includes(o.stage));
+        const filtA=aFilt==='all'?allA:aFilt==='strong'?allA.filter(o=>o.readiness>=70):aFilt==='moderate'?allA.filter(o=>o.readiness>=50&&o.readiness<70):allA.filter(o=>o.readiness<50);
+        return <div className="space-y-4">
+        <div className="grid grid-cols-4 gap-3 fu">{[{l:'All',k:'all',n:allA.length,c:'#2563EB'},{l:'Strong Fit',k:'strong',n:allA.filter(o=>o.readiness>=70).length,c:'#10B981'},{l:'Moderate',k:'moderate',n:allA.filter(o=>o.readiness>=50&&o.readiness<70).length,c:'#F59E0B'},{l:'Weak / At Risk',k:'weak',n:allA.filter(o=>o.readiness<50).length,c:'#EF4444'}].map((m,i)=>(
+          <div key={i} onClick={()=>setAFilt(m.k)} className={`card-3d rounded-xl p-4 text-center cursor-pointer transition-all ${aFilt===m.k?'ring-2 scale-105':'hover:scale-[1.02]'}`} style={{animationDelay:`${i*.06}s`,ringColor:m.c}}><div className="text-[28px] font-black" style={{color:m.c}}>{m.n}</div><div className="text-[11px] font-bold text-slate-500 uppercase">{m.l}</div></div>
         ))}</div>
-        <div className="space-y-2 max-h-[380px] overflow-y-auto">{fo.sort((a,b)=>b.readiness-a.readiness).map((o,i)=>{
+        <div className="space-y-2 max-h-[420px] overflow-y-auto">{filtA.sort((a,b)=>b.readiness-a.readiness).map((o,i)=>{
           const fs=Math.min(o.readiness+8,100);const ci=2*Math.PI*18;const of2=ci-(fs/100)*ci;
-          return <div key={o.id} className="flex items-center gap-3 p-3.5 card-3d rounded-xl cursor-pointer fu" style={{animationDelay:`${.1+i*.03}s`}} onClick={()=>{setAssessM(false);setSel(o)}}>
-            <svg width="44" height="44" viewBox="0 0 44 44"><circle cx="22" cy="22" r="18" fill="none" stroke="#E2E8F0" strokeWidth="4"/><circle cx="22" cy="22" r="18" fill="none" stroke={fs>=70?'#10B981':fs>=50?'#F59E0B':'#EF4444'} strokeWidth="4" strokeDasharray={ci} strokeDashoffset={of2} strokeLinecap="round" transform="rotate(-90 22 22)"/><text x="22" y="26" textAnchor="middle" fill="#1E293B" fontSize="12" fontWeight="900">{fs}</text></svg>
-            <div className="flex-1 min-w-0"><p className="text-[14px] font-black text-slate-800 truncate">{o.title}</p><p className="text-[12px] text-slate-500 font-semibold">{o.agency} · {o.id} · Due {fD(o.due)}</p></div>
-            <div className="flex items-center gap-2"><span className={`px-2 py-0.5 rounded-lg text-[10px] font-black ${o.risk==='Low'?'bg-emerald-100 text-emerald-700':o.risk==='Medium'?'bg-amber-100 text-amber-700':'bg-red-100 text-red-700'}`}>{o.risk}</span><span className="px-2.5 py-0.5 rounded-lg text-[10px] font-black" style={{background:SC[o.stage]+'20',color:SC[o.stage]}}>{o.stage}</span></div>
+          const isExp=aExp===o.id;
+          const scores=[{n:'Scope & Capability',w:35,s:Math.round(fs*.01*35*(.75+Math.sin(i)*.15))},{n:'Past Performance',w:25,s:Math.round(fs*.01*25*(.8+Math.cos(i)*.12))},{n:'Resource Availability',w:15,s:Math.round(fs*.01*15*(.7+Math.sin(i+1)*.2))},{n:'Pricing Competitiveness',w:15,s:Math.round(fs*.01*15*(.8+Math.cos(i+1)*.15))},{n:'Strategic Value',w:10,s:Math.round(fs*.01*10*(.85+Math.sin(i+2)*.1))}];
+          return <div key={o.id} className="card-3d rounded-xl overflow-hidden fu" style={{animationDelay:`${.1+i*.03}s`}}>
+            <div className="flex items-center gap-3 p-3.5 cursor-pointer" onClick={()=>setAExp(isExp?null:o.id)}>
+              <svg width="44" height="44" viewBox="0 0 44 44"><circle cx="22" cy="22" r="18" fill="none" stroke="#E2E8F0" strokeWidth="4"/><circle cx="22" cy="22" r="18" fill="none" stroke={fs>=70?'#10B981':fs>=50?'#F59E0B':'#EF4444'} strokeWidth="4" strokeDasharray={ci} strokeDashoffset={of2} strokeLinecap="round" transform="rotate(-90 22 22)"/><text x="22" y="26" textAnchor="middle" fill="#1E293B" fontSize="12" fontWeight="900">{fs}</text></svg>
+              <div className="flex-1 min-w-0"><p className="text-[14px] font-black text-slate-800 truncate">{o.title}</p><p className="text-[12px] text-slate-500 font-semibold">{o.agency} · {o.id} · {fF(o.value)} · Due {fD(o.due)}</p></div>
+              <div className="flex items-center gap-2"><span className={`px-2 py-0.5 rounded-lg text-[10px] font-black ${o.risk==='Low'?'bg-emerald-100 text-emerald-700':o.risk==='Medium'?'bg-amber-100 text-amber-700':'bg-red-100 text-red-700'}`}>{o.risk}</span><span className="px-2.5 py-0.5 rounded-lg text-[10px] font-black" style={{background:SC[o.stage]+'20',color:SC[o.stage]}}>{o.stage}</span>
+              <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="#94A3B8" strokeWidth="3" strokeLinecap="round" className={`transition-transform ${isExp?'rotate-180':''}`}><polyline points="6 9 12 15 18 9"/></svg></div>
+            </div>
+            {isExp&&<div className="px-4 pb-4 border-t border-slate-100 pt-3" style={{animation:'fadeUp .2s var(--smooth) both'}}>
+              <h4 className="text-[12px] font-black text-slate-400 uppercase tracking-widest mb-3">Assessment Breakdown</h4>
+              <div className="space-y-2.5 mb-4">{scores.map((s,si)=>{const pct=Math.min(Math.round(s.s/s.w*100),100);return <div key={si}>
+                <div className="flex justify-between text-[12px] mb-1"><span className="font-bold text-slate-600">{s.n} (weight: {s.w}pts)</span><span className="font-black" style={{color:pct>=70?'#10B981':pct>=50?'#F59E0B':'#EF4444'}}>{Math.min(s.s,s.w)}/{s.w}</span></div>
+                <div className="h-2 bg-slate-100 rounded-full overflow-hidden"><div className="h-full rounded-full prog" style={{width:`${pct}%`,background:pct>=70?'#10B981':pct>=50?'#F59E0B':'#EF4444'}}></div></div>
+              </div>})}</div>
+              <div className="p-3 rounded-xl mb-3" style={{background:fs>=70?'#ECFDF5':fs>=50?'#FFFBEB':'#FEF2F2',border:`1px solid ${fs>=70?'#A7F3D0':fs>=50?'#FDE68A':'#FECACA'}`}}>
+                <p className="text-[13px] font-black" style={{color:fs>=70?'#065F46':fs>=50?'#92400E':'#991B1B'}}>{fs>=70?'✅ Recommended — Strong Fit':fs>=50?'⚠️ Moderate — Requires Review':'❌ Weak — High Risk, Review Carefully'}</p>
+                <p className="text-[12px] font-semibold mt-1" style={{color:fs>=70?'#047857':fs>=50?'#B45309':'#DC2626'}}>{fs>=70?'Strong alignment with capabilities and past performance.':fs>=50?'Some gaps identified. Additional resources or teaming may be needed.':'Significant capability gaps. Consider no-bid or teaming arrangement.'}</p>
+              </div>
+              <div className="flex gap-2">
+                <button onClick={()=>{setAssessM(false);setSel(o)}} className="flex-1 py-2 rounded-xl text-[12px] font-black bg-royal-500 text-white btn-spring shadow-md shadow-blue-500/15">Full Review</button>
+                <button onClick={()=>{setAssessM(false);setDet(o)}} className="flex-1 py-2 rounded-xl text-[12px] font-black bg-slate-100 text-slate-700 hover:bg-slate-200 transition-colors">View Details</button>
+                {o.stage!=='Submitted'&&<button onClick={()=>{const ni=STG.indexOf(o.stage)+1;if(ni<STG.length){updOpp(o.id,{stage:STG[ni]});toast('success','Advanced',`→ ${STG[ni]}`)}}} className="flex-1 py-2 rounded-xl text-[12px] font-black bg-emerald-500 text-white btn-spring">Advance</button>}
+              </div>
+            </div>}
           </div>
         })}</div>
+        {filtA.length===0&&<div className="text-center py-6 text-slate-400"><p className="text-[15px] font-bold">No opportunities in this category</p><button onClick={()=>setAFilt('all')} className="text-royal-500 font-black text-[13px] mt-1">Show all</button></div>}
         <div className="flex justify-end"><button onClick={()=>setAssessM(false)} className="px-5 py-2.5 rounded-xl text-[14px] font-bold text-slate-600 hover:bg-slate-100">Close</button></div>
-      </div>
+      </div>})()}
     </Modal>
 
     {/* ── PROPOSALS MODAL ── */}
     <Modal open={propM} onClose={()=>setPropM(false)} title="Proposal Workspace" w>
       {(()=>{
-        const propOpps=fo.filter(o=>['Pre-Proposal','Proposal Development','Submitted'].includes(o.stage));
+        const[propFilter,setPropFilter]=useState('all');
+        const allPropOpps=fo.filter(o=>['Pre-Proposal','Proposal Development','Submitted'].includes(o.stage));
+        const propOpps=propFilter==='all'?allPropOpps:allPropOpps.filter(o=>o.stage===propFilter);
+        const cats=[{l:'All Proposals',k:'all',n:allPropOpps.length,c:'#2563EB'},{l:'In Development',k:'Proposal Development',n:allPropOpps.filter(o=>o.stage==='Proposal Development').length,c:'#F59E0B'},{l:'Pre-Proposal',k:'Pre-Proposal',n:allPropOpps.filter(o=>o.stage==='Pre-Proposal').length,c:'#14B8A6'},{l:'Submitted',k:'Submitted',n:allPropOpps.filter(o=>o.stage==='Submitted').length,c:'#64748B'}];
         return <div className="space-y-5">
-          <div className="grid grid-cols-3 gap-3 fu">{[{l:'In Development',n:propOpps.filter(o=>o.stage==='Proposal Development').length,c:'#F59E0B'},{l:'Pre-Proposal',n:propOpps.filter(o=>o.stage==='Pre-Proposal').length,c:'#14B8A6'},{l:'Submitted',n:propOpps.filter(o=>o.stage==='Submitted').length,c:'#64748B'}].map((m,i)=>(
-            <div key={i} className="card-3d rounded-xl p-4 text-center" style={{animationDelay:`${i*.06}s`}}><div className="text-[28px] font-black" style={{color:m.c}}>{m.n}</div><div className="text-[11px] font-bold text-slate-500 uppercase">{m.l}</div></div>
+          <div className="grid grid-cols-4 gap-3 fu">{cats.map((m,i)=>(
+            <div key={i} onClick={()=>setPropFilter(m.k)} className={`card-3d rounded-xl p-4 text-center cursor-pointer transition-all ${propFilter===m.k?'ring-2 scale-105':'hover:scale-[1.02]'}`} style={{animationDelay:`${i*.06}s`,ringColor:m.c}}>
+              <div className="text-[28px] font-black" style={{color:m.c}}>{m.n}</div><div className="text-[11px] font-bold text-slate-500 uppercase">{m.l}</div>
+            </div>
           ))}</div>
           <div className="space-y-3">{propOpps.map((o,i)=>{
             const sections=[{n:'Technical Volume',p:o.readiness>70?100:o.readiness+15},{n:'Past Performance',p:o.readiness>60?85:o.readiness},{n:'Pricing Volume',p:o.readiness>50?70:o.readiness-10},{n:'Compliance Matrix',p:o.readiness>65?90:o.readiness+5}];
+            const overall=Math.round(sections.reduce((s,x)=>s+Math.max(0,Math.min(100,x.p)),0)/sections.length);
             return <div key={o.id} className="card-3d rounded-xl p-4 fu" style={{animationDelay:`${.1+i*.05}s`}}>
-              <div className="flex items-center justify-between mb-3"><div><p className="text-[15px] font-black text-slate-800">{o.title}</p><p className="text-[12px] text-slate-500 font-semibold">{o.id} · {o.agency} · Due {fD(o.due)}</p></div><span className="px-2.5 py-0.5 rounded-lg text-[11px] font-black" style={{background:SC[o.stage]+'20',color:SC[o.stage]}}>{o.stage}</span></div>
+              <div className="flex items-center justify-between mb-3"><div><p className="text-[15px] font-black text-slate-800">{o.title}</p><p className="text-[12px] text-slate-500 font-semibold">{o.id} · {o.agency} · Due {fD(o.due)} · {fF(o.value)}</p></div>
+                <div className="flex items-center gap-2"><span className="text-[13px] font-black" style={{color:overall>=80?'#10B981':overall>=50?'#F59E0B':'#EF4444'}}>{overall}%</span><span className="px-2.5 py-0.5 rounded-lg text-[11px] font-black" style={{background:SC[o.stage]+'20',color:SC[o.stage]}}>{o.stage}</span></div></div>
               <div className="space-y-2">{sections.map((s,si)=>{const pct=Math.max(0,Math.min(100,s.p));return <div key={si} className="flex items-center gap-2">
                 <span className="text-[12px] font-bold text-slate-600 w-32">{s.n}</span>
-                <div className="flex-1 h-2 bg-slate-100 rounded-full overflow-hidden"><div className="h-full rounded-full prog" style={{width:`${pct}%`,background:pct>=80?'#10B981':pct>=50?'#F59E0B':'#EF4444'}}></div></div>
-                <span className="text-[11px] font-black text-slate-600 w-10 text-right">{pct}%</span>
+                <div className="flex-1 h-2.5 bg-slate-100 rounded-full overflow-hidden"><div className="h-full rounded-full prog" style={{width:`${pct}%`,background:pct>=80?'#10B981':pct>=50?'#F59E0B':'#EF4444'}}></div></div>
+                <span className={`text-[11px] font-black w-10 text-right ${pct>=80?'text-emerald-600':pct>=50?'text-amber-600':'text-red-600'}`}>{pct}%</span>
               </div>})}</div>
-              {o.stage!=='Submitted'&&<div className="flex gap-2 mt-3 pt-3 border-t border-slate-100">
-                <button onClick={()=>{toast('info','Opening','Proposal workspace for '+o.id);setPropM(false);setDet(o)}} className="px-3 py-1.5 rounded-lg text-[11px] font-black bg-royal-500 text-white btn-spring">Open Workspace</button>
-                <button className="px-3 py-1.5 rounded-lg text-[11px] font-black bg-slate-100 text-slate-600 hover:bg-slate-200 transition-colors">Assign Sections</button>
-                <button className="px-3 py-1.5 rounded-lg text-[11px] font-black bg-slate-100 text-slate-600 hover:bg-slate-200 transition-colors">Review Status</button>
-              </div>}
+              <div className="flex gap-2 mt-3 pt-3 border-t border-slate-100">
+                <button onClick={()=>{setPropM(false);setDet(o)}} className="px-3 py-1.5 rounded-lg text-[11px] font-black bg-royal-500 text-white btn-spring shadow-md shadow-blue-500/15">Open Details</button>
+                {o.stage==='Pre-Proposal'&&<button onClick={()=>{updOpp(o.id,{stage:'Proposal Development'});toast('success','Advanced','Moved to Proposal Development')}} className="px-3 py-1.5 rounded-lg text-[11px] font-black bg-amber-500 text-white btn-spring">Start Development</button>}
+                {o.stage==='Proposal Development'&&<button onClick={()=>{updOpp(o.id,{stage:'Submitted'});toast('success','Submitted','Proposal marked as Submitted')}} className="px-3 py-1.5 rounded-lg text-[11px] font-black bg-emerald-500 text-white btn-spring">Mark Submitted</button>}
+                {o.stage==='Submitted'&&<button onClick={()=>{setAwardM(o);setPropM(false)}} className="px-3 py-1.5 rounded-lg text-[11px] font-black bg-gradient-to-r from-emerald-500 to-emerald-600 text-white btn-spring">Award Contract</button>}
+                <button onClick={()=>{toast('info','Sections',`${sections.length} sections assigned for ${o.id}`)}} className="px-3 py-1.5 rounded-lg text-[11px] font-black bg-slate-100 text-slate-600 hover:bg-slate-200 transition-colors">Assign Sections</button>
+              </div>
             </div>
           })}</div>
-          {propOpps.length===0&&<div className="text-center py-8 text-slate-400"><p className="text-[16px] font-bold">No proposals in progress</p><p className="text-[13px] mt-1">Move opportunities to Pre-Proposal or Proposal Development stage.</p></div>}
+          {propOpps.length===0&&<div className="text-center py-8 text-slate-400"><p className="text-[16px] font-bold">No proposals in {propFilter==='all'?'progress':propFilter}</p><p className="text-[13px] mt-1">{propFilter!=='all'?<button onClick={()=>setPropFilter('all')} className="text-royal-500 font-black">Show all proposals</button>:'Move opportunities to Pre-Proposal or Proposal Development stage.'}</p></div>}
           <div className="flex justify-end"><button onClick={()=>setPropM(false)} className="px-5 py-2.5 rounded-xl text-[14px] font-bold text-slate-600 hover:bg-slate-100">Close</button></div>
         </div>
       })()}
