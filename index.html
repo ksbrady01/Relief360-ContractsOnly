@@ -308,6 +308,11 @@ const I={
   Shield:p=>sv2(<path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>,p),
   Brief:p=>sv2(<><rect x="2" y="7" width="20" height="14" rx="2"/><path d="M16 21V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16"/></>,p),
   Save:p=>sv2(<><path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"/><polyline points="17 21 17 13 7 13 7 21"/><polyline points="7 3 7 8 15 8"/></>,p),
+  Check:p=>sv2(<polyline points="20 6 9 17 4 12"/>,p),
+  Alert:p=>sv2(<><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></>,p),
+  Users:p=>sv2(<><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></>,p),
+  Link:p=>sv2(<><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></>,p),
+  Down:p=>sv2(<><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></>,p),
 };
 
 // ═══ COUNTER HOOK ═══
@@ -1109,7 +1114,9 @@ function Reports(){
   const fc=orgF==='all'?cons:cons.filter(c=>c.org.id===orgF);const fo=orgF==='all'?opps:opps.filter(o=>o.org.id===orgF);
   const tc=fc.reduce((s,c)=>s+c.ceil,0);const tf=fc.reduce((s,c)=>s+c.fund,0);const pv=fo.filter(o=>STG.includes(o.stage)).reduce((s,o)=>s+o.value,0);
   const[drilldown,setDD]=useState(null);
-  const drillData=drilldown==='ceiling'?fc.sort((a,b)=>b.ceil-a.ceil):drilldown==='funded'?fc.sort((a,b)=>b.fund-a.fund):drilldown==='pipeline'?fo.filter(o=>STG.includes(o.stage)).sort((a,b)=>b.value-a.value):drilldown&&SC[drilldown]?fo.filter(o=>o.stage===drilldown):null;
+  const isStage=drilldown&&SC[drilldown];
+  const drillData=drilldown==='ceiling'?fc.sort((a,b)=>b.ceil-a.ceil):drilldown==='funded'?fc.sort((a,b)=>b.fund-a.fund):(drilldown==='pipeline'||isStage)?fo.filter(o=>isStage?o.stage===drilldown:STG.includes(o.stage)).sort((a,b)=>b.value-a.value):null;
+  const drillIsOpp=drilldown==='pipeline'||isStage;
   return <div style={{animation:'fadeUp .5s var(--smooth) both'}}>
     <div className="mb-6 fu"><h1 className="text-[36px] font-black text-slate-900 tracking-tight leading-none">Reports</h1><p className="text-[15px] text-slate-500 font-semibold mt-1">Financial summaries and pipeline analytics — click any metric for details</p></div>
     <div className="grid grid-cols-3 gap-4 mb-6">{[{l:'Contract Ceiling',v:fmt(tc),sub:`${fc.length} contracts`,dd:'ceiling'},{l:'Funded Value',v:fmt(tf),pct:tc?Math.round(tf/tc*100):0,sub:tc?`${Math.round(tf/tc*100)}% funded`:'—',dd:'funded'},{l:'Pipeline Value',v:fmt(pv),sub:`${fo.filter(o=>STG.includes(o.stage)).length} opportunities`,dd:'pipeline'}].map((m,i)=><div key={i} onClick={()=>setDD(drilldown===m.dd?null:m.dd)} className={`card-3d rounded-2xl p-5 cursor-pointer fu ${drilldown===m.dd?'ring-2 ring-royal-400':''}`} style={{animationDelay:`${i*.06}s`}}>
@@ -1120,9 +1127,9 @@ function Reports(){
 
     {/* DRILLDOWN TABLE */}
     {drillData&&<div className="bg-white rounded-2xl shadow-sm border border-slate-100 overflow-hidden mb-6 fu">
-      <div className="flex items-center justify-between px-5 py-3.5 border-b border-slate-100"><h3 className="font-black text-[16px] text-slate-800">{drilldown==='ceiling'?'Contracts by Ceiling':drilldown==='funded'?'Contracts by Funded Amount':'Opportunities in Pipeline'}</h3><button onClick={()=>setDD(null)} className="w-8 h-8 rounded-xl bg-slate-100 flex items-center justify-center hover:bg-slate-200 hover:rotate-90 transition-all"><I.X s={14} c="#64748B"/></button></div>
-      <div className="table-scroll"><table className="w-full"><thead><tr className="border-b border-slate-100 bg-slate-50/50">{(drilldown==='pipeline'?['ID','Title','Agency','Stage','Value','Due','Readiness']:['ID','Title','Customer','Status','Ceiling','Funded','% Used']).map(h=><th key={h} className="px-3 py-2.5 text-[10px] font-black text-slate-500 uppercase tracking-widest text-left">{h}</th>)}</tr></thead>
-      <tbody>{drillData.slice(0,15).map((r,i)=>drilldown==='pipeline'?
+      <div className="flex items-center justify-between px-5 py-3.5 border-b border-slate-100"><h3 className="font-black text-[16px] text-slate-800">{drilldown==='ceiling'?'Contracts by Ceiling':drilldown==='funded'?'Contracts by Funded Amount':isStage?`Opportunities — ${drilldown}`:'Opportunities in Pipeline'}</h3><button onClick={()=>setDD(null)} className="w-8 h-8 rounded-xl bg-slate-100 flex items-center justify-center hover:bg-slate-200 hover:rotate-90 transition-all"><I.X s={14} c="#64748B"/></button></div>
+      <div className="table-scroll"><table className="w-full"><thead><tr className="border-b border-slate-100 bg-slate-50/50">{(drillIsOpp?['ID','Title','Agency','Stage','Value','Due','Readiness']:['ID','Title','Customer','Status','Ceiling','Funded','% Used']).map(h=><th key={h} className="px-3 py-2.5 text-[10px] font-black text-slate-500 uppercase tracking-widest text-left">{h}</th>)}</tr></thead>
+      <tbody>{drillData.slice(0,15).map((r,i)=>drillIsOpp?
         <tr key={r.id} className="row-spring border-b border-slate-50 cursor-pointer" onClick={()=>go('Bid Opportunities')} style={{animation:`fadeUp .3s var(--smooth) ${.05+i*.025}s both`}}>
           <td className="px-3 py-2.5 text-royal-500 font-black">{r.id}</td><td className="px-3 py-2.5 text-[14px] font-bold text-slate-800">{r.title}</td><td className="px-3 py-2.5 text-slate-600 font-semibold">{r.agency}</td>
           <td className="px-3 py-2.5"><span className="px-2 py-0.5 rounded-lg text-[11px] font-black" style={{background:SC[r.stage]+'20',color:SC[r.stage]}}>{r.stage}</span></td>
@@ -1665,7 +1672,8 @@ function CostTrackingPage(){
 function AuditTrailPage(){
   const{toast}=useApp();const[filter,setFilter]=useState('all');const[search,setSearch]=useState('');
   const[log,setLog]=useState([]);
-  useEffect(()=>{api.get('/audit').then(d=>{if(d&&d.length)setLog(d.map(a=>{const ch=JSON.parse(a.changes||'{}');return{id:a.id,time:a.created_at?.replace('T',' ').slice(0,16)||'',ent:a.entity_id,type:a.entity_type,act:a.action,field:Object.keys(ch)[0]||'—',old:'—',nw:Object.values(ch)[0]||'—',user:a.user_name||'System',role:'',org:''}}))
+  useEffect(()=>{api.get('/audit').then(d=>{if(d&&d.length)setLog(d.map(a=>{let ch={};try{ch=JSON.parse(a.changes||'{}')}catch(e){ch={}}
+    return{id:a.id,time:a.created_at?.replace('T',' ').slice(0,16)||'',ent:a.entity_id,type:a.entity_type,act:a.action.replace(/_/g,' '),field:ch.field||ch.file||ch.title||Object.keys(ch)[0]||'—',old:ch.old||'—',nw:ch.new||ch.status||ch.stage||ch.version||ch.amount||ch.decision||Object.values(ch)[0]||'—',user:a.user_name||'System',role:'',org:''}}))
     }).catch(()=>{setLog([
       {id:1,time:'2026-01-15 14:32',ent:'FA-00127',type:'contract',act:'Modification Added',field:'MOD-004',old:'—',nw:'Proposed',user:'Kim Brady',role:'Admin',org:'Relief Enterprise'},
       {id:2,time:'2026-01-15 14:28',ent:'FA-00127',type:'contract',act:'Funding Updated',field:'Funded Amount',old:'$1,350,000',nw:'$1,530,000',user:'Maria Garcia',role:'CO',org:'Relief Enterprise'},

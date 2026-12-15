@@ -21,8 +21,8 @@ function json(res, data, status = 200) {
   res.end(JSON.stringify(data));
 }
 
-function audit(type, id, action, changes) {
-  db.prepare('INSERT INTO audit_log (entity_type, entity_id, action, changes) VALUES (?,?,?,?)').run(type, id, action, JSON.stringify(changes));
+function audit(type, id, action, changes, userName) {
+  db.prepare('INSERT INTO audit_log (entity_type, entity_id, action, changes, user_name) VALUES (?,?,?,?,?)').run(type, id, action, JSON.stringify(changes), userName || 'System');
 }
 
 const server = http.createServer(async (req, res) => {

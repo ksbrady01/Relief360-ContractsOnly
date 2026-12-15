@@ -314,8 +314,32 @@ function seedIfEmpty() {
     ['DEL-010','Environmental Compliance Cert.','FA-00127','2026-06-01','Annual','Upcoming','JD','J. Davis','CDRL-A003'],
   ].forEach(d => insDel.run(...d));
 
-  // Audit log entry
-  db.prepare('INSERT INTO audit_log (entity_type, entity_id, action, user_name) VALUES (?,?,?,?)').run('system','seed','Database initialized with production seed data','System');
+  // Audit log entries
+  const insAudit = db.prepare('INSERT INTO audit_log (entity_type, entity_id, action, changes, user_name, created_at) VALUES (?,?,?,?,?,?)');
+  [
+    ['contract','FA-00127','created','{"title":"Federal Janitorial – Region 4","status":"Active"}','Kim Brady','2024-01-05 09:00:00'],
+    ['contract','FA-00131','created','{"title":"Grounds Maintenance Services","status":"Active"}','Kim Brady','2024-02-10 10:30:00'],
+    ['contract','FA-00134','created','{"title":"Facility Services Operations","status":"Active"}','James Thomas','2024-01-15 11:00:00'],
+    ['opportunity','OP-026431','created','{"title":"General Janitorial – Region 4","stage":"Qualification"}','James Thomas','2025-12-01 08:45:00'],
+    ['opportunity','OP-026431','stage_changed','{"field":"Stage","old":"Qualification","new":"Pursuit"}','James Thomas','2025-12-15 14:20:00'],
+    ['opportunity','OP-026477','created','{"title":"Facilities Ops & Maintenance","stage":"Qualification"}','Kim Brady','2025-12-05 09:30:00'],
+    ['contract','FA-00127','funding_updated','{"field":"Funded Amount","old":"$1,350,000","new":"$1,530,000"}','Maria Garcia','2026-01-10 14:28:00'],
+    ['contract','FA-00127','modification_added','{"field":"MOD-004 Option Year Exercise","new":"Proposed"}','Kim Brady','2026-01-12 10:15:00'],
+    ['task','TSK-001','created','{"title":"Prepare SOW for Region 4","status":"To Do"}','Kim Brady','2025-12-28 09:00:00'],
+    ['task','TSK-002','status_changed','{"field":"Status","old":"To Do","new":"In Progress"}','James Thomas','2026-01-08 11:20:00'],
+    ['contract','FA-00134','status_changed','{"field":"Status","old":"Active","new":"Renewal Review"}','S. Patel','2026-01-09 16:45:00'],
+    ['document','FA-00131','uploaded','{"file":"Insurance Certificate 2026.pdf","version":"1.0"}','J. Davis','2026-01-12 15:00:00'],
+    ['opportunity','OP-026523','bid_decision','{"field":"Decision","new":"Approved — Bid"}','Kim Brady','2026-01-10 10:30:00'],
+    ['payment','FA-00151','recorded','{"amount":"$85,000","type":"Monthly Invoice"}','S. Patel','2026-01-11 14:00:00'],
+    ['contract','FA-00139','status_changed','{"field":"Status","old":"Active","new":"Renewal Review"}','R. Lawson','2026-01-11 09:45:00'],
+    ['opportunity','OP-026569','created','{"title":"RFP Region 2 Services","stage":"Qualification"}','James Thomas','2026-01-10 16:30:00'],
+    ['contract','FA-00127','esignature_sent','{"field":"MOD-003 Amendment","new":"Pending Signatures"}','Kim Brady','2026-01-12 11:15:00'],
+    ['payment','FA-00142','overdue','{"field":"Monthly Invoice","old":"Due Jan 1","new":"Overdue"}','System','2026-01-09 00:00:00'],
+    ['approval','APR-005','approved','{"title":"Teaming Agreement – USACE"}','Maria Garcia','2025-12-20 15:00:00'],
+    ['approval','APR-007','approved','{"title":"Q4 Invoice FA-00134","amount":"$425,000"}','Kim Brady','2025-12-30 11:00:00'],
+    ['task','TSK-004','status_changed','{"field":"Status","old":"In Progress","new":"In Review"}','Maria Garcia','2026-01-05 10:00:00'],
+    ['system','SYSTEM','initialized','{"tables":14,"records":"production seed data"}','System','2026-01-01 00:00:00'],
+  ].forEach(a => insAudit.run(...a));
 
   console.log('  ✦ Database seeded successfully');
   seedUsers();
