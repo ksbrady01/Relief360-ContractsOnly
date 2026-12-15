@@ -1128,6 +1128,22 @@ function Contracts(){
   </div>
 }
 
+function DocRow({d,i,toast}){
+  const[dExp,setDExp]=useState(false);
+  return <div className="rounded-xl border border-slate-100 overflow-hidden fu" style={{animationDelay:`${.08+i*.04}s`}}>
+    <div className="flex items-center gap-3 p-3 cursor-pointer hover:bg-slate-50 transition-all" onClick={()=>setDExp(!dExp)}>
+      <div className="w-10 h-10 rounded-xl flex items-center justify-center" style={{background:d.ec+'15'}}><span className="text-[10px] font-black" style={{color:d.ec}}>{d.ext}</span></div>
+      <div className="flex-1 min-w-0"><p className="text-[13px] font-black text-slate-800 truncate">{d.n}</p><p className="text-[11px] text-slate-500 font-semibold">{d.t} · v{d.v} · {d.s} · {fD(d.d)}</p></div>
+      <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="#94A3B8" strokeWidth="3" strokeLinecap="round" className={`transition-transform ${dExp?'rotate-180':''}`}><polyline points="6 9 12 15 18 9"/></svg>
+    </div>
+    {dExp&&<div className="px-3 pb-3 pt-1 border-t border-slate-50 flex gap-2" style={{animation:'fadeUp .2s var(--smooth) both'}}>
+      <button onClick={()=>toast('info','Preview',`Opening ${d.n}`)} className="px-3 py-1.5 rounded-lg text-[11px] font-black bg-royal-500 text-white btn-spring">Preview</button>
+      <button onClick={()=>toast('success','Downloaded',d.n)} className="px-3 py-1.5 rounded-lg text-[11px] font-black bg-slate-100 text-slate-700 hover:bg-slate-200"><I.Down s={12}/> Download</button>
+      <button onClick={()=>toast('info','Version History',`${d.n} — v${d.v}`)} className="px-3 py-1.5 rounded-lg text-[11px] font-black bg-slate-100 text-slate-700 hover:bg-slate-200">Versions</button>
+      <button onClick={()=>toast('info','Share',`Link copied for ${d.n}`)} className="px-3 py-1.5 rounded-lg text-[11px] font-black bg-slate-100 text-slate-700 hover:bg-slate-200">Share</button>
+    </div>}
+  </div>
+}
 function ConDetail({con}){
   const{go,toast}=useApp();
   const[tab,setTab]=useState('Overview');
@@ -1263,19 +1279,7 @@ function ConDetail({con}){
         {n:`Pricing Schedule ${con.id}.xlsx`,t:'Financial',v:'2.1',d:'2024-01-05',s:'456 KB',ext:'XLS',ec:'#10B981'},
         {n:'Insurance Certificate 2026.pdf',t:'Compliance',v:'1.0',d:'2025-03-01',s:'320 KB',ext:'PDF',ec:'#EF4444'},
         ...(mods.map(m=>({n:`${m.id}_${m.title.replace(/\s/g,'_')}.pdf`,t:'Modification',v:'1.0',d:m.date,s:'890 KB',ext:'PDF',ec:'#EF4444'}))),
-      ].map((d,i)=>{const[dExp,setDExp]=useState(false);return <div key={i} className="rounded-xl border border-slate-100 overflow-hidden fu" style={{animationDelay:`${.08+i*.04}s`}}>
-        <div className="flex items-center gap-3 p-3 cursor-pointer hover:bg-slate-50 transition-all" onClick={()=>setDExp(!dExp)}>
-          <div className="w-10 h-10 rounded-xl flex items-center justify-center" style={{background:d.ec+'15'}}><span className="text-[10px] font-black" style={{color:d.ec}}>{d.ext}</span></div>
-          <div className="flex-1 min-w-0"><p className="text-[13px] font-black text-slate-800 truncate">{d.n}</p><p className="text-[11px] text-slate-500 font-semibold">{d.t} · v{d.v} · {d.s} · {fD(d.d)}</p></div>
-          <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="#94A3B8" strokeWidth="3" strokeLinecap="round" className={`transition-transform ${dExp?'rotate-180':''}`}><polyline points="6 9 12 15 18 9"/></svg>
-        </div>
-        {dExp&&<div className="px-3 pb-3 pt-1 border-t border-slate-50 flex gap-2" style={{animation:'fadeUp .2s var(--smooth) both'}}>
-          <button onClick={()=>toast('info','Preview',`Opening ${d.n}`)} className="px-3 py-1.5 rounded-lg text-[11px] font-black bg-royal-500 text-white btn-spring">Preview</button>
-          <button onClick={()=>toast('success','Downloaded',d.n)} className="px-3 py-1.5 rounded-lg text-[11px] font-black bg-slate-100 text-slate-700 hover:bg-slate-200"><I.Down s={12}/> Download</button>
-          <button onClick={()=>toast('info','Version History',`${d.n} — v${d.v}`)} className="px-3 py-1.5 rounded-lg text-[11px] font-black bg-slate-100 text-slate-700 hover:bg-slate-200">Versions</button>
-          <button onClick={()=>toast('info','Share',`Link copied for ${d.n}`)} className="px-3 py-1.5 rounded-lg text-[11px] font-black bg-slate-100 text-slate-700 hover:bg-slate-200">Share</button>
-        </div>}
-      </div>})}</div>
+      ].map((d,i)=><DocRow key={i} d={d} i={i} toast={toast}/>)}</div>
     </div>}
 
     {/* Activity Tab - ordered timeline */}
