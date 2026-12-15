@@ -1,0 +1,1356 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Relief360 — Contracts & Bid Opportunities</title>
+<meta name="claude:search" content="Relief360 Contracts and Bid Opportunities immersive enterprise demo. Animated kanban pipeline, contract management, modification review, executive dashboard. Premium animated UI with spring physics, glassmorphism, 3D card effects.">
+<script src="https://cdn.jsdelivr.net/npm/react@18.2.0/umd/react.production.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/react-dom@18.2.0/umd/react-dom.production.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@babel/standalone@7.24.7/babel.min.js"></script>
+<script src="https://cdn.tailwindcss.com"></script>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+<script>tailwind.config={theme:{extend:{colors:{navy:{900:'#0B1426',800:'#0F1D35',700:'#152244'},royal:{500:'#2563EB',600:'#1D4ED8',400:'#3B82F6',300:'#60A5FA'}},fontFamily:{sans:['Inter','system-ui','sans-serif']}}}}</script>
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+body{font-family:'Inter',system-ui,sans-serif;background:#F1F5F9;overflow:hidden}
+#root{height:100vh}
+::-webkit-scrollbar{width:5px;height:5px}
+::-webkit-scrollbar-track{background:transparent}
+::-webkit-scrollbar-thumb{background:#CBD5E1;border-radius:9px}
+
+/* ═══ SPRING EASINGS ═══ */
+:root{
+  --spring: cubic-bezier(0.34, 1.56, 0.64, 1);
+  --smooth: cubic-bezier(0.16, 1, 0.3, 1);
+  --snap: cubic-bezier(0.68, -0.6, 0.32, 1.6);
+  --flow: cubic-bezier(0.25, 0.46, 0.45, 0.94);
+}
+
+/* ═══ KEYFRAMES ═══ */
+@keyframes fadeUp{from{opacity:0;transform:translateY(32px) scale(.97)}to{opacity:1;transform:translateY(0) scale(1)}}
+@keyframes fadeDown{from{opacity:0;transform:translateY(-20px)}to{opacity:1;transform:translateY(0)}}
+@keyframes fadeRight{from{opacity:0;transform:translateX(40px)}to{opacity:1;transform:translateX(0)}}
+@keyframes fadeLeft{from{opacity:0;transform:translateX(-40px)}to{opacity:1;transform:translateX(0)}}
+@keyframes scaleUp{from{opacity:0;transform:scale(.85)}to{opacity:1;transform:scale(1)}}
+@keyframes popBounce{0%{opacity:0;transform:scale(.7)}50%{transform:scale(1.08)}75%{transform:scale(.97)}100%{opacity:1;transform:scale(1)}}
+@keyframes slideUp{from{opacity:0;transform:translateY(100%)}to{opacity:1;transform:translateY(0)}}
+@keyframes slideRight{from{transform:translateX(100%)}to{transform:translateX(0)}}
+@keyframes slideLeft{from{transform:translateX(-100%)}to{transform:translateX(0)}}
+@keyframes modalIn{0%{opacity:0;transform:scale(.88) translateY(24px)}100%{opacity:1;transform:scale(1) translateY(0)}}
+@keyframes backdropIn{from{opacity:0;backdrop-filter:blur(0)}to{opacity:1;backdrop-filter:blur(12px)}}
+@keyframes shimmer{0%{background-position:-200% 0}100%{background-position:200% 0}}
+@keyframes pulse{0%,100%{opacity:1;transform:scale(1)}50%{opacity:.7;transform:scale(.95)}}
+@keyframes float{0%,100%{transform:translateY(0)}50%{transform:translateY(-6px)}}
+@keyframes glow{0%,100%{box-shadow:0 0 8px rgba(37,99,235,0)}50%{box-shadow:0 0 20px rgba(37,99,235,.25)}}
+@keyframes toastIn{from{opacity:0;transform:translateX(120%) scale(.9)}to{opacity:1;transform:translateX(0) scale(1)}}
+@keyframes toastOut{to{opacity:0;transform:translateX(80%) scale(.9)}}
+@keyframes ripple{to{transform:scale(3);opacity:0}}
+@keyframes fieldFocus{from{box-shadow:0 0 0 0 rgba(59,130,246,0)}to{box-shadow:0 0 0 4px rgba(59,130,246,.15)}}
+@keyframes successPop{0%{transform:scale(0) rotate(-45deg)}50%{transform:scale(1.3) rotate(0)}100%{transform:scale(1) rotate(0)}}
+@keyframes barGrow{from{width:0;opacity:.5}to{width:var(--w);opacity:1}}
+@keyframes countPop{from{transform:scale(1.3);opacity:.5}to{transform:scale(1);opacity:1}}
+@keyframes stageSlide{from{opacity:0;transform:translateX(-20px) scale(.95)}to{opacity:1;transform:translateX(0) scale(1)}}
+@keyframes cardEnter{from{opacity:0;transform:translateY(24px) rotateX(8deg)}to{opacity:1;transform:translateY(0) rotateX(0)}}
+@keyframes drawerSlide{from{transform:translateX(100%);box-shadow:none}to{transform:translateX(0);box-shadow:-20px 0 60px rgba(0,0,0,.15)}}
+@keyframes tabLine{from{transform:scaleX(0)}to{transform:scaleX(1)}}
+@keyframes headerSlide{from{opacity:0;transform:translateY(-100%)}to{opacity:1;transform:translateY(0)}}
+@keyframes sidebarSlide{from{opacity:0;transform:translateX(-100%)}to{opacity:1;transform:translateX(0)}}
+
+.fu{animation:fadeUp .55s var(--smooth) both}
+.fr{animation:fadeRight .5s var(--smooth) both}
+.fl{animation:fadeLeft .5s var(--smooth) both}
+.su{animation:scaleUp .4s var(--spring) both}
+.pb2{animation:popBounce .6s var(--spring) both}
+.mi{animation:modalIn .5s var(--spring) both}
+.bi{animation:backdropIn .3s ease both}
+
+/* ═══ INTERACTIVE CARDS ═══ */
+.card-3d{transition:all .4s var(--spring);transform-style:preserve-3d;perspective:800px}
+.card-3d:hover{transform:translateY(-6px) rotateX(2deg) rotateY(-1deg);box-shadow:0 24px 48px -12px rgba(0,0,0,.18),0 0 0 1px rgba(37,99,235,.08)}
+.card-3d:active{transform:translateY(-2px) scale(.98);transition-duration:.15s}
+
+.kcard2{transition:all .35s var(--spring);transform-origin:center bottom}
+.kcard2:hover{transform:translateY(-4px) scale(1.025);box-shadow:0 16px 32px -8px rgba(0,0,0,.2);z-index:10}
+.kcard2:active{transform:scale(.97);transition-duration:.1s}
+.kcard2.sel2{box-shadow:0 0 0 2.5px #2563EB,0 16px 32px -8px rgba(37,99,235,.22);transform:scale(1.02)}
+
+.btn-spring{position:relative;overflow:hidden;transition:all .3s var(--spring)}
+.btn-spring:hover{transform:translateY(-2px);box-shadow:0 8px 24px -4px rgba(37,99,235,.4)}
+.btn-spring:active{transform:translateY(0) scale(.97);transition-duration:.1s}
+
+.btn-ghost{transition:all .25s var(--smooth)}
+.btn-ghost:hover{transform:translateY(-1px);box-shadow:0 4px 16px -4px rgba(0,0,0,.12);background:white}
+.btn-ghost:active{transform:scale(.97)}
+
+.row-spring{transition:all .25s var(--smooth)}
+.row-spring:hover{background:linear-gradient(90deg,rgba(37,99,235,.04),rgba(37,99,235,.02));transform:scale(1.003)}
+
+.tab2{position:relative;transition:all .25s var(--smooth)}
+.tab2::after{content:'';position:absolute;bottom:-1px;left:0;right:0;height:3px;border-radius:3px 3px 0 0;background:linear-gradient(90deg,#2563EB,#3B82F6);transform:scaleX(0);transform-origin:center;transition:transform .35s var(--spring)}
+.tab2.act2::after{transform:scaleX(1)}
+
+.sb2{transition:all .3s var(--spring)}
+.sb2:hover{transform:scale(1.15);background:rgba(255,255,255,.1)}
+.sb2.act3{background:rgba(37,99,235,.2);box-shadow:inset 0 0 0 1px rgba(96,165,250,.3)}
+
+.nav2{transition:all .3s var(--spring)}
+.nav2:hover:not(.act4){transform:scale(1.06);background:rgba(255,255,255,.08)}
+.nav2.act4{box-shadow:0 4px 16px -2px rgba(37,99,235,.4);transform:scale(1.03)}
+
+.intel2{transition:all .35s var(--spring)}
+.intel2:hover{transform:translateX(-6px);box-shadow:0 10px 28px -6px rgba(0,0,0,.14)}
+
+.prog{transition:width 1.2s var(--smooth)}
+
+/* ═══ FORM STYLING ═══ */
+.field-fancy{border:2px solid #E2E8F0;border-radius:.875rem;padding:.625rem .875rem;font-size:.9rem;font-weight:600;color:#334155;outline:none;transition:all .3s var(--spring);width:100%;font-family:inherit;background:white}
+.field-fancy:hover{border-color:#CBD5E1;box-shadow:0 2px 8px rgba(0,0,0,.04)}
+.field-fancy:focus{border-color:#3B82F6;box-shadow:0 0 0 4px rgba(59,130,246,.12),0 4px 12px rgba(59,130,246,.08);transform:scale(1.01)}
+.field-fancy::placeholder{color:#94A3B8;font-weight:500}
+select.field-fancy{appearance:none;background:white url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='14' viewBox='0 0 24 24' fill='none' stroke='%2394A3B8' stroke-width='2.5'%3E%3Cpolyline points='6 9 12 15 18 9'/%3E%3C/svg%3E") no-repeat right .875rem center;cursor:pointer}
+select.field-fancy:hover{background-color:#F8FAFC}
+
+.toast-enter{animation:toastIn .5s var(--spring) both}
+.toast-exit{animation:toastOut .35s ease both}
+
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+/* ═══ MOBILE RESPONSIVE ═══ */
+@media(max-width:1024px){
+  .hide-md{display:none!important}
+  .col-md-1{grid-template-columns:1fr!important}
+  .col-md-2{grid-template-columns:repeat(2,1fr)!important}
+  .flex-md-wrap{flex-wrap:wrap!important}
+  .w-md-full{width:100%!important;min-width:0!important}
+  .text-md-sm{font-size:28px!important}
+}
+@media(max-width:768px){
+  header{height:52px!important;padding:0 12px!important;gap:8px!important}
+  header nav{display:none}
+  aside{width:0!important;overflow:hidden;position:absolute}
+  main{padding:12px!important}
+  .hide-sm{display:none!important}
+  .col-sm-1{grid-template-columns:1fr!important}
+  .col-sm-2{grid-template-columns:repeat(2,1fr)!important}
+  .text-sm-xs{font-size:24px!important}
+  .gap-sm{gap:8px!important}
+  .p-sm{padding:12px!important}
+  .kanban-mobile{flex-direction:column!important}
+  .kanban-mobile>div{min-width:0!important;max-height:none!important}
+  .drawer-mobile{width:100%!important}
+  .modal-mobile{width:95%!important;max-width:none!important;margin:12px!important}
+  .intel-mobile{width:100%!important;position:fixed!important;right:0!important;top:52px!important;bottom:0!important;z-index:60!important}
+  .table-scroll{overflow-x:auto;-webkit-overflow-scrolling:touch}
+  .text-mobile{font-size:13px!important}
+  .btn-mobile{padding:6px 12px!important;font-size:12px!important}
+}
+@media(max-width:480px){
+  .col-xs-1{grid-template-columns:1fr!important}
+  .text-xs-title{font-size:22px!important}
+  header .search-box{display:none}
+}
+</style>
+</head>
+<body>
+<div id="root"></div>
+<script type="text/babel">
+const{useState,useEffect,useRef,useCallback,createContext,useContext}=React;
+const Ctx=createContext();const useApp=()=>useContext(Ctx);
+const ls=(k,d)=>{try{const v=localStorage.getItem('r360_'+k);return v?JSON.parse(v):d}catch{return d}};
+const ss=(k,v)=>{try{localStorage.setItem('r360_'+k,JSON.stringify(v))}catch{}};
+
+// ═══ DATA ═══
+const ORGS=[{id:'o1',name:'Relief Enterprise, Inc.',s:'Relief Enterprise'},{id:'o2',name:'Relief Texas',s:'Relief Texas'},{id:'o3',name:'Zlynx Enterprise',s:'Zlynx Enterprise'}];
+const STG=['Qualification','Pursuit','Pre-Proposal','Proposal Development','Submitted'];
+const SC={'Qualification':'#10B981','Pursuit':'#3B82F6','Pre-Proposal':'#14B8A6','Proposal Development':'#F59E0B','Submitted':'#64748B'};
+const AG=['GSA','DHS','VA','USACE','DoD','HHS','USDA','DOT'];
+const SV=['Janitorial Services','Facility Services','Grounds Maintenance','Facility Support','Facilities Ops & Maint.'];
+const OW=[{i:'MC',n:'M. Carter'},{i:'AR',n:'A. Rodriguez'},{i:'JP',n:'J. Patel'},{i:'JR',n:'J. Rivera'},{i:'SP',n:'S. Patel'},{i:'RL',n:'R. Lawson'},{i:'EM',n:'E. Morgan'},{i:'JD',n:'J. Davis'}];
+const CU=['U.S. General Services Admin. (GSA)','U.S. Dept. of Veterans Affairs (VA)','U.S. Dept. of Homeland Security (DHS)','U.S. Army Corps of Engineers (USACE)','U.S. Dept. of Defense (DoD)','U.S. Dept. of HHS','U.S. Dept. of Agriculture (USDA)','U.S. Dept. of Transportation (DOT)'];
+const RK=['Low','Medium','High'];
+
+function mkO(){
+  const t=['General Janitorial – Region 4','Facilities Ops & Maintenance','Grounds Maintenance – North','Janitorial – Federal Complex','Facility Support – Multi-Site','Janitorial – Southwest','Facilities Ops – Region 2','Grounds Maintenance – North','Janitorial – Region 5','Facility Support – East','Facility Services – Medical','Janitorial & Facility – HQ','Grounds Maintenance – Central','Janitorial Maintenance Svcs','Facility Support – West Coast','General Janitorial – Region 3','Building Maintenance – Midwest','Grounds & Exterior – SE','Janitorial – Installation A','Federal Facility Cleaning','Custodial – Region 1','Maintenance & Janitorial – B','Facility Services – Training','Grounds – Installation C'];
+  const v=[4750000,3620000,2980000,2450000,1860000,1740000,1320000,1140000,1950000,1970000,1230000,1860000,3195000,150000,2100000,385000,265000,1680000,890000,1420000,760000,980000,1550000,670000];
+  const sa=[3,2,1,1,0,0,1,1,2,3,2,3,0,4,3,4,4,0,2,1,0,3,2,4];
+  const rd=[78,65,71,68,52,48,72,60,62,76,58,74,46,100,82,100,100,55,64,69,43,70,56,100];
+  const rk=[1,1,0,1,2,1,0,1,0,1,1,0,1,0,1,0,0,2,1,0,2,1,1,0];
+  const dd=['2026-01-06','2026-01-08','2026-01-13','2026-01-16','2026-01-20','2026-02-02','2026-01-27','2026-02-03','2026-01-29','2026-01-22','2026-02-04','2026-01-26','2026-02-05','2025-12-29','2026-01-10','2025-12-18','2025-12-20','2026-02-10','2026-01-15','2026-02-01','2026-02-15','2026-01-30','2026-02-08','2025-12-15'];
+  return t.map((x,i)=>({id:`OP-0${26431+i*46}`,title:x,agency:AG[i%8],svc:SV[i%5],value:v[i],stage:STG[sa[i]],owner:OW[i%8],org:ORGS[i%3],readiness:rd[i],risk:RK[rk[i]],due:dd[i],naics:'561720',sol:`SOL-2026-${1000+i}`,notes:''}));
+}
+function mkC(){return[
+  {id:'FA-00127',title:'Federal Janitorial Services',cu:CU[0],org:ORGS[0],ow:OW[0],end:'2026-12-31',ceil:3600000,fund:2400000,st:'Active',type:'Government',start:'2024-01-01'},
+  {id:'FA-00131',title:'Grounds Maintenance Services',cu:CU[1],org:ORGS[1],ow:OW[3],end:'2026-09-30',ceil:1200000,fund:600000,st:'Pending Approval',type:'Government',start:'2024-04-01'},
+  {id:'FA-00134',title:'Facility Services Operations',cu:CU[2],org:ORGS[0],ow:OW[4],end:'2027-12-31',ceil:5000000,fund:3750000,st:'Active',type:'Government',start:'2025-01-01'},
+  {id:'FA-00139',title:'Janitorial & Facility Support',cu:CU[6],org:ORGS[2],ow:OW[5],end:'2026-06-30',ceil:2000000,fund:1200000,st:'Renewal Review',type:'Service Agreement',start:'2023-07-01'},
+  {id:'FA-00142',title:'Grounds & Exterior Maint.',cu:CU[7],org:ORGS[2],ow:OW[6],end:'2026-12-31',ceil:1800000,fund:1440000,st:'Active',type:'Government',start:'2024-01-01'},
+  {id:'FA-00145',title:'Building Custodial Services',cu:CU[0],org:ORGS[0],ow:OW[0],end:'2027-03-31',ceil:2800000,fund:1900000,st:'Active',type:'Government',start:'2025-04-01'},
+  {id:'FA-00148',title:'Facility Maint. – Region 3',cu:CU[4],org:ORGS[1],ow:OW[1],end:'2026-08-15',ceil:1500000,fund:800000,st:'Pending Approval',type:'Subcontract',start:'2024-09-01'},
+  {id:'FA-00151',title:'Janitorial – Medical Center',cu:CU[5],org:ORGS[2],ow:OW[4],end:'2026-11-30',ceil:3200000,fund:2100000,st:'Active',type:'Government',start:'2024-12-01'},
+  {id:'FA-00154',title:'Grounds – Installation Site',cu:CU[4],org:ORGS[0],ow:OW[2],end:'2027-06-30',ceil:900000,fund:450000,st:'Active',type:'Government',start:'2025-07-01'},
+  {id:'FA-00157',title:'Exterior Maint. – Complex',cu:CU[1],org:ORGS[2],ow:OW[6],end:'2026-04-30',ceil:1100000,fund:880000,st:'Renewal Review',type:'Service Agreement',start:'2023-05-01'},
+]}
+// Modifications seed per contract
+const MODS_DB={
+  'FA-00127':[
+    {id:'MOD-001',date:'2024-06-15',title:'Incremental Funding',st:'Applied',changes:[{f:'Funded Amount',c:'$600,000',p:'$1,200,000',a:'accept'}],desc:'Added $600K funding for continued base year performance.'},
+    {id:'MOD-002',date:'2025-01-10',title:'Scope Adjustment',st:'Applied',changes:[{f:'Scope',c:'3 buildings',p:'4 buildings',a:'accept'},{f:'Ceiling',c:'$3,200,000',p:'$3,600,000',a:'accept'}],desc:'Added Building D to scope of work. Ceiling increased by $400K.'},
+    {id:'MOD-003',date:'2025-08-20',title:'Key Personnel Change',st:'Applied',changes:[{f:'Project Manager',c:'T. Williams',p:'M. Carter',a:'accept'}],desc:'Replaced PM due to reassignment. No cost impact.'},
+    {id:'MOD-004',date:'2026-01-15',title:'Option Year 1 Exercise',st:'Proposed',changes:[{f:'End Date',c:'31 Dec 2026',p:'31 Dec 2027',a:null},{f:'Funded Amount',c:'$840,000',p:'$1,020,000',a:null},{f:'Option Period',c:'Base Year',p:'Option Year 1',a:null}],desc:'Government exercises Option Year 1. Period extended 1 year, additional $180K obligated.'},
+  ],
+  'FA-00131':[
+    {id:'MOD-001',date:'2024-10-01',title:'Initial Funding',st:'Applied',changes:[{f:'Funded Amount',c:'$0',p:'$600,000',a:'accept'}],desc:'Initial obligation of funds for base period.'},
+  ],
+  'FA-00134':[
+    {id:'MOD-001',date:'2025-04-15',title:'Base Period Funding',st:'Applied',changes:[{f:'Funded Amount',c:'$2,000,000',p:'$3,750,000',a:'accept'}],desc:'Incremental funding added for expanded operations.'},
+    {id:'MOD-002',date:'2025-11-01',title:'CLIN 003 Addition',st:'Applied',changes:[{f:'CLINs',c:'2 CLINs',p:'3 CLINs',a:'accept'},{f:'Ceiling',c:'$4,500,000',p:'$5,000,000',a:'accept'}],desc:'Added emergency response CLIN. Ceiling adjusted.'},
+  ],
+  'FA-00139':[
+    {id:'MOD-001',date:'2024-01-05',title:'Period Extension',st:'Applied',changes:[{f:'End Date',c:'31 Dec 2025',p:'30 Jun 2026',a:'accept'}],desc:'Six-month extension for transition planning.'},
+    {id:'MOD-002',date:'2025-06-01',title:'Rate Adjustment',st:'Pending',changes:[{f:'Labor Rates',c:'FY24 rates',p:'FY25 rates (3.2% increase)',a:null}],desc:'Annual rate adjustment per contract terms.'},
+  ],
+  'FA-00145':[
+    {id:'MOD-001',date:'2025-07-01',title:'Incremental Funding',st:'Applied',changes:[{f:'Funded Amount',c:'$1,200,000',p:'$1,900,000',a:'accept'}],desc:'Added $700K for second half of base period.'},
+  ],
+  'FA-00151':[
+    {id:'MOD-001',date:'2025-03-15',title:'Initial Funding & Scope',st:'Applied',changes:[{f:'Funded Amount',c:'$1,000,000',p:'$2,100,000',a:'accept'},{f:'Locations',c:'Building A',p:'Buildings A & B',a:'accept'}],desc:'Expanded to include Building B. Additional funding obligated.'},
+  ],
+};
+// Obligations seed
+// Tasks seed data
+const TASK_PRI=['Critical','High','Medium','Low'];
+const TASK_ST=['To Do','In Progress','In Review','Complete'];
+const TASK_CAT=['Proposal','Contract','Compliance','Administrative','Review','Deliverable'];
+function mkTasks(){return[
+  {id:'TSK-001',title:'Complete Past Performance write-up',desc:'Draft 3 past performance citations for OP-026431 proposal response.',pri:'High',st:'In Progress',cat:'Proposal',owner:OW[0],org:ORGS[0],due:'2026-01-04',ref:'OP-026431',refType:'opp',created:'2025-12-20'},
+  {id:'TSK-002',title:'Review amendment SOL-2026-1000',desc:'Review posted amendment for Region 4 solicitation. Check scope changes and updated evaluation criteria.',pri:'Critical',st:'To Do',cat:'Review',owner:OW[1],org:ORGS[0],due:'2026-01-03',ref:'OP-026431',refType:'opp',created:'2025-12-28'},
+  {id:'TSK-003',title:'Submit insurance certificate',desc:'Annual insurance certificate due for FA-00127. Obtain from broker and upload.',pri:'Medium',st:'To Do',cat:'Compliance',owner:OW[7],org:ORGS[0],due:'2026-03-01',ref:'FA-00127',refType:'con',created:'2025-12-15'},
+  {id:'TSK-004',title:'Pricing volume – final review',desc:'Final review of pricing volume for Facilities Ops bid. Verify all rates and totals.',pri:'High',st:'In Review',cat:'Proposal',owner:OW[2],org:ORGS[0],due:'2026-01-05',ref:'OP-026477',refType:'opp',created:'2025-12-22'},
+  {id:'TSK-005',title:'MOD-004 approval routing',desc:'Route MOD-004 (Option Year 1) through contracting officer for approval.',pri:'Critical',st:'In Progress',cat:'Contract',owner:OW[0],org:ORGS[0],due:'2026-01-20',ref:'FA-00127',refType:'con',created:'2026-01-15'},
+  {id:'TSK-006',title:'Update staffing plan',desc:'Update staffing plan to reflect new hires for Region 5 contract.',pri:'Medium',st:'To Do',cat:'Deliverable',owner:OW[4],org:ORGS[2],due:'2026-01-31',ref:'FA-00151',refType:'con',created:'2025-12-28'},
+  {id:'TSK-007',title:'Prepare renewal package',desc:'Compile renewal package for FA-00139. Include performance summary and pricing proposal.',pri:'High',st:'In Progress',cat:'Contract',owner:OW[5],org:ORGS[2],due:'2026-02-15',ref:'FA-00139',refType:'con',created:'2025-12-20'},
+  {id:'TSK-008',title:'Quality inspection report',desc:'Conduct Q1 quality inspection at Federal Complex and submit report.',pri:'Medium',st:'To Do',cat:'Deliverable',owner:OW[0],org:ORGS[0],due:'2026-02-15',ref:'FA-00127',refType:'con',created:'2026-01-02'},
+  {id:'TSK-009',title:'Teaming agreement – USACE bid',desc:'Finalize teaming agreement with subcontractor for Grounds Maintenance USACE opportunity.',pri:'High',st:'In Review',cat:'Administrative',owner:OW[2],org:ORGS[0],due:'2026-01-10',ref:'OP-026523',refType:'opp',created:'2025-12-18'},
+  {id:'TSK-010',title:'Monthly invoice – FA-00134',desc:'Prepare and submit December invoice for Facility Services Operations.',pri:'Medium',st:'Complete',cat:'Administrative',owner:OW[4],org:ORGS[0],due:'2025-12-31',ref:'FA-00134',refType:'con',created:'2025-12-20'},
+  {id:'TSK-011',title:'Proposal outline – Region 2',desc:'Create proposal outline and section assignments for Facilities Ops Region 2.',pri:'Medium',st:'In Progress',cat:'Proposal',owner:OW[1],org:ORGS[1],due:'2026-01-20',ref:'OP-026569',refType:'opp',created:'2025-12-28'},
+  {id:'TSK-012',title:'Background check – new hire',desc:'Submit background check paperwork for new custodial team lead.',pri:'Low',st:'To Do',cat:'Administrative',owner:OW[3],org:ORGS[1],due:'2026-02-01',ref:null,refType:null,created:'2026-01-02'},
+  {id:'TSK-013',title:'Bid decision – Southwest',desc:'Complete bid/no-bid assessment for Southwest Region opportunity.',pri:'High',st:'To Do',cat:'Review',owner:OW[0],org:ORGS[0],due:'2026-01-15',ref:'OP-026661',refType:'opp',created:'2026-01-05'},
+  {id:'TSK-014',title:'Compliance training records',desc:'Collect and file compliance training completion records for all site managers.',pri:'Low',st:'Complete',cat:'Compliance',owner:OW[6],org:ORGS[3],due:'2025-12-20',ref:null,refType:null,created:'2025-12-01'},
+  {id:'TSK-015',title:'Transition plan – FA-00157',desc:'Draft transition plan for expiring complex maintenance contract.',pri:'Critical',st:'In Progress',cat:'Contract',owner:OW[6],org:ORGS[3],due:'2026-02-28',ref:'FA-00157',refType:'con',created:'2026-01-02'},
+]}
+const OBLIGS_DB={
+  'FA-00127':[{id:'OBL-001',title:'Monthly Performance Report',due:'2026-01-31',rec:'Monthly',st:'Complete',owner:'M. Carter'},{id:'OBL-002',title:'Quality Control Inspection',due:'2026-02-15',rec:'Quarterly',st:'Upcoming',owner:'M. Carter'},{id:'OBL-003',title:'Annual Insurance Certificate',due:'2026-03-01',rec:'Annual',st:'Upcoming',owner:'J. Davis'}],
+  'FA-00134':[{id:'OBL-001',title:'Deliverable: Staffing Plan',due:'2025-02-01',rec:'One-time',st:'Complete',owner:'S. Patel'},{id:'OBL-002',title:'Monthly Invoice Submission',due:'2026-01-15',rec:'Monthly',st:'Complete',owner:'S. Patel'}],
+  'FA-00139':[{id:'OBL-001',title:'Renewal Decision Notice',due:'2026-03-31',rec:'One-time',st:'Overdue',owner:'R. Lawson'},{id:'OBL-002',title:'Transition Plan',due:'2026-04-15',rec:'One-time',st:'Upcoming',owner:'R. Lawson'}],
+};
+const fmt=n=>n>=1e6?'$'+(n/1e6).toFixed(1)+'M':n>=1e3?'$'+Math.round(n/1e3).toLocaleString()+'K':'$'+n.toLocaleString();
+const fF=n=>'$'+n.toLocaleString();
+const fD=d=>d?new Date(d+'T12:00:00').toLocaleDateString('en-US',{month:'short',day:'numeric',year:'numeric'}):'—';
+
+// ═══ ICONS ═══
+const sv2=(d,p={})=><svg width={p.s||20} height={p.s||20} viewBox="0 0 24 24" fill="none" stroke={p.c||"currentColor"} strokeWidth={p.w||"2"} strokeLinecap="round" strokeLinejoin="round">{d}</svg>;
+const I={
+  Home:p=>sv2(<><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></>,p),
+  File:p=>sv2(<><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></>,p),
+  Cal:p=>sv2(<><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></>,p),
+  Bar:p=>sv2(<><line x1="12" y1="20" x2="12" y2="10"/><line x1="18" y1="20" x2="18" y2="4"/><line x1="6" y1="20" x2="6" y2="16"/></>,p),
+  Gear:p=>sv2(<><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></>,p),
+  Search:p=>sv2(<><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></>,p),
+  Bell:p=>sv2(<><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></>,p),
+  ChD:p=>sv2(<polyline points="6 9 12 15 18 9"/>,{...p,s:p?.s||14}),
+  ChL:p=>sv2(<polyline points="15 18 9 12 15 6"/>,{...p,s:p?.s||14}),
+  ChR:p=>sv2(<polyline points="9 18 15 12 9 6"/>,{...p,s:p?.s||14}),
+  Plus:p=>sv2(<><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></>,p),
+  Up:p=>sv2(<><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></>,p),
+  Chk:p=>sv2(<polyline points="20 6 9 17 4 12"/>,p),
+  ChkC:p=>sv2(<><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></>,p),
+  X:p=>sv2(<><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></>,p),
+  Clk:p=>sv2(<><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></>,p),
+  Warn:p=>sv2(<><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></>,p),
+  Trend:p=>sv2(<><polyline points="23 6 13.5 15.5 8.5 10.5 1 18"/><polyline points="17 6 23 6 23 12"/></>,{...p,s:p?.s||14,w:"2.5"}),
+  Star:p=>sv2(<path d="M12 3l1.912 5.813a2 2 0 0 0 1.275 1.275L21 12l-5.813 1.912a2 2 0 0 0-1.275 1.275L12 21l-1.912-5.813a2 2 0 0 0-1.275-1.275L3 12l5.813-1.912a2 2 0 0 0 1.275-1.275L12 3z"/>,p),
+  ArrR:p=>sv2(<><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></>,p),
+  Dol:p=>sv2(<><line x1="12" y1="1" x2="12" y2="23"/><path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></>,p),
+  Clip:p=>sv2(<><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"/><rect x="8" y="2" width="8" height="4" rx="1"/></>,p),
+  Ref:p=>sv2(<><polyline points="23 4 23 10 17 10"/><polyline points="1 20 1 14 7 14"/><path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15"/></>,p),
+  Eye:p=>sv2(<><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></>,p),
+  Shield:p=>sv2(<path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>,p),
+  Brief:p=>sv2(<><rect x="2" y="7" width="20" height="14" rx="2"/><path d="M16 21V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16"/></>,p),
+  Save:p=>sv2(<><path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"/><polyline points="17 21 17 13 7 13 7 21"/><polyline points="7 3 7 8 15 8"/></>,p),
+};
+
+// ═══ COUNTER HOOK ═══
+function useCtr(t,d=1200){const[c,setC]=useState(0);useEffect(()=>{let s=Date.now();const f=()=>{const p=Math.min((Date.now()-s)/d,1);setC(Math.round((1-Math.pow(1-p,4))*t));if(p<1)requestAnimationFrame(f)};requestAnimationFrame(f)},[t]);return c}
+
+// ═══ TOAST ═══
+function Toasts({ts,rm}){return <div className="fixed top-20 right-5 z-[100] space-y-2.5 max-w-sm">{ts.map(t=>(
+  <div key={t.id} className={`flex items-center gap-3 px-5 py-3.5 rounded-2xl shadow-2xl border ${t.out?'toast-exit':'toast-enter'} ${t.type==='success'?'bg-emerald-50 border-emerald-200':'bg-blue-50 border-blue-200'}`} style={{backdropFilter:'blur(8px)'}}>
+    <div className={`w-8 h-8 rounded-xl flex items-center justify-center ${t.type==='success'?'bg-emerald-500':'bg-blue-500'}`} style={{animation:'popBounce .5s var(--spring) both'}}>{t.type==='success'?<I.Chk c="white" s={16}/>:<I.Star c="white" s={16}/>}</div>
+    <div className="flex-1"><p className="text-[14px] font-black text-slate-800">{t.title}</p>{t.msg&&<p className="text-[12px] font-semibold text-slate-500 mt-0.5">{t.msg}</p>}</div>
+    <button onClick={()=>rm(t.id)} className="p-1 hover:bg-black/5 rounded-lg transition-colors"><I.X s={14} c="#94A3B8"/></button>
+  </div>))}</div>
+}
+
+// ═══ MODAL — GLASSMORPHISM ═══
+function Modal({open,onClose,title,children,w}){
+  if(!open)return null;
+  return <div className="fixed inset-0 z-[90] flex items-center justify-center bi" onClick={onClose} style={{background:'rgba(11,20,38,0.5)',backdropFilter:'blur(12px)'}}>
+    <div className={`relative bg-white rounded-3xl shadow-2xl border border-slate-200/50 max-h-[80vh] overflow-y-auto mi ${w?'w-[740px]':'w-[540px]'}`} onClick={e=>e.stopPropagation()} style={{boxShadow:'0 32px 64px -16px rgba(0,0,0,.25),0 0 0 1px rgba(255,255,255,.1)'}}>
+      <div className="sticky top-0 bg-white/95 backdrop-blur-xl flex items-center justify-between px-7 py-5 border-b border-slate-100 rounded-t-3xl z-10">
+        <h2 className="text-[22px] font-black text-slate-900">{title}</h2>
+        <button onClick={onClose} className="w-9 h-9 rounded-xl bg-slate-100 flex items-center justify-center hover:bg-slate-200 hover:rotate-90 transition-all duration-300"><I.X c="#64748B" s={18}/></button>
+      </div>
+      <div className="p-7">{children}</div>
+    </div>
+  </div>
+}
+
+// ═══ DRAWER ═══
+function Drawer({open,onClose,title,children}){
+  if(!open)return null;
+  return <div className="fixed inset-0 z-[80] flex justify-end" onClick={onClose} style={{background:'rgba(0,0,0,.3)',backdropFilter:'blur(4px)',animation:'backdropIn .25s ease both'}}>
+    <div className="relative w-[580px] bg-white shadow-2xl h-full overflow-y-auto" onClick={e=>e.stopPropagation()} style={{animation:'drawerSlide .45s var(--spring) both'}}>
+      <div className="sticky top-0 bg-white/95 backdrop-blur-xl flex items-center justify-between px-7 py-5 border-b border-slate-100 z-10">
+        <h2 className="text-[20px] font-black text-slate-900">{title}</h2>
+        <button onClick={onClose} className="w-9 h-9 rounded-xl bg-slate-100 flex items-center justify-center hover:bg-slate-200 hover:rotate-90 transition-all duration-300"><I.X c="#64748B" s={18}/></button>
+      </div>
+      <div className="p-7">{children}</div>
+    </div>
+  </div>
+}
+
+// ═══ ANIMATED FORM FIELD ═══
+function F({label,req,children,delay=0}){
+  return <div className="fu" style={{animationDelay:`${delay}s`}}><label className="block text-[11px] font-black text-slate-400 uppercase tracking-[.15em] mb-2">{label}{req&&<span className="text-red-400 ml-0.5">*</span>}</label>{children}</div>
+}
+
+// ═══ DONUT ═══
+function Donut({data,size=180}){
+  const[m,setM]=useState(false);useEffect(()=>{setTimeout(()=>setM(true),300)},[]);
+  const tot=data.reduce((s,d)=>s+d.value,0);const cx=size/2,cy=size/2,r=size*.35,sw=size*.17;let cum=-90;
+  const arcs=data.map(d=>{const a=(d.value/tot)*360;const s2=cum;cum+=a;const sr=s2*Math.PI/180;const er=cum*Math.PI/180;return{...d,x1:cx+r*Math.cos(sr),y1:cy+r*Math.sin(sr),x2:cx+r*Math.cos(er),y2:cy+r*Math.sin(er),lg:a>180?1:0}});
+  return <svg width={size} height={size} viewBox={`0 0 ${size} ${size}`}>
+    {arcs.map((a,i)=><path key={i} d={`M ${a.x1} ${a.y1} A ${r} ${r} 0 ${a.lg} 1 ${a.x2} ${a.y2}`} fill="none" stroke={a.color} strokeWidth={sw} style={{opacity:m?1:0,transition:`opacity .6s ease ${i*.12}s, stroke-dashoffset 1s var(--smooth) ${i*.12}s`}}/>)}
+    <text x={cx} y={cy-10} textAnchor="middle" fill="#1E293B" fontSize="24" fontWeight="900">{fmt(tot)}</text>
+    <text x={cx} y={cy+10} textAnchor="middle" fill="#64748B" fontSize="11" fontWeight="600">total pipeline</text>
+  </svg>
+}
+
+// ═══ HEADER ═══
+function Header(){
+  const{pg,go,orgF,setOrgF,opps,cons,toast}=useApp();
+  const[q,setQ]=useState('');const[showS,setShowS]=useState(false);const[showO,setShowO]=useState(false);
+  const pgs=['Overview','Bid Opportunities','Contracts','Reports'];
+  const res=q.length>=2?[...opps.filter(o=>o.title.toLowerCase().includes(q.toLowerCase())||o.id.toLowerCase().includes(q.toLowerCase())).slice(0,3).map(o=>({...o,k:'opp'})),...cons.filter(c=>c.title.toLowerCase().includes(q.toLowerCase())||c.id.toLowerCase().includes(q.toLowerCase())).slice(0,3).map(c=>({...c,k:'con'}))]:[];
+  return <header className="h-[62px] flex items-center px-5 gap-4 z-50 relative" style={{background:'linear-gradient(135deg,#0B1426 0%,#0F1D35 50%,#111D33 100%)',animation:'headerSlide .6s var(--smooth) both'}}>
+    <div className="flex items-center gap-1 mr-5 select-none" style={{animation:'fadeLeft .6s var(--smooth) both'}}><span className="text-white font-black text-[22px] tracking-tight">Relief360</span><span className="text-blue-400/60 text-[9px] relative -top-3 font-black">®</span></div>
+    <nav className="flex items-center gap-1.5">{pgs.map((p,i)=>{const a=pg===p||(pg==='Modification Review'&&p==='Contracts');return <button key={p} onClick={()=>go(p)} className={`nav2 px-5 py-2 rounded-xl text-[14px] font-extrabold ${a?'act4 bg-royal-500 text-white':'text-slate-300 hover:text-white'}`} style={{animation:`fadeDown .4s var(--smooth) ${.1+i*.05}s both`}}>{p}</button>})}</nav>
+    <div className="flex-1"/>
+    <div className="relative"><button onClick={()=>setShowO(!showO)} className="flex items-center gap-2 border border-slate-500/40 rounded-xl px-4 py-2 text-white text-[14px] font-bold hover:border-slate-300 hover:bg-white/5 transition-all duration-300" style={{animation:'fadeDown .4s var(--smooth) .2s both'}}>
+      {orgF==='all'?'All Organizations':ORGS.find(o=>o.id===orgF)?.s}<I.ChD c="#94A3B8"/>
+    </button>{showO&&<div className="absolute top-full mt-2 right-0 bg-white rounded-2xl shadow-2xl border border-slate-200 py-2 w-60 z-50 su" style={{boxShadow:'0 20px 40px -8px rgba(0,0,0,.2)'}}>
+      <button onClick={()=>{setOrgF('all');setShowO(false)}} className={`w-full text-left px-5 py-3 text-[14px] font-bold hover:bg-slate-50 transition-colors ${orgF==='all'?'text-royal-600 bg-royal-50':''}`}>All Organizations</button>
+      {ORGS.map(o=><button key={o.id} onClick={()=>{setOrgF(o.id);setShowO(false);toast('info','Filter',`Showing ${o.s}`)}} className={`w-full text-left px-5 py-3 text-[14px] font-bold hover:bg-slate-50 transition-colors ${orgF===o.id?'text-royal-600 bg-royal-50':''}`}>{o.name}</button>)}
+    </div>}</div>
+    <div className="relative" style={{animation:'fadeDown .4s var(--smooth) .25s both'}}><div className="flex items-center rounded-xl px-4 py-2.5 w-80" style={{background:'rgba(255,255,255,.08)'}}><I.Search c="#64748B" s={16}/>
+      <input type="text" value={q} onChange={e=>{setQ(e.target.value);setShowS(true)}} onFocus={()=>setShowS(true)} onBlur={()=>setTimeout(()=>setShowS(false),200)} placeholder="Search opportunities, contracts..." className="bg-transparent border-none text-white text-[14px] ml-2 font-semibold placeholder-slate-400 outline-none w-full" style={{boxShadow:'none'}}/>
+    </div>{showS&&res.length>0&&<div className="absolute top-full mt-2 right-0 bg-white rounded-2xl shadow-2xl border border-slate-200 py-2 w-full z-50 su" style={{boxShadow:'0 20px 40px -8px rgba(0,0,0,.2)'}}>
+      {res.map((r,i)=><button key={i} onMouseDown={()=>{setQ('');go(r.k==='opp'?'Bid Opportunities':'Contracts')}} className="w-full text-left px-5 py-3 hover:bg-slate-50 flex items-center gap-3 transition-colors fu" style={{animationDelay:`${i*.04}s`}}>
+        <span className={`px-2 py-0.5 rounded-lg text-[10px] font-black ${r.k==='opp'?'bg-blue-100 text-blue-700':'bg-emerald-100 text-emerald-700'}`}>{r.k==='opp'?'OPP':'CON'}</span>
+        <div><div className="text-[14px] font-bold text-slate-800">{r.title}</div><div className="text-[12px] text-slate-400 font-semibold">{r.id}</div></div>
+      </button>)}
+    </div>}</div>
+    <button className="relative p-2.5 text-slate-400 hover:text-white transition-all hover:scale-110 duration-300" style={{animation:'fadeDown .4s var(--smooth) .3s both'}}><I.Bell/><span className="absolute top-1 right-1 w-3 h-3 bg-red-500 rounded-full border-2 border-navy-900" style={{animation:'pulse 2s infinite'}}></span></button>
+    <div className="w-10 h-10 rounded-full bg-gradient-to-br from-royal-400 to-royal-600 flex items-center justify-center text-white text-sm font-black cursor-pointer shadow-lg shadow-blue-500/25 pb2" style={{animationDelay:'.35s'}}>JD</div>
+  </header>
+}
+
+// ═══ SIDEBAR ═══
+function Sidebar(){
+  const{pg,go}=useApp();
+  const its=[{ic:I.Home,p:'Overview',l:'Home'},{ic:I.File,p:'Documents',l:'Docs'},{ic:I.Clip,p:'Tasks',l:'Tasks'},{ic:I.Cal,p:'Calendar',l:'Cal'},{ic:I.Bar,p:'Reports',l:'Reports'}];
+  return <aside className="w-[72px] flex flex-col items-center py-4 gap-1.5" style={{background:'linear-gradient(180deg,#0B1426,#0D1729)',animation:'sidebarSlide .5s var(--smooth) .1s both'}}>
+    {its.map((t,i)=>{const a=pg===t.p||(i===0&&pg==='Overview');return <button key={i} onClick={()=>go(t.p)} className={`sb2 w-14 h-14 rounded-xl flex flex-col items-center justify-center gap-0.5 ${a?'act3':''}`} style={{animation:`fadeUp .4s var(--smooth) ${.2+i*.06}s both`}}>
+      <t.ic c={a?'#60A5FA':'#94A3B8'} s={24}/><span className={`text-[9px] font-black uppercase tracking-wider ${a?'text-blue-400':'text-slate-500'}`}>{t.l}</span>
+    </button>})}
+    <div className="flex-1"/><button className="sb2 w-14 h-14 rounded-xl flex flex-col items-center justify-center gap-0.5" style={{animation:'fadeUp .4s var(--smooth) .5s both'}}><I.Gear c="#94A3B8" s={24}/><span className="text-[9px] font-black uppercase tracking-wider text-slate-500">Settings</span></button>
+  </aside>
+}
+
+// ═══ RELIEF INTELLIGENCE — FULL CONTEXTUAL ASSISTANT ═══
+function Intel(){
+  const{pg,pan,setPan,opps,cons,tasks,go,toast}=useApp();
+  const[q,setQ]=useState('');const[chatHist,setCH]=useState([]);const[thinking,setThinking]=useState(false);
+  if(pan)return <button onClick={()=>setPan(false)} className="absolute right-0 top-4 bg-white shadow-xl rounded-l-xl px-3 py-4 z-20 hover:bg-slate-50 hover:px-4 transition-all duration-300" style={{animation:'glow 2s infinite'}}><I.Star c="#2563EB" s={20}/></button>;
+
+  // Contextual insights based on current page and data
+  const overdue=tasks.filter(t=>t.st!=='Complete'&&new Date(t.due)<new Date());
+  const urgent=tasks.filter(t=>t.pri==='Critical'&&t.st!=='Complete');
+  const renewals=cons.filter(c=>c.st==='Renewal Review');
+  const pendApp=cons.filter(c=>c.st==='Pending Approval');
+  const dueThisWeek=opps.filter(o=>{const d=new Date(o.due);const now=new Date();const week=new Date(now.getTime()+7*86400000);return d>=now&&d<=week&&STG.includes(o.stage)});
+  const highRisk=opps.filter(o=>o.risk==='High'&&STG.includes(o.stage));
+
+  const insights=[];
+  if(overdue.length>0)insights.push({c:'red',t:`${overdue.length} Overdue Task${overdue.length>1?'s':''}`,d:overdue.map(t=>t.title).slice(0,2).join(', ')+(overdue.length>2?` +${overdue.length-2} more`:''),a:'View tasks',act:()=>go('Tasks')});
+  if(urgent.length>0)insights.push({c:'red',t:`${urgent.length} Critical Task${urgent.length>1?'s':''}`,d:urgent.map(t=>t.title).slice(0,2).join(', '),a:'View critical',act:()=>go('Tasks')});
+  if(dueThisWeek.length>0)insights.push({c:'amber',t:`${dueThisWeek.length} Bid${dueThisWeek.length>1?'s':''} Due This Week`,d:dueThisWeek.map(o=>`${o.id}: ${o.title}`).slice(0,2).join('; '),a:'View pipeline',act:()=>go('Bid Opportunities')});
+  if(renewals.length>0)insights.push({c:'amber',t:`${renewals.length} Contract Renewal${renewals.length>1?'s':''} Pending`,d:renewals.map(c=>`${c.id} – ${c.title}`).join(', '),a:'View contracts',act:()=>go('Contracts')});
+  if(pendApp.length>0)insights.push({c:'blue',t:`${pendApp.length} Pending Approval${pendApp.length>1?'s':''}`,d:pendApp.map(c=>`${c.id} – ${c.title}`).join(', '),a:'Review',act:()=>go('Contracts')});
+  if(highRisk.length>0)insights.push({c:'red',t:`${highRisk.length} High-Risk Opportunit${highRisk.length>1?'ies':'y'}`,d:highRisk.map(o=>o.title).slice(0,2).join(', '),a:'View bids',act:()=>go('Bid Opportunities')});
+  // Always show the MOD-004 card
+  insights.push({c:'blue',t:'MOD-004 Awaiting Review',d:'Option Year 1 exercise for FA-00127. End date extension and $180K funding increase proposed.',a:'Review changes',act:()=>go('Modification Review')});
+
+  const suggested=pg==='Bid Opportunities'?['Which bids need attention this week?','What are the highest value opportunities?','Show me high-risk bids']:pg==='Contracts'?['Which contracts have upcoming renewals?','Show funding status across contracts','Any pending approvals?']:pg==='Tasks'?['What are my critical tasks?','Show overdue items','Summarize my workload']:['Give me a status overview','What needs attention today?','Show upcoming deadlines'];
+
+  const ask=(question)=>{
+    setQ('');setThinking(true);
+    const userMsg={role:'user',text:question,time:new Date().toLocaleTimeString([],{hour:'numeric',minute:'2-digit'})};
+    setCH(h=>[...h,userMsg]);
+    setTimeout(()=>{
+      let answer='';
+      const ql=question.toLowerCase();
+      if(ql.includes('attention')||ql.includes('critical')||ql.includes('overdue')){
+        const items=[...overdue.map(t=>`⚠️ Overdue: ${t.title} (${t.id})`),...urgent.map(t=>`🔴 Critical: ${t.title}`),...renewals.map(c=>`🔄 Renewal: ${c.id} – ${c.title}`)];
+        answer=items.length>0?`Here's what needs attention:\n\n${items.join('\n')}\n\nTotal: ${items.length} items requiring action.`:'Everything looks on track — no overdue or critical items right now.';
+      } else if(ql.includes('bid')||ql.includes('opportunit')||ql.includes('pipeline')){
+        const ao=opps.filter(o=>STG.includes(o.stage));const pv=ao.reduce((s,o)=>s+o.value,0);
+        answer=`Pipeline: ${fmt(pv)} across ${ao.length} active bids.\n\n${STG.map(s=>{const c=ao.filter(o=>o.stage===s);return`• ${s}: ${c.length} opps (${fmt(c.reduce((sm,o)=>sm+o.value,0))})`}).join('\n')}\n\n${dueThisWeek.length} due this week. ${highRisk.length} flagged high risk.`;
+      } else if(ql.includes('contract')||ql.includes('renewal')||ql.includes('approval')){
+        answer=`Contracts: ${cons.length} total\n• Active: ${cons.filter(c=>c.st==='Active').length}\n• Pending Approval: ${pendApp.length}\n• Renewal Review: ${renewals.length}\n\nTotal ceiling: ${fmt(cons.reduce((s,c)=>s+c.ceil,0))}\nFunded: ${fmt(cons.reduce((s,c)=>s+c.fund,0))}`;
+      } else if(ql.includes('fund')){
+        const tc=cons.reduce((s,c)=>s+c.ceil,0);const tf=cons.reduce((s,c)=>s+c.fund,0);
+        answer=`Funding overview:\n• Total ceiling: ${fF(tc)}\n• Total funded: ${fF(tf)} (${Math.round(tf/tc*100)}%)\n• Remaining: ${fF(tc-tf)}\n\nMOD-004 proposes a $180K increase for FA-00127.`;
+      } else if(ql.includes('deadline')||ql.includes('due')||ql.includes('upcoming')){
+        const upcoming=[...opps.filter(o=>STG.includes(o.stage)).sort((a,b)=>new Date(a.due)-new Date(b.due)).slice(0,5).map(o=>({d:o.due,t:`Bid: ${o.title} (${o.id})`})),...tasks.filter(t=>t.st!=='Complete').sort((a,b)=>new Date(a.due)-new Date(b.due)).slice(0,3).map(t=>({d:t.due,t:`Task: ${t.title}`}))].sort((a,b)=>new Date(a.d)-new Date(b.d)).slice(0,8);
+        answer=`Upcoming deadlines:\n\n${upcoming.map(u=>`📅 ${fD(u.d)} — ${u.t}`).join('\n')}`;
+      } else if(ql.includes('status')||ql.includes('overview')||ql.includes('summary')){
+        const ao=opps.filter(o=>STG.includes(o.stage));
+        answer=`Relief360 Status Overview:\n\n📊 Pipeline: ${fmt(ao.reduce((s,o)=>s+o.value,0))} (${ao.length} active bids)\n📋 Contracts: ${cons.length} total, ${cons.filter(c=>c.st==='Active').length} active\n✅ Tasks: ${tasks.filter(t=>t.st!=='Complete').length} open, ${overdue.length} overdue\n⚠️ ${urgent.length} critical items need attention\n🔄 ${renewals.length} contracts in renewal review`;
+      } else if(ql.includes('workload')||ql.includes('my')){
+        const myTasks=tasks.filter(t=>t.owner.i==='MC'&&t.st!=='Complete');
+        answer=`Your workload (M. Carter):\n\n${myTasks.length} open tasks:\n${myTasks.map(t=>`• [${t.pri}] ${t.title} — due ${fD(t.due)}`).join('\n')}\n\n${myTasks.filter(t=>t.pri==='Critical').length} critical, ${myTasks.filter(t=>new Date(t.due)<new Date()).length} overdue.`;
+      } else {
+        answer=`Based on current data:\n\n• ${opps.filter(o=>STG.includes(o.stage)).length} active opportunities in pipeline\n• ${cons.length} contracts under management\n• ${tasks.filter(t=>t.st!=='Complete').length} open tasks\n• ${overdue.length} overdue items\n\nTry asking about specific areas: bids, contracts, tasks, deadlines, or funding.`;
+      }
+      setCH(h=>[...h,{role:'ai',text:answer,time:new Date().toLocaleTimeString([],{hour:'numeric',minute:'2-digit'})}]);
+      setThinking(false);
+    },800+Math.random()*600);
+  };
+
+  const clrs={red:'border-red-500 bg-gradient-to-r from-red-50 to-white',amber:'border-amber-500 bg-gradient-to-r from-amber-50 to-white',blue:'border-blue-500 bg-gradient-to-r from-blue-50 to-white',teal:'border-teal-500 bg-gradient-to-r from-teal-50 to-white'};
+  const tClrs={red:'text-red-900',amber:'text-amber-900',blue:'text-blue-900',teal:'text-teal-900'};
+  const dClrs={red:'text-red-700',amber:'text-amber-700',blue:'text-blue-700',teal:'text-teal-700'};
+  const aClrs={red:'text-red-600',amber:'text-amber-600',blue:'text-blue-600',teal:'text-teal-600'};
+
+  return <div className="w-[340px] bg-white border-l border-slate-200 flex flex-col overflow-hidden" style={{animation:'slideRight .45s var(--spring) both'}}>
+    {/* Header */}
+    <div className="flex items-center justify-between px-5 py-3.5 border-b border-slate-100 shrink-0">
+      <div className="flex items-center gap-2.5"><div className="w-9 h-9 rounded-xl bg-gradient-to-br from-blue-500 to-indigo-600 flex items-center justify-center shadow-md shadow-blue-500/20" style={{animation:'float 3s ease-in-out infinite'}}><I.Star c="white" s={18}/></div><span className="font-black text-[16px] text-slate-800">Relief Intelligence</span></div>
+      <button onClick={()=>setPan(true)} className="w-8 h-8 rounded-xl bg-slate-100 flex items-center justify-center hover:bg-slate-200 hover:rotate-90 transition-all"><I.X c="#94A3B8" s={14}/></button>
+    </div>
+
+    {/* Scrollable body */}
+    <div className="flex-1 overflow-y-auto">
+      {/* Chat History */}
+      {chatHist.length>0&&<div className="px-4 py-3 space-y-3 border-b border-slate-100">
+        {chatHist.map((m,i)=><div key={i} className={`fu ${m.role==='user'?'flex justify-end':'flex justify-start'}`} style={{animationDelay:`${i*.03}s`}}>
+          <div className={`max-w-[90%] rounded-2xl px-3.5 py-2.5 ${m.role==='user'?'bg-royal-500 text-white':'bg-slate-100 text-slate-800'}`}>
+            <p className="text-[13px] font-semibold whitespace-pre-line leading-relaxed">{m.text}</p>
+            <p className={`text-[10px] mt-1 ${m.role==='user'?'text-blue-200':'text-slate-400'} font-semibold`}>{m.time}</p>
+          </div>
+        </div>)}
+        {thinking&&<div className="flex justify-start fu"><div className="bg-slate-100 rounded-2xl px-4 py-3 flex items-center gap-2"><span className="w-2 h-2 rounded-full bg-slate-400" style={{animation:'pulse 1s infinite'}}></span><span className="w-2 h-2 rounded-full bg-slate-400" style={{animation:'pulse 1s infinite .2s'}}></span><span className="w-2 h-2 rounded-full bg-slate-400" style={{animation:'pulse 1s infinite .4s'}}></span></div></div>}
+      </div>}
+
+      {/* Insights */}
+      <div className="px-4 py-3">
+        <span className="text-[11px] font-black text-slate-400 uppercase tracking-widest block mb-3">Actionable Insights</span>
+        <div className="space-y-2.5">{insights.slice(0,5).map((c,i)=><div key={i} onClick={c.act} className={`intel2 p-3.5 rounded-2xl border-l-4 shadow-sm cursor-pointer fu ${clrs[c.c]}`} style={{animationDelay:`${.08+i*.07}s`}}>
+          <p className={`text-[14px] font-black mb-0.5 ${tClrs[c.c]}`}>{c.t}</p>
+          <p className={`text-[12px] leading-relaxed ${dClrs[c.c]}`}>{c.d}</p>
+          {c.a&&<button className={`mt-2 text-[12px] font-black flex items-center gap-1 group ${aClrs[c.c]}`}>{c.a} <span className="group-hover:translate-x-1 transition-transform"><I.ArrR s={12}/></span></button>}
+        </div>)}</div>
+      </div>
+
+      {/* Suggested Questions */}
+      <div className="px-4 py-3 border-t border-slate-100">
+        <span className="text-[11px] font-black text-slate-400 uppercase tracking-widest block mb-2">Ask Relief Intelligence</span>
+        <div className="space-y-1.5">{suggested.map((s,i)=><button key={i} onClick={()=>ask(s)} className="w-full text-left px-3 py-2 bg-slate-50 rounded-xl text-[12px] font-bold text-slate-600 hover:bg-royal-50 hover:text-royal-600 transition-all fu" style={{animationDelay:`${.3+i*.04}s`}}>💬 {s}</button>)}</div>
+      </div>
+    </div>
+
+    {/* Input */}
+    <div className="px-4 py-3 border-t border-slate-100 shrink-0">
+      <div className="flex items-center gap-2 bg-slate-50 rounded-xl px-3 py-2 border border-slate-200 focus-within:border-royal-400 focus-within:shadow-[0_0_0_3px_rgba(59,130,246,.12)] transition-all">
+        <input type="text" value={q} onChange={e=>setQ(e.target.value)} onKeyDown={e=>{if(e.key==='Enter'&&q.trim()){ask(q.trim())}}} placeholder="Ask a question..." className="bg-transparent border-none text-[13px] font-semibold text-slate-800 placeholder-slate-400 outline-none flex-1" style={{boxShadow:'none'}}/>
+        <button onClick={()=>{if(q.trim())ask(q.trim())}} disabled={!q.trim()} className={`w-8 h-8 rounded-lg flex items-center justify-center transition-all ${q.trim()?'bg-royal-500 text-white hover:bg-royal-600 shadow-md':'bg-slate-200 text-slate-400'}`}><I.ArrR s={14} c={q.trim()?'white':'#94A3B8'}/></button>
+      </div>
+    </div>
+  </div>
+}
+
+// ═══ NEW OPPORTUNITY — IMMERSIVE FORM ═══
+function NewOppForm({onClose}){
+  const{addOpp,toast}=useApp();
+  const[f,sF]=useState({title:'',agency:AG[0],svc:SV[0],value:'',org:ORGS[0].id,owner:OW[0].i,due:'',risk:'Medium',stage:'Qualification',naics:'561720',sol:'',notes:''});
+  const[step,setStep]=useState(1);const[saving,setSaving]=useState(false);
+  const u=(k,v)=>sF({...f,[k]:v});
+  const submit=()=>{
+    if(!f.title||!f.value||!f.due){toast('error','Missing Fields','Title, value, and due date required.');return}
+    setSaving(true);
+    setTimeout(()=>{
+      addOpp({id:`OP-0${Date.now()%100000}`,title:f.title,agency:f.agency,svc:f.svc,value:parseInt(f.value),stage:f.stage,owner:OW.find(o=>o.i===f.owner),org:ORGS.find(o=>o.id===f.org),readiness:0,risk:f.risk,due:f.due,naics:f.naics,sol:f.sol,notes:f.notes});
+      toast('success','Opportunity Created',`${f.title} added to ${f.stage}`);
+      setSaving(false);onClose();
+    },600);
+  };
+  return <>
+    {/* Step indicator */}
+    <div className="flex items-center justify-center gap-2 mb-6 fu">
+      {[1,2].map(s=><button key={s} onClick={()=>setStep(s)} className={`flex items-center gap-2 px-4 py-2 rounded-xl text-[13px] font-black transition-all duration-300 ${step===s?'bg-royal-500 text-white shadow-lg shadow-blue-500/20 scale-105':'bg-slate-100 text-slate-500 hover:bg-slate-200'}`}>
+        <span className={`w-6 h-6 rounded-full flex items-center justify-center text-[12px] font-black ${step===s?'bg-white/20':'bg-slate-200'}`}>{s}</span>
+        {s===1?'Basic Info':'Details'}
+      </button>)}
+    </div>
+    {step===1&&<div className="grid grid-cols-2 gap-5">
+      <div className="col-span-2"><F label="Opportunity Title" req delay={.05}><input className="field-fancy text-[16px]" value={f.title} onChange={e=>u('title',e.target.value)} placeholder="Enter a descriptive title..."/></F></div>
+      <F label="Agency" req delay={.1}><select className="field-fancy" value={f.agency} onChange={e=>u('agency',e.target.value)}>{AG.map(a=><option key={a}>{a}</option>)}</select></F>
+      <F label="Service Type" delay={.15}><select className="field-fancy" value={f.svc} onChange={e=>u('svc',e.target.value)}>{SV.map(s=><option key={s}>{s}</option>)}</select></F>
+      <F label="Estimated Value ($)" req delay={.2}><input className="field-fancy" type="number" value={f.value} onChange={e=>u('value',e.target.value)} placeholder="2,500,000"/></F>
+      <F label="Due Date" req delay={.25}><input className="field-fancy" type="date" value={f.due} onChange={e=>u('due',e.target.value)}/></F>
+      <div className="col-span-2 flex justify-end mt-2 fu" style={{animationDelay:'.3s'}}>
+        <button onClick={()=>setStep(2)} className="px-6 py-3 rounded-xl text-[14px] font-black text-white bg-gradient-to-r from-royal-500 to-royal-600 btn-spring shadow-lg shadow-blue-500/20 flex items-center gap-2">Continue <I.ChR c="white"/></button>
+      </div>
+    </div>}
+    {step===2&&<div className="grid grid-cols-2 gap-5">
+      <F label="Organization" delay={.05}><select className="field-fancy" value={f.org} onChange={e=>u('org',e.target.value)}>{ORGS.map(o=><option key={o.id} value={o.id}>{o.name}</option>)}</select></F>
+      <F label="Owner" delay={.1}><select className="field-fancy" value={f.owner} onChange={e=>u('owner',e.target.value)}>{OW.map(o=><option key={o.i} value={o.i}>{o.n}</option>)}</select></F>
+      <F label="Stage" delay={.15}><select className="field-fancy" value={f.stage} onChange={e=>u('stage',e.target.value)}>{STG.map(s=><option key={s}>{s}</option>)}</select></F>
+      <F label="Risk Level" delay={.2}>
+        <div className="flex gap-2">{RK.map(r=><button key={r} onClick={()=>u('risk',r)} className={`flex-1 py-2.5 rounded-xl text-[13px] font-black transition-all duration-300 ${f.risk===r?r==='Low'?'bg-emerald-500 text-white scale-105 shadow-lg shadow-emerald-500/20':r==='Medium'?'bg-amber-500 text-white scale-105 shadow-lg shadow-amber-500/20':'bg-red-500 text-white scale-105 shadow-lg shadow-red-500/20':'bg-slate-100 text-slate-600 hover:bg-slate-200'}`}>{r}</button>)}</div>
+      </F>
+      <F label="Solicitation #" delay={.25}><input className="field-fancy" value={f.sol} onChange={e=>u('sol',e.target.value)} placeholder="SOL-2026-001"/></F>
+      <F label="NAICS" delay={.3}><input className="field-fancy" value={f.naics} onChange={e=>u('naics',e.target.value)}/></F>
+      <div className="col-span-2"><F label="Notes" delay={.35}><textarea className="field-fancy" rows={2} value={f.notes} onChange={e=>u('notes',e.target.value)} placeholder="Additional context..."/></F></div>
+      <div className="col-span-2 flex justify-between mt-2 fu" style={{animationDelay:'.4s'}}>
+        <button onClick={()=>setStep(1)} className="px-5 py-3 rounded-xl text-[14px] font-bold text-slate-600 hover:bg-slate-100 transition-colors flex items-center gap-2"><I.ChL/> Back</button>
+        <button onClick={submit} disabled={saving} className={`px-7 py-3 rounded-xl text-[14px] font-black text-white bg-gradient-to-r from-royal-500 to-royal-600 btn-spring shadow-lg shadow-blue-500/20 flex items-center gap-2 ${saving?'opacity-70 scale-95':''}`}>
+          {saving?<><span className="w-4 h-4 border-2 border-white/30 border-t-white rounded-full" style={{animation:'spin .6s linear infinite'}}></span> Creating...</>:<><I.Save s={16} c="white"/> Create Opportunity</>}
+        </button>
+      </div>
+    </div>}
+  </>
+}
+
+// ═══ NEW CONTRACT — IMMERSIVE FORM ═══
+function NewConForm({onClose}){
+  const{addCon,toast}=useApp();
+  const[f,sF]=useState({title:'',cu:CU[0],org:ORGS[0].id,ow:OW[0].i,type:'Government',start:'',end:'',ceil:'',fund:'',st:'Draft'});
+  const[step,setStep]=useState(1);const[saving,setSaving]=useState(false);
+  const u=(k,v)=>sF({...f,[k]:v});
+  const types=['Government','Subcontract','Service Agreement','Vendor Agreement','NDA','Teaming Agreement'];
+  const submit=()=>{
+    if(!f.title||!f.ceil||!f.end){toast('error','Missing Fields','Title, ceiling, and end date required.');return}
+    setSaving(true);
+    setTimeout(()=>{
+      addCon({id:`FA-00${300+Math.floor(Math.random()*700)}`,title:f.title,cu:f.cu,org:ORGS.find(o=>o.id===f.org),ow:OW.find(o=>o.i===f.ow),type:f.type,start:f.start,end:f.end,ceil:parseInt(f.ceil),fund:parseInt(f.fund||0),st:f.st});
+      toast('success','Contract Created',`${f.title} added`);setSaving(false);onClose();
+    },600);
+  };
+  return <>
+    <div className="flex items-center justify-center gap-2 mb-6 fu">
+      {[1,2].map(s=><button key={s} onClick={()=>setStep(s)} className={`flex items-center gap-2 px-4 py-2 rounded-xl text-[13px] font-black transition-all duration-300 ${step===s?'bg-royal-500 text-white shadow-lg shadow-blue-500/20 scale-105':'bg-slate-100 text-slate-500 hover:bg-slate-200'}`}>
+        <span className={`w-6 h-6 rounded-full flex items-center justify-center text-[12px] font-black ${step===s?'bg-white/20':'bg-slate-200'}`}>{s}</span>
+        {s===1?'Contract Info':'Financial'}
+      </button>)}
+    </div>
+    {step===1&&<div className="grid grid-cols-2 gap-5">
+      <div className="col-span-2"><F label="Contract Title" req delay={.05}><input className="field-fancy text-[16px]" value={f.title} onChange={e=>u('title',e.target.value)} placeholder="Enter contract title..."/></F></div>
+      <F label="Customer / Counterparty" req delay={.1}><select className="field-fancy" value={f.cu} onChange={e=>u('cu',e.target.value)}>{CU.map(c=><option key={c}>{c}</option>)}</select></F>
+      <F label="Contract Type" delay={.15}>
+        <div className="grid grid-cols-3 gap-1.5">{types.map(t=><button key={t} onClick={()=>u('type',t)} className={`py-2 rounded-xl text-[11px] font-black transition-all duration-300 ${f.type===t?'bg-royal-500 text-white scale-105 shadow-md':'bg-slate-100 text-slate-600 hover:bg-slate-200'}`}>{t}</button>)}</div>
+      </F>
+      <F label="Organization" delay={.2}><select className="field-fancy" value={f.org} onChange={e=>u('org',e.target.value)}>{ORGS.map(o=><option key={o.id} value={o.id}>{o.name}</option>)}</select></F>
+      <F label="Owner" delay={.25}><select className="field-fancy" value={f.ow} onChange={e=>u('ow',e.target.value)}>{OW.map(o=><option key={o.i} value={o.i}>{o.n}</option>)}</select></F>
+      <div className="col-span-2 flex justify-end mt-2 fu" style={{animationDelay:'.3s'}}>
+        <button onClick={()=>setStep(2)} className="px-6 py-3 rounded-xl text-[14px] font-black text-white bg-gradient-to-r from-royal-500 to-royal-600 btn-spring shadow-lg shadow-blue-500/20 flex items-center gap-2">Continue <I.ChR c="white"/></button>
+      </div>
+    </div>}
+    {step===2&&<div className="grid grid-cols-2 gap-5">
+      <F label="Effective Date" delay={.05}><input className="field-fancy" type="date" value={f.start} onChange={e=>u('start',e.target.value)}/></F>
+      <F label="End Date" req delay={.1}><input className="field-fancy" type="date" value={f.end} onChange={e=>u('end',e.target.value)}/></F>
+      <F label="Ceiling ($)" req delay={.15}><input className="field-fancy" type="number" value={f.ceil} onChange={e=>u('ceil',e.target.value)} placeholder="3,600,000"/></F>
+      <F label="Funded ($)" delay={.2}><input className="field-fancy" type="number" value={f.fund} onChange={e=>u('fund',e.target.value)} placeholder="2,400,000"/></F>
+      <F label="Initial Status" delay={.25}><select className="field-fancy" value={f.st} onChange={e=>u('st',e.target.value)}>{['Draft','Negotiation','Pending Approval','Active'].map(s=><option key={s}>{s}</option>)}</select></F>
+      <div/>
+      <div className="col-span-2 flex justify-between mt-2 fu" style={{animationDelay:'.3s'}}>
+        <button onClick={()=>setStep(1)} className="px-5 py-3 rounded-xl text-[14px] font-bold text-slate-600 hover:bg-slate-100 flex items-center gap-2"><I.ChL/> Back</button>
+        <button onClick={submit} disabled={saving} className={`px-7 py-3 rounded-xl text-[14px] font-black text-white bg-gradient-to-r from-royal-500 to-royal-600 btn-spring shadow-lg shadow-blue-500/20 flex items-center gap-2 ${saving?'opacity-70 scale-95':''}`}>
+          {saving?<><span className="w-4 h-4 border-2 border-white/30 border-t-white rounded-full" style={{animation:'spin .6s linear infinite'}}></span> Creating...</>:<><I.Save s={16} c="white"/> Create Contract</>}
+        </button>
+      </div>
+    </div>}
+  </>
+}
+
+// ═══ OVERVIEW ═══
+function Overview(){
+  const{opps,cons,go,orgF}=useApp();
+  const fo=orgF==='all'?opps:opps.filter(o=>o.org.id===orgF);const fc=orgF==='all'?cons:cons.filter(c=>c.org.id===orgF);
+  const ao=fo.filter(o=>STG.includes(o.stage));const pv=ao.reduce((s,o)=>s+o.value,0);const ac=fc.filter(c=>c.st==='Active').length;
+  const sd=STG.map(s=>{const o2=ao.filter(x=>x.stage===s);return{name:s,value:o2.reduce((sm,x)=>sm+x.value,0),count:o2.length,color:SC[s]}});
+  const top=[...ao].sort((a,b)=>b.value-a.value).slice(0,5);
+  const pN=useCtr(Math.round(pv/100000),1400);const bN=useCtr(ao.length,1000);const cN=useCtr(ac,1000);
+  const cal=[];for(let d=0;d<35;d++){const dt=new Date(2026,0,d-3);cal.push({day:dt.getDate(),cur:dt.getMonth()===0,ev:[6,8,13,16,20].includes(dt.getDate())&&dt.getMonth()===0})}
+  return <div style={{animation:'fadeUp .5s var(--smooth) both'}}>
+    <div className="mb-6 fu"><h1 className="text-[36px] font-black text-slate-900 tracking-tight leading-none">Executive Overview</h1><p className="text-[15px] text-slate-500 font-semibold mt-1.5">Contracts and bid opportunities pipeline, deadlines, and key actions</p></div>
+    <div className="grid grid-cols-4 gap-4 mb-6">{[
+      {l:'Pipeline',v:'$'+(pN/10).toFixed(1)+'M',ch:'+12.6%',ic:I.Dol,bg:'bg-blue-100',cc:'#2563EB',ck:()=>go('Bid Opportunities')},
+      {l:'Active Bids',v:bN,ch:'+4',ic:I.Brief,bg:'bg-emerald-100',cc:'#10B981',ck:()=>go('Bid Opportunities')},
+      {l:'Active Contracts',v:cN,ch:'+2',ic:I.Shield,bg:'bg-indigo-100',cc:'#6366F1',ck:()=>go('Contracts')},
+      {l:'Due This Week',v:7,ch:'+3',sub:'vs. prior week',ic:I.Clk,bg:'bg-rose-100',cc:'#F43F5E',ck:()=>go('Bid Opportunities')},
+    ].map((m,i)=><div key={i} onClick={m.ck} className="card-3d bg-white rounded-2xl p-5 shadow-sm border border-slate-100 cursor-pointer fu" style={{animationDelay:`${.05+i*.06}s`}}>
+      <div className="flex items-center justify-between mb-2"><span className="text-[12px] text-slate-500 font-black uppercase tracking-widest">{m.l}</span><div className={`w-11 h-11 rounded-xl ${m.bg} flex items-center justify-center`}><m.ic c={m.cc} s={22}/></div></div>
+      <div className="text-[40px] font-black text-slate-900 tracking-tighter leading-none" style={{animation:'countPop .4s var(--spring) both',animationDelay:`${.3+i*.1}s`}}>{m.v}</div>
+      <div className="flex items-center gap-1.5 mt-2"><div className="flex items-center gap-1 bg-emerald-50 px-2 py-0.5 rounded-full"><I.Trend c="#10B981"/><span className="text-[13px] font-black text-emerald-600">{m.ch}</span></div><span className="text-[11px] text-slate-400 font-semibold">{m.sub||'vs. prior 30 days'}</span></div>
+    </div>)}</div>
+    <div className="grid grid-cols-3 gap-4 mb-6">
+      <div className="bg-white rounded-2xl p-5 shadow-sm border border-slate-100 fu" style={{animationDelay:'.15s'}}><h3 className="text-[17px] font-black text-slate-800 mb-1">Opportunity Pipeline</h3><p className="text-[13px] text-slate-500 font-semibold mb-3">{fmt(pv)} across {ao.length} active bids</p><Donut data={sd}/></div>
+      <div className="bg-white rounded-2xl p-5 shadow-sm border border-slate-100 fu" style={{animationDelay:'.2s'}}><div className="flex items-center justify-between mb-2"><h3 className="text-[17px] font-black text-slate-800">Deadline Calendar</h3><span className="text-[13px] font-black text-slate-700">Jan 2026</span></div>
+        <div className="grid grid-cols-7 gap-0 text-center">{['S','M','T','W','T','F','S'].map((d,i)=><div key={i} className="py-1 text-[10px] text-slate-400 font-black">{d}</div>)}{cal.map((d,i)=><div key={i} className={`py-1.5 rounded-lg text-[13px] cursor-pointer transition-all duration-200 font-bold ${!d.cur?'text-slate-300':d.day===20?'bg-royal-500 text-white font-black scale-105 shadow-md shadow-blue-500/20':d.ev?'bg-royal-100 text-royal-600 font-black':'text-slate-700 hover:bg-slate-50'}`}>{d.day}</div>)}</div></div>
+      <div className="bg-white rounded-2xl p-5 shadow-sm border border-slate-100 fu" style={{animationDelay:'.25s'}}><h3 className="text-[17px] font-black text-slate-800 mb-4">Upcoming Due Dates</h3><div className="space-y-3">{[{d:'Jan 6',t:'General Janitorial – Region 4'},{d:'Jan 8',t:'Facilities Ops & Maintenance'},{d:'Jan 13',t:'Grounds Maintenance – North'},{d:'Jan 16',t:'Janitorial – Federal Complex'},{d:'Jan 20',t:'Facility Support – Multi-Site'}].map((d,i)=><div key={i} className="flex items-start gap-3 group cursor-pointer fu" style={{animationDelay:`${.3+i*.06}s`}} onClick={()=>go('Bid Opportunities')}><span className="text-[13px] font-black text-royal-500 w-10">{d.d}</span><div className="w-2 h-2 rounded-full bg-royal-400 mt-1.5 group-hover:scale-150 transition-transform"></div><span className="text-[14px] text-slate-700 font-bold group-hover:text-royal-600 transition-colors">{d.t}</span></div>)}</div></div>
+    </div>
+    <div className="bg-white rounded-2xl shadow-sm border border-slate-100 overflow-hidden fu" style={{animationDelay:'.3s'}}>
+      <div className="flex items-center justify-between px-5 py-3.5 border-b border-slate-100"><h3 className="text-[17px] font-black text-slate-800">Top Opportunities by Value</h3><button onClick={()=>go('Bid Opportunities')} className="text-[13px] text-royal-500 font-black flex items-center gap-1 group">View All <span className="group-hover:translate-x-1 transition-transform"><I.ArrR s={14}/></span></button></div>
+      <table className="w-full"><thead><tr className="border-b border-slate-100 bg-slate-50/50">{['ID','Title','Agency','Due','Value','Stage','Owner','Ready','Risk'].map(h=><th key={h} className="px-3 py-2.5 text-[10px] font-black text-slate-500 uppercase tracking-widest text-left">{h}</th>)}</tr></thead>
+      <tbody>{top.map((o,i)=><tr key={i} className="row-spring border-b border-slate-50 cursor-pointer" onClick={()=>go('Bid Opportunities')} style={{animation:`fadeUp .35s var(--smooth) ${.35+i*.04}s both`}}>
+        <td className="px-3 py-2.5 text-royal-500 font-black">{o.id}</td><td className="px-3 py-2.5 text-slate-800 font-bold text-[14px]">{o.title}</td><td className="px-3 py-2.5 text-slate-600 font-bold">{o.agency}</td><td className="px-3 py-2.5 text-slate-600 font-semibold">{fD(o.due)}</td><td className="px-3 py-2.5 text-slate-800 font-black">{fF(o.value)}</td>
+        <td className="px-3 py-2.5"><span className="px-2 py-0.5 rounded-lg text-[11px] font-black" style={{background:SC[o.stage]+'20',color:SC[o.stage]}}>{o.stage}</span></td>
+        <td className="px-3 py-2.5"><span className="w-8 h-8 rounded-full bg-slate-100 flex items-center justify-center text-[11px] font-black text-slate-600 inline-flex">{o.owner.i}</span></td>
+        <td className="px-3 py-2.5"><div className="flex items-center gap-1.5"><div className="w-14 h-2 bg-slate-100 rounded-full overflow-hidden"><div className="h-full rounded-full prog" style={{width:`${o.readiness}%`,background:o.readiness>=75?'#10B981':o.readiness>=50?'#F59E0B':'#EF4444'}}></div></div><span className="text-[11px] font-black">{o.readiness}%</span></div></td>
+        <td className="px-3 py-2.5"><span className={`px-2 py-0.5 rounded-lg text-[11px] font-black ${o.risk==='Low'?'bg-emerald-100 text-emerald-700':o.risk==='Medium'?'bg-amber-100 text-amber-700':'bg-red-100 text-red-700'}`}>{o.risk}</span></td>
+      </tr>)}</tbody></table>
+    </div>
+  </div>
+}
+
+// ═══ BID OPPS ═══
+function BidOpps(){
+  const{opps,orgF,toast,updOpp}=useApp();
+  const[sel,setSel]=useState(null);const[modal,setModal]=useState(false);const[det,setDet]=useState(null);
+  const[fO,sO]=useState('all');const[fW,sW]=useState('all');const[fA,sA]=useState('all');
+  let fo=opps.filter(o=>STG.includes(o.stage));
+  if(orgF!=='all')fo=fo.filter(o=>o.org.id===orgF);if(fO!=='all')fo=fo.filter(o=>o.org.id===fO);if(fW!=='all')fo=fo.filter(o=>o.owner.i===fW);if(fA!=='all')fo=fo.filter(o=>o.agency===fA);
+  const mv=(opp,d)=>{const i2=STG.indexOf(opp.stage)+d;if(i2>=0&&i2<STG.length){updOpp(opp.id,{stage:STG[i2]});toast('success','Stage Updated',`Moved to ${STG[i2]}`)}};
+  return <div style={{animation:'fadeUp .5s var(--smooth) both'}} className="flex flex-col h-full">
+    <div className="mb-3 fu"><h1 className="text-[36px] font-black text-slate-900 tracking-tight leading-none">Bid Opportunities</h1><p className="text-[15px] text-slate-500 font-semibold mt-1">Identify, pursue, and manage government bid opportunities</p></div>
+    <div className="flex items-center gap-2 mb-3 fu" style={{animationDelay:'.04s'}}>
+      <button onClick={()=>setModal(true)} className="bg-gradient-to-r from-royal-500 to-royal-600 text-white px-4 py-2.5 rounded-xl text-[13px] font-black flex items-center gap-1.5 btn-spring shadow-lg shadow-blue-500/20"><I.Plus s={14}/> New Opportunity</button>
+      {['Import','Bid Calendar','Assessments','Proposals'].map(b=><button key={b} className="btn-ghost bg-white border border-slate-200 text-slate-700 px-3.5 py-2.5 rounded-xl text-[13px] font-bold flex items-center gap-1.5">{b}</button>)}
+    </div>
+    <div className="flex items-end gap-3 mb-4 fu" style={{animationDelay:'.08s'}}>
+      <div><span className="text-[10px] font-black text-slate-400 uppercase tracking-widest block mb-1.5">Organization</span><select className="field-fancy min-w-[140px]" value={fO} onChange={e=>sO(e.target.value)}><option value="all">All Orgs</option>{ORGS.map(o=><option key={o.id} value={o.id}>{o.s}</option>)}</select></div>
+      <div><span className="text-[10px] font-black text-slate-400 uppercase tracking-widest block mb-1.5">Owner</span><select className="field-fancy min-w-[120px]" value={fW} onChange={e=>sW(e.target.value)}><option value="all">All</option>{OW.map(o=><option key={o.i} value={o.i}>{o.n}</option>)}</select></div>
+      <div><span className="text-[10px] font-black text-slate-400 uppercase tracking-widest block mb-1.5">Agency</span><select className="field-fancy min-w-[100px]" value={fA} onChange={e=>sA(e.target.value)}><option value="all">All</option>{AG.map(a=><option key={a} value={a}>{a}</option>)}</select></div>
+      <button onClick={()=>{sO('all');sW('all');sA('all')}} className="text-[13px] text-royal-500 font-black hover:text-royal-700 pb-2 transition-colors">Clear</button>
+    </div>
+    <div className="flex gap-3 overflow-x-auto pb-3 flex-1">{STG.map((stg,si)=>{const so=fo.filter(o=>o.stage===stg);const sv2=so.reduce((s,o)=>s+o.value,0);return <div key={stg} className="flex-1 min-w-[240px] flex flex-col" style={{animation:`stageSlide .45s var(--spring) ${.1+si*.07}s both`}}>
+      <div className="rounded-t-xl px-3.5 py-2.5" style={{background:`linear-gradient(135deg,${SC[stg]},${SC[stg]}cc)`}}><div className="text-white font-black text-[15px]">{stg}</div><div className="text-white/80 text-[13px] font-bold">{so.length} Opps | {fmt(sv2)}</div></div>
+      <div className="flex-1 bg-slate-50/80 rounded-b-xl p-2 space-y-2 overflow-y-auto" style={{maxHeight:'calc(100vh - 380px)'}}>{so.map((opp,i)=><div key={opp.id} onClick={()=>setSel(sel?.id===opp.id?null:opp)} onDoubleClick={()=>setDet(opp)} className={`kcard2 bg-white rounded-xl p-3.5 shadow-sm border cursor-pointer ${sel?.id===opp.id?'sel2 border-royal-400':'border-slate-100'}`} style={{animation:`cardEnter .4s var(--spring) ${.15+si*.05+i*.04}s both`,perspective:'600px'}}>
+        <div className="font-black text-[15px] text-slate-800 mb-0.5 leading-tight">{opp.title}</div>
+        <div className="text-[13px] text-slate-500 font-bold mb-2">{opp.agency}</div>
+        <div className="flex items-center gap-2 text-[12px] text-slate-500 mb-2"><I.Cal s={12} c="#94A3B8"/><span className="font-bold">{fD(opp.due)}</span><span className="ml-auto font-black text-slate-800 text-[14px]">{fF(opp.value)}</span></div>
+        <div className="flex items-center justify-between"><div className="flex items-center gap-2"><span className="w-7 h-7 rounded-full bg-slate-100 flex items-center justify-center text-[10px] font-black text-slate-600">{opp.owner.i}</span><div className="flex items-center gap-1"><div className="w-14 h-2 bg-slate-100 rounded-full overflow-hidden"><div className="h-full rounded-full prog" style={{width:`${opp.readiness}%`,background:opp.readiness>=75?'#10B981':opp.readiness>=50?'#F59E0B':'#EF4444'}}></div></div><span className="text-[10px] font-black text-slate-500">{opp.readiness}%</span></div></div><span className={`px-2 py-0.5 rounded-lg text-[10px] font-black ${opp.risk==='Low'?'bg-emerald-100 text-emerald-700':opp.risk==='Medium'?'bg-amber-100 text-amber-700':'bg-red-100 text-red-700'}`}>{opp.risk}</span></div>
+        {sel?.id===opp.id&&<div className="flex gap-1.5 mt-2.5 pt-2.5 border-t border-slate-100" style={{animation:'fadeUp .25s var(--spring) both'}}>
+          {STG.indexOf(opp.stage)>0&&<button onClick={e=>{e.stopPropagation();mv(opp,-1)}} className="flex-1 text-[11px] font-black text-slate-600 bg-slate-100 rounded-lg py-1.5 hover:bg-slate-200 transition-all flex items-center justify-center gap-1"><I.ChL s={10}/>Back</button>}
+          {STG.indexOf(opp.stage)<4&&<button onClick={e=>{e.stopPropagation();mv(opp,1)}} className="flex-1 text-[11px] font-black text-white bg-gradient-to-r from-royal-500 to-royal-600 rounded-lg py-1.5 hover:shadow-md transition-all flex items-center justify-center gap-1">Advance<I.ChR s={10} c="white"/></button>}
+          <button onClick={e=>{e.stopPropagation();setDet(opp)}} className="text-[11px] font-black text-royal-500 bg-royal-50 rounded-lg px-2.5 py-1.5 hover:bg-royal-100 transition-colors">View</button>
+        </div>}
+      </div>)}</div>
+    </div>})}</div>
+    {sel&&<div className="fixed right-0 top-[62px] bottom-0 w-[340px] bg-white border-l border-slate-200 shadow-2xl z-30 overflow-y-auto" style={{animation:'slideRight .4s var(--spring) both'}}>
+      <div className="flex items-center justify-between px-5 py-3.5 border-b border-slate-200"><span className="font-black text-[16px]">Bid / No-Bid Review</span><button onClick={()=>setSel(null)} className="w-8 h-8 rounded-xl bg-slate-100 flex items-center justify-center hover:bg-slate-200 hover:rotate-90 transition-all"><I.X s={14} c="#64748B"/></button></div>
+      <div className="p-5"><h3 className="font-black text-[18px] text-slate-800 mb-1">{sel.title}</h3><p className="text-[13px] text-slate-500 font-bold mb-5">{sel.id} | {sel.agency} | Due {fD(sel.due)}</p>
+        <div className="flex justify-center mb-5"><div className="relative su">{(()=>{const fs=Math.min(sel.readiness+8,100);const ci=2*Math.PI*44;const of2=ci-(fs/100)*ci;return<><svg width="130" height="130" viewBox="0 0 130 130"><circle cx="65" cy="65" r="44" fill="none" stroke="#E2E8F0" strokeWidth="10"/><circle cx="65" cy="65" r="44" fill="none" stroke={fs>=70?'#10B981':'#F59E0B'} strokeWidth="10" strokeDasharray={ci} strokeDashoffset={of2} strokeLinecap="round" transform="rotate(-90 65 65)" style={{transition:'stroke-dashoffset 1s var(--spring)'}}/></svg><div className="absolute inset-0 flex flex-col items-center justify-center"><span className="text-[46px] font-black text-slate-900 leading-none">{fs}</span><span className="text-[13px] text-slate-400 font-bold">/ 100</span></div><span className={`absolute -right-3 top-1 px-2.5 py-1 rounded-xl text-[11px] font-black shadow-lg ${fs>=70?'bg-emerald-500 text-white':'bg-amber-500 text-white'}`} style={{animation:'popBounce .5s var(--spring) .5s both'}}>{fs>=70?'Strong':'Moderate'}</span></>})()}</div></div>
+        <p className="text-center text-[13px] text-slate-400 font-bold mb-5">Fit score, not win probability.</p>
+        <div className="space-y-2.5 mb-5">{[{n:'Scope & Capability',w:35},{n:'Past Performance',w:25},{n:'Resource Avail.',w:15},{n:'Pricing',w:15},{n:'Strategic Value',w:10}].map((c,i)=>{const s=Math.round((sel.readiness+8)*.01*c.w*(.7+Math.random()*.3));return<div key={i} className="fu" style={{animationDelay:`${.3+i*.05}s`}}><div className="flex justify-between text-[13px] mb-1"><span className="text-slate-600 font-bold">{c.n}</span><span className="font-black text-slate-800">{Math.min(s,c.w)}/{c.w}</span></div><div className="h-1.5 bg-slate-100 rounded-full overflow-hidden"><div className="h-full rounded-full prog" style={{width:`${Math.min(s/c.w*100,100)}%`,background:s/c.w>=.7?'#10B981':s/c.w>=.5?'#F59E0B':'#EF4444'}}></div></div></div>})}</div>
+        <button className="w-full bg-gradient-to-r from-royal-500 to-royal-600 text-white text-[14px] font-black py-3 rounded-xl btn-spring flex items-center justify-center gap-2 shadow-lg shadow-blue-500/20">Review decision <I.ArrR s={14} c="white"/></button>
+      </div>
+    </div>}
+    <Modal open={modal} onClose={()=>setModal(false)} title="New Bid Opportunity" w><NewOppForm onClose={()=>setModal(false)}/></Modal>
+    <Drawer open={!!det} onClose={()=>setDet(null)} title={det?.title||''}>
+      {det&&<div><div className="flex gap-2 mb-5"><span className="text-[14px] font-black text-royal-500">{det.id}</span><span className="px-2.5 py-0.5 rounded-xl text-[12px] font-black" style={{background:SC[det.stage]+'20',color:SC[det.stage]}}>{det.stage}</span></div>
+        <div className="space-y-3">{[['Agency',det.agency],['Service',det.svc],['Organization',det.org.name],['Owner',det.owner.n],['Due',fD(det.due)],['Value',fF(det.value)],['Readiness',det.readiness+'%'],['Risk',det.risk],['NAICS',det.naics||'—'],['Solicitation',det.sol||'—']].map(([k,v],i)=><div key={i} className="flex justify-between py-2 border-b border-slate-50 fu" style={{animationDelay:`${i*.03}s`}}><span className="text-slate-500 font-bold text-[14px]">{k}</span><span className="font-black text-slate-800 text-[14px]">{v}</span></div>)}</div>
+      </div>}
+    </Drawer>
+  </div>
+}
+
+// ═══ CONTRACTS ═══
+function Contracts(){
+  const{cons,go,orgF,toast}=useApp();
+  const[tab,setTab]=useState('Portfolio');const[sel,setSel]=useState(null);const[modal,setModal]=useState(false);const[det,setDet]=useState(null);
+  let fc=orgF==='all'?cons:cons.filter(c=>c.org.id===orgF);
+  const dc=tab==='Awaiting Review'?fc.filter(c=>c.st!=='Active'):tab==='My Contracts'?fc.filter(c=>c.ow.i==='MC'):fc;
+  const sc={'Active':fc.filter(c=>c.st==='Active').length,'Pending Approval':fc.filter(c=>c.st==='Pending Approval').length,'Renewal Review':fc.filter(c=>c.st==='Renewal Review').length};
+  return <div style={{animation:'fadeUp .5s var(--smooth) both'}}>
+    <div className="mb-3 fu"><h1 className="text-[36px] font-black text-slate-900 tracking-tight leading-none">Contract Operations</h1><p className="text-[15px] text-slate-500 font-semibold mt-1">Manage contract lifecycle, funding, deliverables, and renewals</p></div>
+    <div className="flex items-center gap-2 mb-4 fu" style={{animationDelay:'.04s'}}>
+      <button onClick={()=>setModal(true)} className="bg-gradient-to-r from-royal-500 to-royal-600 text-white px-4 py-2.5 rounded-xl text-[13px] font-black flex items-center gap-1.5 btn-spring shadow-lg shadow-blue-500/20"><I.Plus s={14}/> New Contract</button>
+      {[['Import Docs',I.Up,null],['Approvals',I.ChkC,'Approvals'],['Modifications',I.File,'Modifications'],['Funding',I.Dol,'Funding'],['Deliverables',I.Clip,'Deliverables'],['Renewals',I.Ref,'Renewals']].map(([b,C,nav])=><button key={b} onClick={()=>{if(nav)go(nav)}} className="btn-ghost bg-white border border-slate-200 text-slate-700 px-3.5 py-2.5 rounded-xl text-[13px] font-bold flex items-center gap-1.5"><C s={14}/>{b}</button>)}
+    </div>
+    <div className="grid grid-cols-4 gap-4 mb-4">{[{l:'Active',c:sc['Active'],clr:'#10B981',ch:'+4 (12%)'},{l:'Pending Approval',c:sc['Pending Approval'],clr:'#3B82F6',ch:'+2 (50%)'},{l:'Renewal Review',c:sc['Renewal Review'],clr:'#F59E0B',ch:'0 (0%)'},{l:'Funding Attention',c:3,clr:'#EF4444',ch:'+1 (33%)'}].map((s,i)=><div key={i} className="card-3d bg-white rounded-2xl p-4 shadow-sm border border-slate-100 cursor-pointer fu" style={{animationDelay:`${.08+i*.05}s`}}>
+      <div className="flex items-center gap-2 mb-2"><div className="w-10 h-10 rounded-xl flex items-center justify-center" style={{background:s.clr+'18'}}><div className="w-3.5 h-3.5 rounded-full" style={{background:s.clr}}></div></div><span className="text-[13px] text-slate-500 font-black">{s.l}</span></div>
+      <div className="text-[38px] font-black text-slate-900 leading-none">{s.c}</div>
+      <div className="flex items-center gap-1.5 mt-2"><I.Trend c="#10B981"/><span className="text-[13px] font-black text-emerald-600">{s.ch}</span></div>
+    </div>)}</div>
+    <div className="flex border-b border-slate-200 mb-4 fu" style={{animationDelay:'.15s'}}>{['Portfolio','My Contracts','Awaiting Review'].map(t=><button key={t} onClick={()=>setTab(t)} className={`tab2 px-4 py-2.5 text-[13px] font-black ${tab===t?'act2 text-royal-600':'text-slate-400 hover:text-slate-700'}`}>{t}</button>)}</div>
+    <div className="bg-white rounded-2xl shadow-sm border border-slate-100 overflow-hidden fu" style={{animationDelay:'.2s'}}>
+      <table className="w-full"><thead><tr className="border-b border-slate-100 bg-slate-50/50"><th className="px-3 py-2.5 w-8"><input type="checkbox" className="rounded"/></th>{['Contract','Customer','Organization','Owner','End Date','Ceiling','Funded','Status'].map(h=><th key={h} className="px-3 py-2.5 text-[10px] font-black text-slate-500 uppercase tracking-widest text-left">{h}</th>)}</tr></thead>
+      <tbody>{dc.map((c,i)=><tr key={c.id} onClick={()=>{setSel(c.id);setDet(c)}} className={`row-spring border-b border-slate-50 cursor-pointer ${sel===c.id?'bg-royal-50':''}`} style={{animation:`fadeUp .35s var(--smooth) ${.2+i*.03}s both`}}>
+        <td className="px-3 py-2.5"><input type="checkbox" className="rounded" checked={sel===c.id} readOnly/></td>
+        <td className="px-3 py-2.5"><div className="text-royal-500 font-black text-[15px]">{c.id}</div><div className="text-[13px] text-slate-500 font-semibold">{c.title}</div></td>
+        <td className="px-3 py-2.5 text-slate-600 text-[12px] font-semibold">{c.cu}</td><td className="px-3 py-2.5 text-slate-600 text-[12px] font-semibold">{c.org.name}</td>
+        <td className="px-3 py-2.5 text-slate-700 font-bold">{c.ow.n}</td><td className="px-3 py-2.5 text-slate-600 font-bold">{fD(c.end)}</td>
+        <td className="px-3 py-2.5 text-slate-800 font-black">{fF(c.ceil)}</td><td className="px-3 py-2.5 text-slate-800 font-bold">{fF(c.fund)}</td>
+        <td className="px-3 py-2.5"><span className={`px-2.5 py-0.5 rounded-lg text-[11px] font-black ${c.st==='Active'?'bg-emerald-100 text-emerald-700':c.st==='Pending Approval'?'bg-blue-100 text-blue-700':c.st==='Renewal Review'?'bg-amber-100 text-amber-700':'bg-slate-100 text-slate-700'}`}>{c.st}</span></td>
+      </tr>)}{dc.length===0&&<tr><td colSpan={9} className="py-10 text-center text-slate-400 font-bold">No contracts match current filters.</td></tr>}</tbody></table>
+    </div>
+    <Modal open={modal} onClose={()=>setModal(false)} title="New Contract" w><NewConForm onClose={()=>setModal(false)}/></Modal>
+    <Drawer open={!!det} onClose={()=>setDet(null)} title={det?.title||''}>
+      {det&&<ConDetail con={det} />}
+    </Drawer>
+  </div>
+}
+
+function ConDetail({con}){
+  const{go,toast}=useApp();
+  const[tab,setTab]=useState('Overview');
+  const tabs=['Overview','Modifications','Financials','Obligations','Documents','Activity'];
+  const mods=MODS_DB[con.id]||[];
+  const obligs=OBLIGS_DB[con.id]||[];
+  const fundPct=con.ceil>0?Math.round(con.fund/con.ceil*100):0;
+  const stClr=con.st==='Active'?'bg-emerald-100 text-emerald-700':con.st==='Pending Approval'?'bg-blue-100 text-blue-700':con.st==='Renewal Review'?'bg-amber-100 text-amber-700':'bg-slate-100 text-slate-700';
+
+  return <div>
+    {/* Header badges */}
+    <div className="flex items-center gap-2 mb-1 fu"><span className="text-[15px] font-black text-royal-500">{con.id}</span><span className={`px-2.5 py-0.5 rounded-xl text-[12px] font-black ${stClr}`}>{con.st}</span><span className="px-2 py-0.5 rounded-lg text-[11px] font-bold bg-slate-100 text-slate-600">{con.type}</span></div>
+    <p className="text-[13px] text-slate-500 font-semibold mb-4 fu" style={{animationDelay:'.03s'}}>{con.cu}</p>
+
+    {/* Tabs */}
+    <div className="flex border-b border-slate-200 mb-5 overflow-x-auto fu" style={{animationDelay:'.05s'}}>{tabs.map(t=><button key={t} onClick={()=>setTab(t)} className={`tab2 px-3 py-2.5 text-[12px] font-black whitespace-nowrap ${tab===t?'act2 text-royal-600':'text-slate-400 hover:text-slate-700'}`}>{t}{t==='Modifications'&&mods.length>0?` (${mods.length})`:''}{t==='Obligations'&&obligs.length>0?` (${obligs.length})`:''}</button>)}</div>
+
+    {/* Overview Tab */}
+    {tab==='Overview'&&<div>
+      <div className="space-y-2.5 mb-5">{[['Customer',con.cu],['Organization',con.org.name],['Owner',con.ow.n],['Type',con.type],['Effective Date',fD(con.start)],['End Date',fD(con.end)],['Ceiling',fF(con.ceil)],['Funded',fF(con.fund)],['Remaining',fF(con.ceil-con.fund)]].map(([k,v],i)=><div key={i} className="flex justify-between py-2 border-b border-slate-50 fu" style={{animationDelay:`${i*.025}s`}}><span className="text-[14px] text-slate-500 font-bold">{k}</span><span className="text-[14px] font-black text-slate-800">{v}</span></div>)}</div>
+      {/* Funding bar */}
+      <div className="p-4 bg-gradient-to-r from-slate-50 to-blue-50/30 rounded-xl border border-slate-100 mb-5 fu" style={{animationDelay:'.25s'}}>
+        <div className="flex justify-between items-center mb-2"><span className="text-[12px] font-black text-slate-500 uppercase tracking-widest">Funding Progress</span><span className="text-[14px] font-black text-slate-800">{fundPct}%</span></div>
+        <div className="h-3.5 bg-slate-200 rounded-full overflow-hidden mb-1.5"><div className="h-full bg-gradient-to-r from-royal-400 to-royal-600 rounded-full prog" style={{width:`${fundPct}%`}}></div></div>
+        <div className="flex justify-between text-[12px]"><span className="text-slate-500 font-semibold">Funded: {fF(con.fund)}</span><span className="text-slate-500 font-semibold">Ceiling: {fF(con.ceil)}</span></div>
+      </div>
+      {/* Quick stats */}
+      <div className="grid grid-cols-3 gap-3 mb-5 fu" style={{animationDelay:'.3s'}}>
+        <div className="p-3 bg-blue-50 rounded-xl text-center border border-blue-100"><div className="text-[22px] font-black text-blue-700">{mods.length}</div><div className="text-[11px] font-bold text-blue-500 uppercase">Modifications</div></div>
+        <div className="p-3 bg-amber-50 rounded-xl text-center border border-amber-100"><div className="text-[22px] font-black text-amber-700">{obligs.length}</div><div className="text-[11px] font-bold text-amber-500 uppercase">Obligations</div></div>
+        <div className="p-3 bg-emerald-50 rounded-xl text-center border border-emerald-100"><div className="text-[22px] font-black text-emerald-700">{mods.filter(m=>m.st==='Applied').length}</div><div className="text-[11px] font-bold text-emerald-500 uppercase">Applied Mods</div></div>
+      </div>
+      {/* Recent mod preview */}
+      {mods.length>0&&<div className="fu" style={{animationDelay:'.35s'}}>
+        <div className="flex items-center justify-between mb-2"><span className="text-[12px] font-black text-slate-500 uppercase tracking-widest">Latest Modification</span><button onClick={()=>setTab('Modifications')} className="text-[12px] font-black text-royal-500 hover:text-royal-700 flex items-center gap-1 group">View all <span className="group-hover:translate-x-0.5 transition-transform"><I.ChR s={12}/></span></button></div>
+        <div className="p-3.5 bg-white rounded-xl border border-slate-200 shadow-sm hover:shadow-md transition-shadow cursor-pointer" onClick={()=>setTab('Modifications')}>
+          <div className="flex items-center gap-2 mb-1"><span className="text-[14px] font-black text-slate-800">{mods[mods.length-1].id}</span><span className={`px-2 py-0.5 rounded-lg text-[10px] font-black ${mods[mods.length-1].st==='Applied'?'bg-emerald-100 text-emerald-700':mods[mods.length-1].st==='Proposed'?'bg-amber-100 text-amber-700':'bg-blue-100 text-blue-700'}`}>{mods[mods.length-1].st}</span><span className="text-[12px] text-slate-400 font-semibold ml-auto">{fD(mods[mods.length-1].date)}</span></div>
+          <p className="text-[13px] text-slate-600 font-semibold">{mods[mods.length-1].title}</p>
+          <p className="text-[12px] text-slate-400 mt-1">{mods[mods.length-1].changes.length} change(s)</p>
+        </div>
+      </div>}
+    </div>}
+
+    {/* Modifications Tab */}
+    {tab==='Modifications'&&<div>
+      {mods.length===0?<div className="text-center py-10"><p className="text-[16px] font-bold text-slate-400">No modifications recorded</p><p className="text-[13px] text-slate-400 mt-1">Modifications will appear here when added.</p></div>:
+      <div className="space-y-4">{mods.map((mod,mi)=>{
+        const isLatest=mi===mods.length-1;
+        const stBg=mod.st==='Applied'?'border-emerald-200 bg-emerald-50/30':mod.st==='Proposed'?'border-amber-200 bg-amber-50/30':'border-blue-200 bg-blue-50/30';
+        const stBdg=mod.st==='Applied'?'bg-emerald-100 text-emerald-700':mod.st==='Proposed'?'bg-amber-100 text-amber-700':'bg-blue-100 text-blue-700';
+        return <div key={mod.id} className={`rounded-2xl border-2 overflow-hidden fu ${stBg}`} style={{animationDelay:`${mi*.08}s`}}>
+          {/* Mod Header */}
+          <div className="px-4 py-3 flex items-center gap-2.5 border-b border-slate-100/50">
+            <div className={`w-9 h-9 rounded-xl flex items-center justify-center ${mod.st==='Applied'?'bg-emerald-500':'bg-amber-500'}`} style={{animation:isLatest?'popBounce .5s var(--spring) .3s both':'none'}}>
+              {mod.st==='Applied'?<I.Chk c="white" s={16}/>:<I.File c="white" s={16}/>}
+            </div>
+            <div className="flex-1">
+              <div className="flex items-center gap-2"><span className="text-[15px] font-black text-slate-800">{mod.id}</span><span className="text-[14px] font-bold text-slate-700">— {mod.title}</span></div>
+              <div className="flex items-center gap-2 mt-0.5"><span className={`px-2 py-0.5 rounded-lg text-[10px] font-black ${stBdg}`}>{mod.st}</span><span className="text-[12px] text-slate-400 font-semibold">{fD(mod.date)}</span></div>
+            </div>
+            {isLatest&&mod.st==='Proposed'&&<button onClick={()=>go('Modification Review')} className="px-3 py-1.5 bg-gradient-to-r from-royal-500 to-royal-600 text-white text-[11px] font-black rounded-xl btn-spring shadow-md shadow-blue-500/15 flex items-center gap-1">Review <I.ArrR s={12} c="white"/></button>}
+          </div>
+          {/* Description */}
+          <div className="px-4 py-2.5"><p className="text-[13px] text-slate-600 font-semibold">{mod.desc}</p></div>
+          {/* Changes table */}
+          <div className="px-4 pb-3">
+            <div className="bg-white/80 rounded-xl border border-slate-100 overflow-hidden">
+              <table className="w-full"><thead><tr className="bg-slate-50/80 border-b border-slate-100"><th className="px-3 py-2 text-[10px] font-black text-slate-400 uppercase text-left">Field</th><th className="px-3 py-2 text-[10px] font-black text-slate-400 uppercase text-left">From</th><th className="px-3 py-2 text-[10px] font-black text-slate-400 uppercase text-left">To</th><th className="px-3 py-2 text-[10px] font-black text-slate-400 uppercase text-left w-16">Status</th></tr></thead>
+              <tbody>{mod.changes.map((ch,ci)=><tr key={ci} className="border-b border-slate-50 last:border-0">
+                <td className="px-3 py-2 text-[13px] font-black text-slate-700">{ch.f}</td>
+                <td className="px-3 py-2 text-[13px] text-slate-500 font-semibold">{ch.c}</td>
+                <td className="px-3 py-2 text-[13px] font-black text-emerald-600">{ch.p}</td>
+                <td className="px-3 py-2">{ch.a==='accept'?<span className="w-5 h-5 rounded-full bg-emerald-500 flex items-center justify-center inline-flex"><I.Chk c="white" s={10}/></span>:ch.a==='reject'?<span className="w-5 h-5 rounded-full bg-red-500 flex items-center justify-center inline-flex"><I.X c="white" s={10}/></span>:<span className="w-5 h-5 rounded-full bg-slate-200 flex items-center justify-center inline-flex"><I.Clk c="#94A3B8" s={10}/></span>}</td>
+              </tr>)}</tbody></table>
+            </div>
+          </div>
+        </div>
+      })}</div>}
+    </div>}
+
+    {/* Financials Tab */}
+    {tab==='Financials'&&<div>
+      <div className="p-5 bg-gradient-to-br from-blue-50 to-indigo-50/30 rounded-2xl border border-blue-100 mb-5 fu">
+        <h4 className="text-[14px] font-black text-blue-800 mb-3 uppercase tracking-widest">Financial Summary</h4>
+        <div className="grid grid-cols-2 gap-4">
+          {[['Contract Ceiling',fF(con.ceil),'text-blue-900'],['Funded Amount',fF(con.fund),'text-blue-900'],['Remaining Balance',fF(con.ceil-con.fund),'text-blue-900'],['Funding %',fundPct+'%','text-blue-900']].map(([k,v,c],i)=><div key={i} className="fu" style={{animationDelay:`${i*.05}s`}}><span className="text-[12px] text-blue-500 font-bold">{k}</span><div className={`text-[20px] font-black ${c}`}>{v}</div></div>)}
+        </div>
+      </div>
+      {/* Funding history from mods */}
+      <h4 className="text-[12px] font-black text-slate-500 uppercase tracking-widest mb-3 fu" style={{animationDelay:'.15s'}}>Funding History</h4>
+      <div className="space-y-2 fu" style={{animationDelay:'.2s'}}>{mods.filter(m=>m.changes.some(c=>c.f.includes('Fund')||c.f.includes('Ceil'))).map((m,i)=><div key={i} className="flex items-center gap-3 p-3 bg-white rounded-xl border border-slate-100 shadow-sm hover:shadow-md transition-shadow">
+        <div className={`w-8 h-8 rounded-lg flex items-center justify-center ${m.st==='Applied'?'bg-emerald-100':'bg-amber-100'}`}><I.Dol c={m.st==='Applied'?'#10B981':'#F59E0B'} s={16}/></div>
+        <div className="flex-1"><div className="text-[13px] font-black text-slate-800">{m.id} — {m.title}</div><div className="text-[12px] text-slate-400 font-semibold">{fD(m.date)}</div></div>
+        <span className={`px-2 py-0.5 rounded-lg text-[10px] font-black ${m.st==='Applied'?'bg-emerald-100 text-emerald-700':'bg-amber-100 text-amber-700'}`}>{m.st}</span>
+      </div>)}</div>
+      {mods.filter(m=>m.changes.some(c=>c.f.includes('Fund')||c.f.includes('Ceil'))).length===0&&<p className="text-[13px] text-slate-400 font-semibold text-center py-5">No funding changes recorded.</p>}
+    </div>}
+
+    {/* Obligations Tab */}
+    {tab==='Obligations'&&<div>
+      {obligs.length===0?<div className="text-center py-10"><p className="text-[16px] font-bold text-slate-400">No obligations tracked</p></div>:
+      <div className="space-y-3">{obligs.map((ob,i)=>{
+        const stC=ob.st==='Complete'?'border-emerald-200 bg-emerald-50/50':ob.st==='Overdue'?'border-red-200 bg-red-50/50':'border-blue-200 bg-blue-50/50';
+        const stB=ob.st==='Complete'?'bg-emerald-100 text-emerald-700':ob.st==='Overdue'?'bg-red-100 text-red-700':'bg-blue-100 text-blue-700';
+        return <div key={ob.id} className={`p-4 rounded-xl border-2 fu ${stC}`} style={{animationDelay:`${i*.06}s`}}>
+          <div className="flex items-center gap-2 mb-1">
+            <span className="text-[14px] font-black text-slate-800">{ob.title}</span>
+            <span className={`px-2 py-0.5 rounded-lg text-[10px] font-black ${stB}`}>{ob.st}</span>
+          </div>
+          <div className="flex items-center gap-4 text-[12px] text-slate-500 font-semibold">
+            <span className="flex items-center gap-1"><I.Cal s={12} c="#94A3B8"/> Due: {fD(ob.due)}</span>
+            <span>Recurrence: {ob.rec}</span>
+            <span>Owner: {ob.owner}</span>
+          </div>
+        </div>
+      })}</div>}
+    </div>}
+
+    {/* Documents & Activity placeholders */}
+    {tab==='Documents'&&<div className="text-center py-8 fu"><div className="w-16 h-16 rounded-2xl bg-slate-100 flex items-center justify-center mx-auto mb-3"><I.File c="#94A3B8" s={28}/></div><p className="text-[16px] font-bold text-slate-500">Contract Documents</p><p className="text-[13px] text-slate-400 mt-1">Source documents, amendments, and attachments</p><div className="mt-5 space-y-2">{['Original Contract (FA-00127).pdf','Statement of Work Rev 3.pdf','Pricing Schedule.xlsx','Insurance Certificate 2026.pdf'].map((d,i)=><div key={i} className="flex items-center gap-3 p-3 bg-white rounded-xl border border-slate-100 cursor-pointer hover:shadow-md transition-all fu" style={{animationDelay:`${.1+i*.05}s`}}><div className="w-8 h-8 rounded-lg bg-blue-100 flex items-center justify-center"><I.File c="#2563EB" s={16}/></div><span className="text-[13px] font-bold text-slate-700 flex-1 text-left">{d}</span><span className="text-[11px] text-slate-400 font-semibold">View</span></div>)}</div></div>}
+
+    {tab==='Activity'&&<div className="fu"><div className="space-y-0">{[
+      {t:'Contract created',d:'Jan 1, 2024',ic:I.Plus,clr:'#10B981'},
+      ...(mods.map(m=>({t:`${m.id}: ${m.title}`,d:fD(m.date),ic:m.st==='Applied'?I.Chk:I.File,clr:m.st==='Applied'?'#10B981':'#F59E0B'}))),
+      {t:'Last review completed',d:'Dec 10, 2025',ic:I.Eye,clr:'#3B82F6'},
+      {t:'Funding updated',d:'Nov 15, 2025',ic:I.Dol,clr:'#6366F1'},
+    ].sort(()=>Math.random()-.5).slice(0,8).map((ev,i)=><div key={i} className="flex gap-3 fu" style={{animationDelay:`${i*.04}s`}}>
+      <div className="flex flex-col items-center"><div className="w-8 h-8 rounded-xl flex items-center justify-center" style={{background:ev.clr+'18'}}><ev.ic c={ev.clr} s={14}/></div>{i<7&&<div className="w-0.5 h-6 bg-slate-200 my-1"></div>}</div>
+      <div className="pb-3"><p className="text-[13px] font-bold text-slate-800">{ev.t}</p><p className="text-[11px] text-slate-400 font-semibold mt-0.5">{ev.d}</p></div>
+    </div>)}</div></div>}
+  </div>
+}
+
+// ═══ MOD REVIEW ═══
+function ModRev(){
+  const{go,toast,updCon}=useApp();const mod=ls('mod',{id:'MOD-004',contract:'FA-00127',ch:[{f:'End Date',l:'Period of performance',c:'31 Dec 2026',p:'31 Dec 2027',s:'Page 2 §3',a:null},{f:'Funded Amount',l:'Total funds obligated',c:'$840,000',p:'$1,020,000',s:'Page 2 §4',w:'Increase exceeds 20% (+21.4%).',a:null},{f:'Option Period',l:'Performance period type',c:'Base Year',p:'Option Year 1',s:'Page 2 §3',a:null}],done:false});
+  const[m,sM]=useState(mod);
+  const sa=(i,a)=>{const n={...m,ch:m.ch.map((c,j)=>j===i?{...c,a}:c)};sM(n);ss('mod',n)};
+  const apply=()=>{if(m.ch.some(c=>!c.a)){toast('error','Incomplete','Review all changes first.');return}const n={...m,done:true};sM(n);ss('mod',n);const acc=m.ch.filter(c=>c.a==='accept');if(acc.some(c=>c.f==='End Date'))updCon('FA-00127',{end:'2027-12-31'});if(acc.some(c=>c.f==='Funded Amount'))updCon('FA-00127',{fund:1020000});toast('success','Changes Applied',`${acc.length} accepted changes applied`)};
+  return <div style={{animation:'fadeUp .5s var(--smooth) both'}} className="flex flex-col h-full">
+    <div className="flex items-center justify-between mb-3 fu"><div><div className="flex items-center gap-2 text-[13px] text-slate-400 font-bold mb-1"><span className="cursor-pointer hover:text-royal-500 transition-colors" onClick={()=>go('Contracts')}>Contracts</span><span>›</span><span>Modification Review</span></div><h1 className="text-[32px] font-black text-slate-900 tracking-tight leading-none">Modification Review</h1></div>
+    {!m.done?<button onClick={apply} className="bg-gradient-to-r from-royal-500 to-royal-600 text-white px-5 py-2.5 rounded-xl text-[13px] font-black btn-spring shadow-lg shadow-blue-500/20 flex items-center gap-2">Apply Reviewed Changes</button>:<span className="px-4 py-2.5 bg-emerald-100 text-emerald-700 rounded-xl text-[13px] font-black flex items-center gap-2 pb2"><I.ChkC c="#10B981" s={16}/> Applied</span>}
+    </div>
+    <div className="flex items-center gap-3 mb-4 fu" style={{animationDelay:'.04s'}}><span className="text-[20px] font-black text-slate-800">{m.id}</span><span className={`px-3 py-1 rounded-xl text-[12px] font-black ${m.done?'bg-emerald-100 text-emerald-700':'bg-amber-100 text-amber-700'}`}>{m.done?'Applied':'Proposed'}</span><span className="text-[13px] text-slate-500 font-bold">Contract: FA-00127 – Federal Janitorial Services</span></div>
+    <div className="flex gap-4 flex-1 min-h-0">
+      <div className="w-1/2 bg-white rounded-2xl shadow-sm border border-slate-100 flex flex-col overflow-hidden" style={{animation:'fadeLeft .5s var(--smooth) .1s both'}}>
+        <div className="flex items-center gap-2 px-4 py-2.5 border-b border-slate-100 bg-slate-50/50"><I.File s={14} c="#64748B"/><span className="text-[13px] text-slate-600 font-black flex-1 truncate">MOD-004_Option_and_Funding.pdf</span><span className="text-[13px] text-slate-500 font-black">Page 2 of 4</span></div>
+        <div className="flex-1 overflow-auto p-6"><div className="max-w-lg mx-auto text-[15px] space-y-6 text-slate-700" style={{fontFamily:'Times New Roman,serif'}}><div className="text-center space-y-1"><p className="font-bold text-[18px]">CONTRACT MODIFICATION NO. MOD-004</p><p className="text-slate-500">to</p><p className="font-bold text-[18px]">CONTRACT NO. FA-00127</p><p className="font-bold">Federal Janitorial Services</p></div><div><p className="font-bold text-[17px]">3. OPTION PERIOD EXTENSION</p><p className="mt-2 leading-relaxed"><span className="bg-amber-200/60 px-0.5 rounded">Pursuant to FAR 52.217-9, the Government hereby exercises Option Year 1. The new end date shall be 31 December 2027.</span></p></div><div><p className="font-bold text-[17px]">4. FUNDING</p><p className="mt-2 leading-relaxed">Funds obligated increased by $180,000, from $840,000 to $1,020,000, for Option Year 1. Ceiling unchanged at $3,600,000.</p></div></div></div>
+      </div>
+      <div className="w-1/2 flex flex-col gap-4">
+        <div className="bg-white rounded-2xl shadow-sm border border-slate-100 flex-1 flex flex-col overflow-hidden" style={{animation:'fadeRight .5s var(--smooth) .1s both'}}>
+          <div className="px-5 py-3 border-b border-slate-100"><h3 className="font-black text-slate-800 text-[18px]">Proposed Changes</h3></div>
+          <div className="overflow-auto flex-1"><table className="w-full"><thead><tr className="border-b border-slate-100 bg-slate-50/50">{['Change','Current','Proposed','Src','Action'].map(h=><th key={h} className="px-3 py-2 text-[10px] font-black text-slate-500 uppercase tracking-widest text-left">{h}</th>)}</tr></thead>
+          <tbody>{m.ch.map((ch,i)=><tr key={i} className={`border-b border-slate-50 transition-colors duration-300 ${ch.a==='accept'?'bg-emerald-50/50':ch.a==='reject'?'bg-red-50/50':''}`} style={{animation:`fadeUp .35s var(--smooth) ${.15+i*.08}s both`}}>
+            <td className="px-3 py-3"><div className="font-black text-slate-800 text-[14px]">{ch.f}</div><div className="text-[11px] text-slate-400 font-semibold">{ch.l}</div></td>
+            <td className="px-3 py-3 font-bold text-[14px] text-slate-600">{ch.c}</td>
+            <td className="px-3 py-3"><span className="font-black text-emerald-600 text-[14px]">{ch.p}</span>{ch.w&&<div className="flex items-start gap-1 mt-1 text-[12px] text-amber-600 font-bold"><I.Warn s={12} c="#F59E0B"/><span>{ch.w}</span></div>}</td>
+            <td className="px-3 py-3 text-[13px] text-slate-500 font-bold">{ch.s}</td>
+            <td className="px-3 py-3">{!m.done?<div className="flex gap-1">{[['accept','✓','bg-emerald','emerald'],['defer','⏸','bg-amber','amber'],['reject','✕','bg-red','red']].map(([k,ic,bg,c])=><button key={k} onClick={()=>sa(i,k)} className={`px-2.5 py-1.5 rounded-xl text-[11px] font-black transition-all duration-300 ${ch.a===k?`${bg}-500 text-white scale-105 shadow-lg shadow-${c}-500/20`:`${bg}-50 text-${c}-600 border border-${c}-200 hover:${bg}-100`}`}>{ic}</button>)}</div>:<span className={`px-2.5 py-1 rounded-xl text-[11px] font-black ${ch.a==='accept'?'bg-emerald-100 text-emerald-700':ch.a==='defer'?'bg-amber-100 text-amber-700':'bg-red-100 text-red-700'}`}>{ch.a==='accept'?'Accepted':ch.a==='defer'?'Deferred':'Rejected'}</span>}</td>
+          </tr>)}</tbody></table></div>
+        </div>
+        <div className="bg-white rounded-2xl shadow-sm border border-slate-100 p-4 fu" style={{animationDelay:'.25s'}}><h3 className="font-black text-[16px] text-slate-800 mb-3">Timeline</h3><div className="flex items-center gap-3 flex-wrap">{[{l:'Received',d:'Jan 15',c:'#10B981',ok:true},{l:'Reviewing',d:'Jan 15',c:'#3B82F6',ok:true},{l:'Approval',d:m.done?'Jan 15':'—',c:m.done?'#10B981':'#94A3B8',ok:m.done},{l:'Applied',d:m.done?'Jan 15':'—',c:m.done?'#10B981':'#94A3B8',ok:m.done}].map((s,i)=><div key={i} className="flex items-center gap-2 fu" style={{animationDelay:`${.3+i*.06}s`}}><div className="w-3.5 h-3.5 rounded-full border-[3px]" style={{borderColor:s.c,background:s.ok?s.c:'white',boxShadow:s.ok?`0 0 0 3px ${s.c}25`:''}}></div><div><p className="text-[13px] font-black text-slate-700">{s.l}</p><p className="text-[11px] text-slate-400 font-bold">{s.d}</p></div>{i<3&&<div className="w-6 h-0.5 bg-slate-200 rounded-full"></div>}</div>)}</div></div>
+      </div>
+    </div>
+  </div>
+}
+
+// ═══ REPORTS ═══
+function Reports(){
+  const{opps,cons,orgF}=useApp();
+  const fc=orgF==='all'?cons:cons.filter(c=>c.org.id===orgF);const fo=orgF==='all'?opps:opps.filter(o=>o.org.id===orgF);
+  const tc=fc.reduce((s,c)=>s+c.ceil,0);const tf=fc.reduce((s,c)=>s+c.fund,0);const pv=fo.filter(o=>STG.includes(o.stage)).reduce((s,o)=>s+o.value,0);
+  return <div style={{animation:'fadeUp .5s var(--smooth) both'}}>
+    <div className="mb-6 fu"><h1 className="text-[36px] font-black text-slate-900 tracking-tight leading-none">Reports</h1><p className="text-[15px] text-slate-500 font-semibold mt-1">Financial summaries and pipeline analytics</p></div>
+    <div className="grid grid-cols-3 gap-4 mb-6">{[{l:'Contract Ceiling',v:fmt(tc),sub:`${fc.length} contracts`},{l:'Funded Value',v:fmt(tf),pct:tc?Math.round(tf/tc*100):0,sub:tc?`${Math.round(tf/tc*100)}% funded`:'—'},{l:'Pipeline Value',v:fmt(pv),sub:`${fo.filter(o=>STG.includes(o.stage)).length} opportunities`}].map((m,i)=><div key={i} className="card-3d bg-white rounded-2xl p-5 shadow-sm border border-slate-100 fu" style={{animationDelay:`${i*.06}s`}}>
+      <span className="text-[12px] text-slate-500 font-black uppercase tracking-widest">{m.l}</span><div className="text-[38px] font-black text-slate-900 mt-1 tracking-tighter leading-none">{m.v}</div>
+      {m.pct!==undefined&&<div className="h-3 bg-slate-100 rounded-full mt-3 overflow-hidden"><div className="h-full bg-gradient-to-r from-royal-400 to-royal-600 rounded-full prog" style={{width:`${m.pct}%`}}></div></div>}
+      <p className="text-[13px] text-slate-400 font-semibold mt-1.5">{m.sub}</p>
+    </div>)}</div>
+    <div className="bg-white rounded-2xl p-5 shadow-sm border border-slate-100 fu" style={{animationDelay:'.15s'}}><h3 className="font-black text-[18px] text-slate-800 mb-5">Pipeline by Stage</h3><div className="space-y-4">{STG.map((stg,i)=>{const ops=fo.filter(o=>o.stage===stg);const val=ops.reduce((s,o)=>s+o.value,0);const pct=pv?Math.round(val/pv*100):0;return <div key={stg} className="flex items-center gap-3 fu" style={{animationDelay:`${.2+i*.06}s`}}><span className="text-[13px] text-slate-600 font-bold w-40">{stg}</span><div className="flex-1 h-8 bg-slate-100 rounded-xl overflow-hidden"><div className="h-full rounded-xl prog flex items-center pl-3" style={{width:`${pct}%`,background:`linear-gradient(135deg,${SC[stg]},${SC[stg]}cc)`}}>{pct>8&&<span className="text-white text-[12px] font-black">{pct}%</span>}</div></div><span className="text-[15px] font-black text-slate-800 w-20 text-right">{fmt(val)}</span></div>})}</div></div>
+  </div>
+}
+
+// ═══ TASKS PAGE ═══
+function TasksPage(){
+  const{tasks,addTask,updTask,toast,orgF}=useApp();
+  const[view,setView]=useState('board');const[modal,setModal]=useState(false);const[det,setDet]=useState(null);
+  const[fPri,sFPri]=useState('all');const[fCat,sFCat]=useState('all');const[fOwn,sFOwn]=useState('all');
+  let ft=orgF==='all'?tasks:tasks.filter(t=>t.org.id===orgF);
+  if(fPri!=='all')ft=ft.filter(t=>t.pri===fPri);if(fCat!=='all')ft=ft.filter(t=>t.cat===fCat);if(fOwn!=='all')ft=ft.filter(t=>t.owner.i===fOwn);
+  const priClr={Critical:'#EF4444',High:'#F59E0B',Medium:'#3B82F6',Low:'#94A3B8'};
+  const stClr={'To Do':'#94A3B8','In Progress':'#3B82F6','In Review':'#8B5CF6','Complete':'#10B981'};
+  const mv=(task,newSt)=>{updTask(task.id,{st:newSt});toast('success','Task Updated',`"${task.title}" → ${newSt}`)};
+  return <div style={{animation:'fadeUp .5s var(--smooth) both'}} className="flex flex-col h-full">
+    <div className="mb-4 fu"><div className="flex items-center gap-4"><h1 className="text-[36px] font-black text-slate-900 tracking-tight leading-none">My Work</h1><span className="px-3 py-1 rounded-full bg-royal-100 text-royal-700 text-[13px] font-black">{ft.filter(t=>t.st!=='Complete').length} open</span></div><p className="text-[15px] text-slate-500 font-semibold mt-1">Tasks, approvals, and assignments across contracts and bids</p></div>
+    <div className="flex items-center justify-between mb-4 fu" style={{animationDelay:'.04s'}}>
+      <div className="flex items-center gap-2">
+        <button onClick={()=>setModal(true)} className="bg-gradient-to-r from-royal-500 to-royal-600 text-white px-4 py-2.5 rounded-xl text-[13px] font-black flex items-center gap-1.5 btn-spring shadow-lg shadow-blue-500/20"><I.Plus s={14}/> New Task</button>
+        <div className="flex bg-slate-100 rounded-xl p-0.5">{['board','list'].map(v=><button key={v} onClick={()=>setView(v)} className={`px-3.5 py-1.5 rounded-lg text-[12px] font-black transition-all duration-300 ${view===v?'bg-white text-slate-800 shadow-sm':'text-slate-500'}`}>{v==='board'?'Board':'List'}</button>)}</div>
+      </div>
+      <div className="flex items-center gap-2">
+        <select className="field-fancy text-[12px] py-1.5 w-28" value={fPri} onChange={e=>sFPri(e.target.value)}><option value="all">All Priority</option>{TASK_PRI.map(p=><option key={p} value={p}>{p}</option>)}</select>
+        <select className="field-fancy text-[12px] py-1.5 w-28" value={fCat} onChange={e=>sFCat(e.target.value)}><option value="all">All Types</option>{TASK_CAT.map(c=><option key={c} value={c}>{c}</option>)}</select>
+        <select className="field-fancy text-[12px] py-1.5 w-28" value={fOwn} onChange={e=>sFOwn(e.target.value)}><option value="all">All Owners</option>{OW.map(o=><option key={o.i} value={o.i}>{o.n}</option>)}</select>
+      </div>
+    </div>
+    {/* Board View */}
+    {view==='board'&&<div className="flex gap-3 overflow-x-auto pb-3 flex-1">{TASK_ST.map((st,si)=>{const col=ft.filter(t=>t.st===st);return <div key={st} className="flex-1 min-w-[250px] flex flex-col" style={{animation:`stageSlide .4s var(--spring) ${.08+si*.06}s both`}}>
+      <div className="rounded-t-xl px-3.5 py-2.5 flex items-center gap-2" style={{background:stClr[st]}}>
+        <span className="text-white font-black text-[14px]">{st}</span><span className="bg-white/20 text-white text-[12px] font-black px-2 py-0.5 rounded-full">{col.length}</span>
+      </div>
+      <div className="flex-1 bg-slate-50/80 rounded-b-xl p-2 space-y-2 overflow-y-auto" style={{maxHeight:'calc(100vh - 300px)'}}>
+        {col.map((task,i)=><div key={task.id} onClick={()=>setDet(task)} className="kcard2 bg-white rounded-xl p-3.5 shadow-sm border border-slate-100 cursor-pointer" style={{animation:`cardEnter .4s var(--spring) ${.12+si*.04+i*.04}s both`}}>
+          <div className="flex items-center gap-2 mb-1.5">
+            <span className="w-2 h-2 rounded-full" style={{background:priClr[task.pri]}}></span>
+            <span className="text-[10px] font-black uppercase tracking-widest" style={{color:priClr[task.pri]}}>{task.pri}</span>
+            <span className="ml-auto text-[10px] font-bold text-slate-400">{task.id}</span>
+          </div>
+          <p className="text-[14px] font-black text-slate-800 leading-tight mb-2">{task.title}</p>
+          <div className="flex items-center gap-2 text-[11px] text-slate-500 font-semibold mb-2"><I.Cal s={11} c="#94A3B8"/><span>Due {fD(task.due)}</span></div>
+          <div className="flex items-center justify-between">
+            <span className="w-7 h-7 rounded-full bg-slate-100 flex items-center justify-center text-[10px] font-black text-slate-600">{task.owner.i}</span>
+            <span className={`px-2 py-0.5 rounded-lg text-[10px] font-black bg-slate-100 text-slate-600`}>{task.cat}</span>
+          </div>
+          {task.ref&&<div className="mt-2 pt-2 border-t border-slate-50 text-[11px] font-bold text-royal-500 flex items-center gap-1"><I.ArrR s={10} c="#2563EB"/>{task.ref}</div>}
+        </div>)}
+      </div>
+    </div>})}</div>}
+    {/* List View */}
+    {view==='list'&&<div className="bg-white rounded-2xl shadow-sm border border-slate-100 overflow-hidden flex-1 fu" style={{animationDelay:'.1s'}}>
+      <table className="w-full"><thead><tr className="border-b border-slate-100 bg-slate-50/50">{['Priority','Task','Category','Owner','Due Date','Related','Status'].map(h=><th key={h} className="px-3 py-2.5 text-[10px] font-black text-slate-500 uppercase tracking-widest text-left">{h}</th>)}</tr></thead>
+      <tbody>{ft.sort((a,b)=>TASK_PRI.indexOf(a.pri)-TASK_PRI.indexOf(b.pri)).map((t,i)=><tr key={t.id} onClick={()=>setDet(t)} className="row-spring border-b border-slate-50 cursor-pointer" style={{animation:`fadeUp .3s var(--smooth) ${.1+i*.025}s both`}}>
+        <td className="px-3 py-2.5"><span className="flex items-center gap-1.5"><span className="w-2.5 h-2.5 rounded-full" style={{background:priClr[t.pri]}}></span><span className="text-[12px] font-black" style={{color:priClr[t.pri]}}>{t.pri}</span></span></td>
+        <td className="px-3 py-2.5"><div className="text-[14px] font-black text-slate-800">{t.title}</div><div className="text-[12px] text-slate-400 font-semibold">{t.id}</div></td>
+        <td className="px-3 py-2.5 text-[12px] font-bold text-slate-600">{t.cat}</td>
+        <td className="px-3 py-2.5"><span className="w-7 h-7 rounded-full bg-slate-100 flex items-center justify-center text-[10px] font-black text-slate-600 inline-flex">{t.owner.i}</span></td>
+        <td className="px-3 py-2.5 text-[13px] font-bold text-slate-600">{fD(t.due)}</td>
+        <td className="px-3 py-2.5">{t.ref?<span className="text-[12px] font-black text-royal-500">{t.ref}</span>:<span className="text-[12px] text-slate-300">—</span>}</td>
+        <td className="px-3 py-2.5"><span className="px-2.5 py-0.5 rounded-lg text-[11px] font-black text-white" style={{background:stClr[t.st]}}>{t.st}</span></td>
+      </tr>)}</tbody></table>
+    </div>}
+    <Modal open={modal} onClose={()=>setModal(false)} title="New Task" w><NewTaskForm onClose={()=>setModal(false)}/></Modal>
+    <Drawer open={!!det} onClose={()=>setDet(null)} title={det?.title||''}>{det&&<TaskDetail task={det}/>}</Drawer>
+  </div>
+}
+function NewTaskForm({onClose}){
+  const{addTask,toast}=useApp();
+  const[f,sF]=useState({title:'',desc:'',pri:'Medium',cat:'Administrative',owner:OW[0].i,org:ORGS[0].id,due:'',ref:'',refType:''});
+  const u=(k,v)=>sF({...f,[k]:v});
+  const submit=()=>{if(!f.title||!f.due){toast('error','Missing','Title and due date required.');return}
+    addTask({id:`TSK-${100+Date.now()%900}`,title:f.title,desc:f.desc,pri:f.pri,st:'To Do',cat:f.cat,owner:OW.find(o=>o.i===f.owner),org:ORGS.find(o=>o.id===f.org),due:f.due,ref:f.ref||null,refType:f.ref?'opp':null,created:new Date().toISOString().slice(0,10)});
+    toast('success','Task Created',f.title);onClose();
+  };
+  return <div className="grid grid-cols-2 gap-5">
+    <div className="col-span-2"><F label="Task Title" req delay={.05}><input className="field-fancy text-[16px]" value={f.title} onChange={e=>u('title',e.target.value)} placeholder="What needs to be done?"/></F></div>
+    <div className="col-span-2"><F label="Description" delay={.1}><textarea className="field-fancy" rows={2} value={f.desc} onChange={e=>u('desc',e.target.value)} placeholder="Details..."/></F></div>
+    <F label="Priority" delay={.15}><div className="flex gap-1.5">{TASK_PRI.map(p=><button key={p} onClick={()=>u('pri',p)} className={`flex-1 py-2 rounded-xl text-[11px] font-black transition-all duration-300 ${f.pri===p?'text-white scale-105 shadow-lg':'bg-slate-100 text-slate-600 hover:bg-slate-200'}`} style={f.pri===p?{background:{'Critical':'#EF4444','High':'#F59E0B','Medium':'#3B82F6','Low':'#94A3B8'}[p]}:{}}>{p}</button>)}</div></F>
+    <F label="Category" delay={.2}><select className="field-fancy" value={f.cat} onChange={e=>u('cat',e.target.value)}>{TASK_CAT.map(c=><option key={c}>{c}</option>)}</select></F>
+    <F label="Owner" delay={.25}><select className="field-fancy" value={f.owner} onChange={e=>u('owner',e.target.value)}>{OW.map(o=><option key={o.i} value={o.i}>{o.n}</option>)}</select></F>
+    <F label="Due Date" req delay={.3}><input className="field-fancy" type="date" value={f.due} onChange={e=>u('due',e.target.value)}/></F>
+    <F label="Related Record" delay={.35}><input className="field-fancy" value={f.ref} onChange={e=>u('ref',e.target.value)} placeholder="e.g. FA-00127 or OP-026431"/></F>
+    <F label="Organization" delay={.4}><select className="field-fancy" value={f.org} onChange={e=>u('org',e.target.value)}>{ORGS.map(o=><option key={o.id} value={o.id}>{o.name}</option>)}</select></F>
+    <div className="col-span-2 flex justify-end gap-3 mt-2 fu" style={{animationDelay:'.45s'}}>
+      <button onClick={onClose} className="px-5 py-2.5 rounded-xl text-[14px] font-bold text-slate-600 hover:bg-slate-100">Cancel</button>
+      <button onClick={submit} className="px-6 py-2.5 rounded-xl text-[14px] font-black text-white bg-gradient-to-r from-royal-500 to-royal-600 btn-spring shadow-lg shadow-blue-500/20 flex items-center gap-2"><I.Save s={15} c="white"/> Create Task</button>
+    </div>
+  </div>
+}
+function TaskDetail({task}){
+  const{updTask,toast}=useApp();const priClr={Critical:'#EF4444',High:'#F59E0B',Medium:'#3B82F6',Low:'#94A3B8'};const stClr={'To Do':'#94A3B8','In Progress':'#3B82F6','In Review':'#8B5CF6','Complete':'#10B981'};
+  return <div>
+    <div className="flex items-center gap-2 mb-1 fu"><span className="text-[14px] font-black text-royal-500">{task.id}</span><span className="w-2.5 h-2.5 rounded-full" style={{background:priClr[task.pri]}}></span><span className="text-[12px] font-black" style={{color:priClr[task.pri]}}>{task.pri}</span><span className="px-2 py-0.5 rounded-lg text-[11px] font-black text-white" style={{background:stClr[task.st]}}>{task.st}</span></div>
+    <p className="text-[13px] text-slate-500 font-semibold mb-5 fu" style={{animationDelay:'.03s'}}>{task.cat} · {task.org.name}</p>
+    {task.desc&&<div className="p-4 bg-slate-50 rounded-xl mb-5 fu" style={{animationDelay:'.06s'}}><p className="text-[14px] text-slate-700 font-semibold leading-relaxed">{task.desc}</p></div>}
+    <div className="space-y-2.5 mb-5">{[['Owner',task.owner.n],['Due Date',fD(task.due)],['Category',task.cat],['Created',fD(task.created)],['Related',task.ref||'—']].map(([k,v],i)=><div key={i} className="flex justify-between py-2 border-b border-slate-50 fu" style={{animationDelay:`${.08+i*.025}s`}}><span className="text-[14px] text-slate-500 font-bold">{k}</span><span className="text-[14px] font-black text-slate-800">{v}</span></div>)}</div>
+    <div className="fu" style={{animationDelay:'.2s'}}><span className="text-[11px] font-black text-slate-400 uppercase tracking-widest block mb-2">Move To</span>
+    <div className="grid grid-cols-2 gap-2">{TASK_ST.map(s=><button key={s} onClick={()=>{updTask(task.id,{st:s});toast('success','Updated',`→ ${s}`)}} className={`py-2.5 rounded-xl text-[12px] font-black transition-all duration-300 ${task.st===s?'text-white scale-105 shadow-lg':'bg-slate-100 text-slate-600 hover:bg-slate-200'}`} style={task.st===s?{background:stClr[s]}:{}}>{s}</button>)}</div></div>
+  </div>
+}
+
+// ═══ CALENDAR PAGE ═══
+function CalendarPage(){
+  const{opps,cons,tasks,go}=useApp();
+  const[month,setMonth]=useState(0);// 0=Jan 2026
+  const months=['January','February','March','April','May','June','July','August','September','October','November','December'];
+  const yr=2026;const mo=month;
+  const firstDay=new Date(yr,mo,1).getDay();const daysInMonth=new Date(yr,mo+1,0).getDate();
+  const cells=[];for(let i=0;i<firstDay;i++)cells.push({day:0});for(let d=1;d<=daysInMonth;d++)cells.push({day:d});
+  const dateStr=d=>`${yr}-${String(mo+1).padStart(2,'0')}-${String(d).padStart(2,'0')}`;
+  const getEvents=d=>{const ds=dateStr(d);const ev=[];
+    opps.filter(o=>o.due===ds).forEach(o=>ev.push({title:o.title,type:'bid',color:'#3B82F6',id:o.id}));
+    cons.filter(c=>c.end===ds).forEach(c=>ev.push({title:c.title,type:'con',color:'#10B981',id:c.id}));
+    tasks.filter(t=>t.due===ds).forEach(t=>ev.push({title:t.title,type:'task',color:'#8B5CF6',id:t.id}));
+    return ev;
+  };
+  const today=new Date();const isToday=d=>today.getFullYear()===yr&&today.getMonth()===mo&&today.getDate()===d;
+  return <div style={{animation:'fadeUp .5s var(--smooth) both'}}>
+    <div className="mb-5 fu"><h1 className="text-[36px] font-black text-slate-900 tracking-tight leading-none">Calendar</h1><p className="text-[15px] text-slate-500 font-semibold mt-1">Deadlines, milestones, and scheduled reviews</p></div>
+    <div className="bg-white rounded-2xl shadow-sm border border-slate-100 overflow-hidden fu" style={{animationDelay:'.06s'}}>
+      <div className="flex items-center justify-between px-6 py-4 border-b border-slate-100">
+        <button onClick={()=>setMonth(m=>Math.max(m-1,0))} className="w-9 h-9 rounded-xl bg-slate-100 flex items-center justify-center hover:bg-slate-200 transition-colors"><I.ChL/></button>
+        <h2 className="text-[20px] font-black text-slate-800">{months[mo]} {yr}</h2>
+        <button onClick={()=>setMonth(m=>Math.min(m+1,11))} className="w-9 h-9 rounded-xl bg-slate-100 flex items-center justify-center hover:bg-slate-200 transition-colors"><I.ChR/></button>
+      </div>
+      <div className="grid grid-cols-7">
+        {['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'].map(d=><div key={d} className="px-2 py-2.5 text-[11px] font-black text-slate-400 uppercase tracking-widest text-center border-b border-slate-100 bg-slate-50/50">{d.slice(0,3)}</div>)}
+        {cells.map((c,i)=>{if(c.day===0)return <div key={i} className="border-b border-r border-slate-50 min-h-[90px] bg-slate-50/30"/>;
+          const evs=getEvents(c.day);const td=isToday(c.day);
+          return <div key={i} className={`border-b border-r border-slate-50 min-h-[90px] p-1.5 hover:bg-blue-50/30 transition-colors cursor-pointer ${td?'bg-blue-50/50':''}`} style={{animation:`fadeUp .25s var(--smooth) ${.05+i*.008}s both`}}>
+            <div className={`text-[14px] font-black mb-1 ${td?'w-7 h-7 rounded-full bg-royal-500 text-white flex items-center justify-center':'text-slate-700'}`}>{c.day}</div>
+            <div className="space-y-0.5">{evs.slice(0,3).map((ev,ei)=><div key={ei} className="text-[10px] font-bold px-1.5 py-0.5 rounded truncate" style={{background:ev.color+'15',color:ev.color}}>{ev.title}</div>)}{evs.length>3&&<div className="text-[10px] font-bold text-slate-400 px-1">+{evs.length-3} more</div>}</div>
+          </div>
+        })}
+      </div>
+    </div>
+    <div className="flex gap-4 mt-4 fu" style={{animationDelay:'.15s'}}>
+      {[{l:'Bid Deadlines',c:'#3B82F6',n:opps.filter(o=>o.due?.startsWith(`${yr}-${String(mo+1).padStart(2,'0')}`)).length},
+        {l:'Contract End Dates',c:'#10B981',n:cons.filter(c=>c.end?.startsWith(`${yr}-${String(mo+1).padStart(2,'0')}`)).length},
+        {l:'Task Due Dates',c:'#8B5CF6',n:tasks.filter(t=>t.due?.startsWith(`${yr}-${String(mo+1).padStart(2,'0')}`)).length}
+      ].map((x,i)=><div key={i} className="flex items-center gap-2.5 bg-white rounded-xl px-4 py-3 shadow-sm border border-slate-100">
+        <div className="w-3 h-3 rounded-full" style={{background:x.c}}></div>
+        <span className="text-[13px] font-bold text-slate-700">{x.l}</span>
+        <span className="text-[14px] font-black text-slate-900 ml-auto">{x.n}</span>
+      </div>)}
+    </div>
+  </div>
+}
+
+// ═══ DOCUMENTS PAGE ═══
+function DocsPage(){
+  const{toast}=useApp();
+  const[view,setView]=useState('all');const[modal,setModal]=useState(false);const[det,setDet]=useState(null);
+  const docs=[
+    {id:'DOC-001',name:'Original Contract FA-00127.pdf',type:'Contract',cat:'Executed',size:'2.4 MB',owner:OW[0],org:ORGS[0],ref:'FA-00127',uploaded:'2024-01-05',version:'1.0',status:'Final'},
+    {id:'DOC-002',name:'Statement of Work Rev 3.pdf',type:'SOW',cat:'Active',size:'1.8 MB',owner:OW[0],org:ORGS[0],ref:'FA-00127',uploaded:'2025-06-15',version:'3.0',status:'Current'},
+    {id:'DOC-003',name:'MOD-004_Option_and_Funding.pdf',type:'Modification',cat:'Under Review',size:'890 KB',owner:OW[0],org:ORGS[0],ref:'FA-00127',uploaded:'2026-01-15',version:'1.0',status:'Pending'},
+    {id:'DOC-004',name:'Pricing Schedule FA-00127.xlsx',type:'Financial',cat:'Active',size:'456 KB',owner:OW[2],org:ORGS[0],ref:'FA-00127',uploaded:'2024-01-05',version:'2.1',status:'Current'},
+    {id:'DOC-005',name:'Insurance Certificate 2026.pdf',type:'Compliance',cat:'Expiring',size:'320 KB',owner:OW[7],org:ORGS[0],ref:'FA-00127',uploaded:'2025-03-01',version:'1.0',status:'Expiring'},
+    {id:'DOC-006',name:'Past Performance – Region 3.pdf',type:'Proposal',cat:'Active',size:'1.2 MB',owner:OW[1],org:ORGS[0],ref:'OP-026431',uploaded:'2025-12-28',version:'1.0',status:'Draft'},
+    {id:'DOC-007',name:'Technical Volume Draft.docx',type:'Proposal',cat:'Active',size:'3.1 MB',owner:OW[1],org:ORGS[0],ref:'OP-026431',uploaded:'2025-12-30',version:'2.0',status:'Draft'},
+    {id:'DOC-008',name:'Teaming Agreement – USACE.pdf',type:'Agreement',cat:'Executed',size:'540 KB',owner:OW[2],org:ORGS[0],ref:'OP-026523',uploaded:'2025-12-20',version:'1.0',status:'Final'},
+    {id:'DOC-009',name:'Quality Control Plan.pdf',type:'Deliverable',cat:'Active',size:'960 KB',owner:OW[4],org:ORGS[0],ref:'FA-00134',uploaded:'2025-02-10',version:'1.2',status:'Current'},
+    {id:'DOC-010',name:'Staffing Plan FA-00151.pdf',type:'Deliverable',cat:'Active',size:'780 KB',owner:OW[4],org:ORGS[2],ref:'FA-00151',uploaded:'2025-01-15',version:'1.0',status:'Current'},
+    {id:'DOC-011',name:'Transition Plan Draft.docx',type:'Contract',cat:'Active',size:'1.4 MB',owner:OW[6],org:ORGS[3],ref:'FA-00157',uploaded:'2026-01-05',version:'0.1',status:'Draft'},
+    {id:'DOC-012',name:'Monthly Report – Dec 2025.pdf',type:'Deliverable',cat:'Submitted',size:'2.1 MB',owner:OW[0],org:ORGS[0],ref:'FA-00127',uploaded:'2025-12-31',version:'1.0',status:'Submitted'},
+    {id:'DOC-013',name:'Renewal Package FA-00139.pdf',type:'Contract',cat:'Active',size:'1.6 MB',owner:OW[5],org:ORGS[2],ref:'FA-00139',uploaded:'2026-01-02',version:'0.2',status:'Draft'},
+    {id:'DOC-014',name:'Compliance Training Records.xlsx',type:'Compliance',cat:'Filed',size:'340 KB',owner:OW[6],org:ORGS[3],ref:null,uploaded:'2025-12-18',version:'1.0',status:'Final'},
+    {id:'DOC-015',name:'RFP Response Outline – Region 2.docx',type:'Proposal',cat:'Active',size:'280 KB',owner:OW[1],org:ORGS[1],ref:'OP-026569',uploaded:'2025-12-30',version:'1.0',status:'Draft'},
+  ];
+  const types=[...new Set(docs.map(d=>d.type))];
+  const fd=view==='all'?docs:docs.filter(d=>d.type===view);
+  const statClr={Final:'bg-emerald-100 text-emerald-700',Current:'bg-blue-100 text-blue-700',Draft:'bg-slate-100 text-slate-600',Pending:'bg-amber-100 text-amber-700',Submitted:'bg-indigo-100 text-indigo-700',Expiring:'bg-red-100 text-red-700'};
+  const extIcon=n=>{if(n.endsWith('.pdf'))return{bg:'bg-red-100',c:'#EF4444',l:'PDF'};if(n.endsWith('.xlsx'))return{bg:'bg-emerald-100',c:'#10B981',l:'XLS'};return{bg:'bg-blue-100',c:'#3B82F6',l:'DOC'}};
+  return <div style={{animation:'fadeUp .5s var(--smooth) both'}}>
+    <div className="mb-5 fu"><h1 className="text-[36px] font-black text-slate-900 tracking-tight leading-none">Documents</h1><p className="text-[15px] text-slate-500 font-semibold mt-1">Document repository, version management, and review tracking</p></div>
+    {/* Stats */}
+    <div className="grid grid-cols-5 gap-3 mb-5 fu" style={{animationDelay:'.04s'}}>
+      {[{l:'Total',n:docs.length,c:'#1E293B'},{l:'Contracts',n:docs.filter(d=>d.type==='Contract'||d.type==='Modification').length,c:'#10B981'},{l:'Proposals',n:docs.filter(d=>d.type==='Proposal').length,c:'#3B82F6'},{l:'Deliverables',n:docs.filter(d=>d.type==='Deliverable').length,c:'#8B5CF6'},{l:'Compliance',n:docs.filter(d=>d.type==='Compliance').length,c:'#F59E0B'}].map((s,i)=><div key={i} className="card-3d bg-white rounded-xl p-3.5 shadow-sm border border-slate-100 cursor-pointer text-center" onClick={()=>setView(s.l==='Total'?'all':s.l==='Contracts'?'Contract':s.l==='Proposals'?'Proposal':s.l==='Deliverables'?'Deliverable':'Compliance')}>
+        <div className="text-[28px] font-black" style={{color:s.c}}>{s.n}</div>
+        <div className="text-[11px] font-bold text-slate-500 uppercase">{s.l}</div>
+      </div>)}
+    </div>
+    {/* Filters */}
+    <div className="flex items-center justify-between mb-4 fu" style={{animationDelay:'.08s'}}>
+      <div className="flex items-center gap-1.5 bg-slate-100 rounded-xl p-0.5 overflow-x-auto">
+        <button onClick={()=>setView('all')} className={`px-3.5 py-1.5 rounded-lg text-[12px] font-black whitespace-nowrap transition-all ${view==='all'?'bg-white text-slate-800 shadow-sm':'text-slate-500'}`}>All ({docs.length})</button>
+        {types.map(t=><button key={t} onClick={()=>setView(t)} className={`px-3.5 py-1.5 rounded-lg text-[12px] font-black whitespace-nowrap transition-all ${view===t?'bg-white text-slate-800 shadow-sm':'text-slate-500'}`}>{t} ({docs.filter(d=>d.type===t).length})</button>)}
+      </div>
+      <button onClick={()=>setModal(true)} className="bg-gradient-to-r from-royal-500 to-royal-600 text-white px-4 py-2 rounded-xl text-[13px] font-black flex items-center gap-1.5 btn-spring shadow-lg shadow-blue-500/20"><I.Up s={14}/> Upload Document</button>
+    </div>
+    {/* Table */}
+    <div className="bg-white rounded-2xl shadow-sm border border-slate-100 overflow-hidden fu" style={{animationDelay:'.12s'}}>
+      <table className="w-full"><thead><tr className="border-b border-slate-100 bg-slate-50/50">{['','Document','Type','Related','Owner','Uploaded','Version','Status'].map(h=><th key={h} className="px-3 py-2.5 text-[10px] font-black text-slate-500 uppercase tracking-widest text-left">{h}</th>)}</tr></thead>
+      <tbody>{fd.map((d,i)=>{const ext=extIcon(d.name);return <tr key={d.id} onClick={()=>setDet(d)} className="row-spring border-b border-slate-50 cursor-pointer" style={{animation:`fadeUp .3s var(--smooth) ${.12+i*.02}s both`}}>
+        <td className="px-3 py-2.5"><div className={`w-9 h-9 rounded-xl ${ext.bg} flex items-center justify-center`}><span className="text-[10px] font-black" style={{color:ext.c}}>{ext.l}</span></div></td>
+        <td className="px-3 py-2.5"><div className="text-[14px] font-black text-slate-800">{d.name}</div><div className="text-[11px] text-slate-400 font-semibold">{d.size} · {d.id}</div></td>
+        <td className="px-3 py-2.5"><span className="px-2 py-0.5 rounded-lg text-[11px] font-bold bg-slate-100 text-slate-600">{d.type}</span></td>
+        <td className="px-3 py-2.5">{d.ref?<span className="text-[12px] font-black text-royal-500">{d.ref}</span>:<span className="text-[12px] text-slate-300">—</span>}</td>
+        <td className="px-3 py-2.5"><span className="w-7 h-7 rounded-full bg-slate-100 flex items-center justify-center text-[10px] font-black text-slate-600 inline-flex">{d.owner.i}</span></td>
+        <td className="px-3 py-2.5 text-[12px] font-bold text-slate-600">{fD(d.uploaded)}</td>
+        <td className="px-3 py-2.5 text-[13px] font-black text-slate-700">v{d.version}</td>
+        <td className="px-3 py-2.5"><span className={`px-2.5 py-0.5 rounded-lg text-[11px] font-black ${statClr[d.status]||'bg-slate-100 text-slate-600'}`}>{d.status}</span></td>
+      </tr>})}</tbody></table>
+      {fd.length===0&&<div className="py-10 text-center text-slate-400 font-bold">No documents match the current filter.</div>}
+    </div>
+    {/* Upload Modal */}
+    <Modal open={modal} onClose={()=>setModal(false)} title="Upload Document">
+      <div className="text-center py-8 border-2 border-dashed border-slate-200 rounded-2xl mb-5 hover:border-royal-300 hover:bg-royal-50/30 transition-all cursor-pointer fu">
+        <div className="w-14 h-14 rounded-2xl bg-royal-100 flex items-center justify-center mx-auto mb-3"><I.Up c="#2563EB" s={24}/></div>
+        <p className="text-[16px] font-black text-slate-800">Drop files here or click to browse</p>
+        <p className="text-[13px] text-slate-500 font-semibold mt-1">PDF, DOCX, XLSX up to 50 MB</p>
+      </div>
+      <p className="text-center text-[13px] text-slate-400 font-semibold">Demo mode — file upload is simulated</p>
+      <div className="flex justify-end mt-5"><button onClick={()=>{toast('success','Uploaded','Document uploaded successfully');setModal(false)}} className="px-6 py-2.5 rounded-xl text-[14px] font-black text-white bg-gradient-to-r from-royal-500 to-royal-600 btn-spring shadow-lg shadow-blue-500/20">Upload</button></div>
+    </Modal>
+    {/* Doc Detail */}
+    <Drawer open={!!det} onClose={()=>setDet(null)} title={det?.name||''}>
+      {det&&<div>
+        <div className="flex gap-2 mb-4 fu">{[det.type,det.status,`v${det.version}`].map((b,i)=><span key={i} className={`px-2.5 py-0.5 rounded-xl text-[12px] font-black ${i===1?(statClr[det.status]||'bg-slate-100 text-slate-600'):'bg-slate-100 text-slate-600'}`}>{b}</span>)}</div>
+        <div className="space-y-2.5 mb-5">{[['Document ID',det.id],['File Size',det.size],['Type',det.type],['Category',det.cat],['Related Record',det.ref||'—'],['Owner',det.owner.n],['Organization',det.org.name],['Uploaded',fD(det.uploaded)],['Version',det.version],['Status',det.status]].map(([k,v],i)=><div key={i} className="flex justify-between py-2 border-b border-slate-50 fu" style={{animationDelay:`${i*.025}s`}}><span className="text-[14px] text-slate-500 font-bold">{k}</span><span className="text-[14px] font-black text-slate-800">{v}</span></div>)}</div>
+        <div className="fu" style={{animationDelay:'.25s'}}><h4 className="text-[12px] font-black text-slate-500 uppercase tracking-widest mb-3">Version History</h4>
+          <div className="space-y-2">{[{v:det.version,d:det.uploaded,by:det.owner.n,note:'Current version'},...(det.version!=='1.0'?[{v:'1.0',d:det.uploaded.replace(/\d{2}$/,'01'),by:det.owner.n,note:'Original upload'}]:[])].map((vh,i)=><div key={i} className="flex items-center gap-3 p-3 bg-white rounded-xl border border-slate-100 shadow-sm">
+            <div className={`w-8 h-8 rounded-lg flex items-center justify-center ${i===0?'bg-royal-100':'bg-slate-100'}`}><span className="text-[11px] font-black" style={{color:i===0?'#2563EB':'#94A3B8'}}>v{vh.v}</span></div>
+            <div className="flex-1"><div className="text-[13px] font-bold text-slate-700">{vh.note}</div><div className="text-[11px] text-slate-400 font-semibold">{fD(vh.d)} · {vh.by}</div></div>
+          </div>)}</div>
+        </div>
+      </div>}
+    </Drawer>
+  </div>
+}
+
+// ═══ APPROVALS PAGE ═══
+function ApprovalsPage(){
+  const{cons,opps,toast,go}=useApp();
+  const approvals=[
+    {id:'APR-001',title:'MOD-004 Option Year Exercise',type:'Modification',ref:'FA-00127',req:OW[0],date:'2026-01-15',amount:'$180,000 increase',st:'Pending',pri:'High',desc:'Option Year 1 exercise requires CO approval. Extends period to Dec 2027 and increases funding by $180K.'},
+    {id:'APR-002',title:'Grounds Maintenance Services',type:'Contract',ref:'FA-00131',req:OW[3],date:'2026-01-10',amount:'$1,200,000',st:'Pending',pri:'Medium',desc:'New contract pending final signature approval from contracting officer.'},
+    {id:'APR-003',title:'Facility Maint. Region 3',type:'Contract',ref:'FA-00148',req:OW[1],date:'2026-01-08',amount:'$1,500,000',st:'Pending',pri:'Medium',desc:'Subcontract approval required before execution.'},
+    {id:'APR-004',title:'Bid Decision – Southwest Region',type:'Bid Decision',ref:'OP-026661',req:OW[0],date:'2026-01-05',amount:'$1,740,000 est.',st:'Pending',pri:'High',desc:'Bid/no-bid decision required. Fit score: 68/100 (Medium risk).'},
+    {id:'APR-005',title:'Teaming Agreement – USACE',type:'Agreement',ref:'OP-026523',req:OW[2],date:'2025-12-20',amount:null,st:'Approved',pri:'Low',desc:'Teaming agreement executed with subcontractor for joint bid.'},
+    {id:'APR-006',title:'Rate Adjustment FA-00139',type:'Modification',ref:'FA-00139',req:OW[5],date:'2025-12-18',amount:'3.2% increase',st:'Pending',pri:'Medium',desc:'Annual labor rate adjustment per contract terms. Requires finance review.'},
+    {id:'APR-007',title:'Q4 Invoice FA-00134',type:'Financial',ref:'FA-00134',req:OW[4],date:'2025-12-30',amount:'$425,000',st:'Approved',pri:'Low',desc:'Quarterly invoice reviewed and approved for payment.'},
+    {id:'APR-008',title:'Federal Grounds Services',type:'Contract',ref:'FA-00190',req:OW[0],date:'2026-01-12',amount:'$950,000',st:'Pending',pri:'Medium',desc:'New contract requires org administrator sign-off.'},
+  ];
+  const[fSt,sFSt]=useState('all');
+  const fa=fSt==='all'?approvals:approvals.filter(a=>a.st===fSt);
+  const pending=approvals.filter(a=>a.st==='Pending').length;
+  const stC={Pending:'bg-amber-100 text-amber-700',Approved:'bg-emerald-100 text-emerald-700',Rejected:'bg-red-100 text-red-700'};
+  const priC={High:'text-red-600',Medium:'text-amber-600',Low:'text-slate-500'};
+  return <div style={{animation:'fadeUp .5s var(--smooth) both'}}>
+    <div className="mb-5 fu"><div className="flex items-center gap-3"><h1 className="text-[36px] font-black text-slate-900 tracking-tight leading-none">Approvals</h1><span className="px-3 py-1 rounded-full bg-amber-100 text-amber-700 text-[14px] font-black">{pending} pending</span></div><p className="text-[15px] text-slate-500 font-semibold mt-1">Review and approve contracts, modifications, bids, and financial actions</p></div>
+    <div className="flex items-center gap-2 mb-5 fu" style={{animationDelay:'.04s'}}>
+      {['all','Pending','Approved','Rejected'].map(s=><button key={s} onClick={()=>sFSt(s)} className={`px-4 py-2 rounded-xl text-[13px] font-black transition-all duration-300 ${fSt===s?'bg-royal-500 text-white shadow-lg shadow-blue-500/20 scale-105':'bg-white border border-slate-200 text-slate-600 hover:bg-slate-50'}`}>{s==='all'?`All (${approvals.length})`:s==='Pending'?`Pending (${pending})`:`${s} (${approvals.filter(a=>a.st===s).length})`}</button>)}
+    </div>
+    <div className="space-y-3">{fa.map((a,i)=><div key={a.id} className="card-3d bg-white rounded-2xl p-5 shadow-sm border border-slate-100 fu" style={{animationDelay:`${.06+i*.04}s`}}>
+      <div className="flex items-start justify-between mb-2">
+        <div className="flex-1"><div className="flex items-center gap-2 mb-1 flex-wrap"><span className="text-[16px] font-black text-slate-800">{a.title}</span><span className={`px-2.5 py-0.5 rounded-lg text-[11px] font-black ${stC[a.st]}`}>{a.st}</span><span className={`text-[12px] font-black ${priC[a.pri]}`}>● {a.pri}</span></div>
+          <div className="flex items-center gap-3 text-[13px] text-slate-500 font-semibold"><span className="px-2 py-0.5 rounded bg-slate-100 text-[11px] font-bold text-slate-600">{a.type}</span><span>Ref: <span className="text-royal-500 font-black cursor-pointer" onClick={()=>go(a.ref.startsWith('FA')?'Contracts':'Bid Opportunities')}>{a.ref}</span></span>{a.amount&&<span>Amount: <span className="font-black text-slate-700">{a.amount}</span></span>}</div>
+        </div>
+        <span className="text-[12px] text-slate-400 font-semibold shrink-0">{fD(a.date)}</span>
+      </div>
+      <p className="text-[13px] text-slate-600 font-semibold mb-3">{a.desc}</p>
+      <div className="flex items-center justify-between">
+        <div className="flex items-center gap-2"><span className="w-7 h-7 rounded-full bg-slate-100 flex items-center justify-center text-[10px] font-black text-slate-600">{a.req.i}</span><span className="text-[13px] font-bold text-slate-600">Requested by {a.req.n}</span></div>
+        {a.st==='Pending'&&<div className="flex gap-2">
+          <button onClick={()=>toast('success','Approved',a.title)} className="px-4 py-2 rounded-xl text-[12px] font-black bg-emerald-500 text-white btn-spring shadow-md shadow-emerald-500/20 flex items-center gap-1"><I.Chk s={13} c="white"/> Approve</button>
+          <button onClick={()=>toast('info','Rejected',a.title)} className="px-4 py-2 rounded-xl text-[12px] font-black bg-white border border-red-200 text-red-600 hover:bg-red-50 transition-colors">Reject</button>
+        </div>}
+      </div>
+    </div>)}</div>
+  </div>
+}
+
+// ═══ FUNDING PAGE ═══
+function FundingPage(){
+  const{cons}=useApp();
+  const tc=cons.reduce((s,c)=>s+c.ceil,0);const tf=cons.reduce((s,c)=>s+c.fund,0);
+  const records=cons.map(c=>({...c,pct:c.ceil>0?Math.round(c.fund/c.ceil*100):0,rem:c.ceil-c.fund})).sort((a,b)=>b.ceil-a.ceil);
+  const atRisk=records.filter(r=>r.pct>=85);
+  return <div style={{animation:'fadeUp .5s var(--smooth) both'}}>
+    <div className="mb-5 fu"><h1 className="text-[36px] font-black text-slate-900 tracking-tight leading-none">Funding</h1><p className="text-[15px] text-slate-500 font-semibold mt-1">Contract funding status, obligations, and burn rate across all contracts</p></div>
+    <div className="grid grid-cols-4 gap-4 mb-6 col-sm-2 col-xs-1">{[
+      {l:'Total Ceiling',v:fmt(tc),c:'#1E293B'},{l:'Total Funded',v:fmt(tf),c:'#2563EB'},{l:'Remaining',v:fmt(tc-tf),c:'#10B981'},{l:'At Risk (>85%)',v:atRisk.length,c:'#EF4444'},
+    ].map((m,i)=><div key={i} className="card-3d bg-white rounded-2xl p-5 shadow-sm border border-slate-100 text-center fu" style={{animationDelay:`${i*.05}s`}}>
+      <div className="text-[32px] font-black" style={{color:m.c}}>{m.v}</div><div className="text-[12px] font-bold text-slate-500 uppercase mt-1">{m.l}</div>
+    </div>)}</div>
+    <div className="bg-white rounded-2xl shadow-sm border border-slate-100 overflow-hidden fu" style={{animationDelay:'.15s'}}>
+      <div className="px-5 py-3.5 border-b border-slate-100 flex items-center justify-between"><h3 className="text-[17px] font-black text-slate-800">Contract Funding Status</h3></div>
+      <div className="table-scroll"><table className="w-full"><thead><tr className="border-b border-slate-100 bg-slate-50/50">{['Contract','Customer','Ceiling','Funded','Remaining','% Used','Status'].map(h=><th key={h} className="px-3 py-2.5 text-[10px] font-black text-slate-500 uppercase tracking-widest text-left whitespace-nowrap">{h}</th>)}</tr></thead>
+      <tbody>{records.map((r,i)=><tr key={r.id} className="row-spring border-b border-slate-50" style={{animation:`fadeUp .3s var(--smooth) ${.15+i*.025}s both`}}>
+        <td className="px-3 py-2.5"><div className="text-royal-500 font-black text-[14px]">{r.id}</div><div className="text-[12px] text-slate-500 font-semibold">{r.title}</div></td>
+        <td className="px-3 py-2.5 text-[12px] text-slate-600 font-semibold">{r.cu}</td>
+        <td className="px-3 py-2.5 text-[14px] font-black text-slate-800">{fF(r.ceil)}</td>
+        <td className="px-3 py-2.5 text-[14px] font-bold text-slate-700">{fF(r.fund)}</td>
+        <td className="px-3 py-2.5 text-[14px] font-bold text-emerald-600">{fF(r.rem)}</td>
+        <td className="px-3 py-2.5"><div className="flex items-center gap-2"><div className="w-20 h-2.5 bg-slate-100 rounded-full overflow-hidden"><div className="h-full rounded-full prog" style={{width:`${r.pct}%`,background:r.pct>=85?'#EF4444':r.pct>=60?'#F59E0B':'#10B981'}}></div></div><span className={`text-[13px] font-black ${r.pct>=85?'text-red-600':r.pct>=60?'text-amber-600':'text-emerald-600'}`}>{r.pct}%</span></div></td>
+        <td className="px-3 py-2.5"><span className={`px-2.5 py-0.5 rounded-lg text-[11px] font-black ${r.pct>=85?'bg-red-100 text-red-700':r.pct>=60?'bg-amber-100 text-amber-700':'bg-emerald-100 text-emerald-700'}`}>{r.pct>=85?'At Risk':r.pct>=60?'Monitor':'Healthy'}</span></td>
+      </tr>)}</tbody></table></div>
+    </div>
+  </div>
+}
+
+// ═══ DELIVERABLES PAGE ═══
+function DeliverablesPage(){
+  const{toast}=useApp();
+  const dels=[
+    {id:'DEL-001',title:'Monthly Performance Report',con:'FA-00127',due:'2026-01-31',rec:'Monthly',owner:OW[0],st:'Upcoming',cdrl:'CDRL-A001'},
+    {id:'DEL-002',title:'Quality Control Plan',con:'FA-00134',due:'2025-02-10',rec:'One-time',owner:OW[4],st:'Delivered',cdrl:'CDRL-B001'},
+    {id:'DEL-003',title:'Staffing Plan Update',con:'FA-00151',due:'2026-01-31',rec:'Quarterly',owner:OW[4],st:'In Progress',cdrl:'CDRL-C001'},
+    {id:'DEL-004',title:'Annual Insurance Certificate',con:'FA-00127',due:'2026-03-01',rec:'Annual',owner:OW[7],st:'Upcoming',cdrl:'CDRL-A002'},
+    {id:'DEL-005',title:'Safety Incident Report',con:'FA-00142',due:'2026-01-15',rec:'As needed',owner:OW[6],st:'Not Required',cdrl:null},
+    {id:'DEL-006',title:'Q1 Financial Summary',con:'FA-00134',due:'2026-04-15',rec:'Quarterly',owner:OW[4],st:'Upcoming',cdrl:'CDRL-B002'},
+    {id:'DEL-007',title:'Transition Plan',con:'FA-00157',due:'2026-02-28',rec:'One-time',owner:OW[6],st:'In Progress',cdrl:'CDRL-D001'},
+    {id:'DEL-008',title:'Monthly Invoice – Dec',con:'FA-00134',due:'2025-12-31',rec:'Monthly',owner:OW[4],st:'Delivered',cdrl:null},
+    {id:'DEL-009',title:'Phase-In Completion Report',con:'FA-00145',due:'2025-07-31',rec:'One-time',owner:OW[0],st:'Delivered',cdrl:'CDRL-E001'},
+    {id:'DEL-010',title:'Environmental Compliance Cert.',con:'FA-00127',due:'2026-06-01',rec:'Annual',owner:OW[7],st:'Upcoming',cdrl:'CDRL-A003'},
+  ];
+  const stC={'Delivered':'bg-emerald-100 text-emerald-700','In Progress':'bg-blue-100 text-blue-700','Upcoming':'bg-slate-100 text-slate-700','Overdue':'bg-red-100 text-red-700','Not Required':'bg-slate-50 text-slate-400'};
+  const[fSt,sFSt]=useState('all');
+  const fd=fSt==='all'?dels:dels.filter(d=>d.st===fSt);
+  return <div style={{animation:'fadeUp .5s var(--smooth) both'}}>
+    <div className="mb-5 fu"><h1 className="text-[36px] font-black text-slate-900 tracking-tight leading-none">Deliverables</h1><p className="text-[15px] text-slate-500 font-semibold mt-1">Contract deliverables, CDRLs, and submission tracking</p></div>
+    <div className="grid grid-cols-4 gap-3 mb-5 col-sm-2">{[{l:'Total',n:dels.length,c:'#1E293B'},{l:'Delivered',n:dels.filter(d=>d.st==='Delivered').length,c:'#10B981'},{l:'In Progress',n:dels.filter(d=>d.st==='In Progress').length,c:'#3B82F6'},{l:'Upcoming',n:dels.filter(d=>d.st==='Upcoming').length,c:'#F59E0B'}].map((s,i)=><div key={i} className="card-3d bg-white rounded-xl p-4 shadow-sm border border-slate-100 text-center cursor-pointer fu" style={{animationDelay:`${i*.04}s`}} onClick={()=>sFSt(s.l==='Total'?'all':s.l)}>
+      <div className="text-[28px] font-black" style={{color:s.c}}>{s.n}</div><div className="text-[11px] font-bold text-slate-500 uppercase">{s.l}</div>
+    </div>)}</div>
+    <div className="bg-white rounded-2xl shadow-sm border border-slate-100 overflow-hidden fu" style={{animationDelay:'.1s'}}>
+      <div className="table-scroll"><table className="w-full"><thead><tr className="border-b border-slate-100 bg-slate-50/50">{['ID','Deliverable','Contract','CDRL','Due Date','Recurrence','Owner','Status'].map(h=><th key={h} className="px-3 py-2.5 text-[10px] font-black text-slate-500 uppercase tracking-widest text-left whitespace-nowrap">{h}</th>)}</tr></thead>
+      <tbody>{fd.map((d,i)=><tr key={d.id} className="row-spring border-b border-slate-50" style={{animation:`fadeUp .3s var(--smooth) ${.1+i*.025}s both`}}>
+        <td className="px-3 py-2.5 text-[13px] font-black text-slate-700">{d.id}</td>
+        <td className="px-3 py-2.5 text-[14px] font-black text-slate-800">{d.title}</td>
+        <td className="px-3 py-2.5 text-[13px] font-black text-royal-500">{d.con}</td>
+        <td className="px-3 py-2.5 text-[12px] font-bold text-slate-500">{d.cdrl||'—'}</td>
+        <td className="px-3 py-2.5 text-[13px] font-bold text-slate-600">{fD(d.due)}</td>
+        <td className="px-3 py-2.5 text-[12px] font-semibold text-slate-500">{d.rec}</td>
+        <td className="px-3 py-2.5"><span className="w-7 h-7 rounded-full bg-slate-100 flex items-center justify-center text-[10px] font-black text-slate-600 inline-flex">{d.owner.i}</span></td>
+        <td className="px-3 py-2.5"><span className={`px-2.5 py-0.5 rounded-lg text-[11px] font-black ${stC[d.st]||'bg-slate-100 text-slate-500'}`}>{d.st}</span></td>
+      </tr>)}</tbody></table></div>
+    </div>
+  </div>
+}
+
+// ═══ RENEWALS PAGE ═══
+function RenewalsPage(){
+  const{cons,go,toast}=useApp();
+  const allCons=cons.map(c=>{const endD=new Date(c.end);const now=new Date();const days=Math.round((endD-now)/(86400000));return{...c,daysLeft:days}}).sort((a,b)=>a.daysLeft-b.daysLeft);
+  const renewals=allCons.filter(c=>c.daysLeft<=365);
+  const urgent=renewals.filter(c=>c.daysLeft<=90);
+  return <div style={{animation:'fadeUp .5s var(--smooth) both'}}>
+    <div className="mb-5 fu"><div className="flex items-center gap-3"><h1 className="text-[36px] font-black text-slate-900 tracking-tight leading-none">Renewals</h1><span className="px-3 py-1 rounded-full bg-red-100 text-red-700 text-[14px] font-black">{urgent.length} urgent</span></div><p className="text-[15px] text-slate-500 font-semibold mt-1">Contract renewal tracking, notice deadlines, and recompete planning</p></div>
+    <div className="grid grid-cols-3 gap-4 mb-6 col-sm-1">{[
+      {l:'Expiring ≤90 Days',n:urgent.length,c:'#EF4444',bg:'bg-red-50 border-red-200'},
+      {l:'Expiring ≤180 Days',n:renewals.filter(c=>c.daysLeft<=180).length,c:'#F59E0B',bg:'bg-amber-50 border-amber-200'},
+      {l:'Expiring ≤365 Days',n:renewals.length,c:'#3B82F6',bg:'bg-blue-50 border-blue-200'},
+    ].map((m,i)=><div key={i} className={`rounded-2xl p-5 border ${m.bg} fu`} style={{animationDelay:`${i*.05}s`}}>
+      <div className="text-[36px] font-black" style={{color:m.c}}>{m.n}</div><div className="text-[13px] font-bold" style={{color:m.c}}>{m.l}</div>
+    </div>)}</div>
+    <div className="space-y-3">{renewals.map((c,i)=>{
+      const urg=c.daysLeft<=90;const warn=c.daysLeft<=180;
+      return <div key={c.id} className={`card-3d bg-white rounded-2xl p-5 shadow-sm border fu ${urg?'border-red-200 border-l-4 border-l-red-500':warn?'border-amber-200 border-l-4 border-l-amber-500':'border-slate-100'}`} style={{animationDelay:`${.1+i*.04}s`}}>
+        <div className="flex items-start justify-between mb-2 flex-wrap gap-2">
+          <div>
+            <div className="flex items-center gap-2 mb-1"><span className="text-[16px] font-black text-royal-500 cursor-pointer" onClick={()=>go('Contracts')}>{c.id}</span><span className="text-[15px] font-black text-slate-800">{c.title}</span>
+              <span className={`px-2.5 py-0.5 rounded-lg text-[11px] font-black ${urg?'bg-red-100 text-red-700':warn?'bg-amber-100 text-amber-700':'bg-blue-100 text-blue-700'}`}>{urg?'Urgent':warn?'Approaching':'Upcoming'}</span>
+            </div>
+            <div className="text-[13px] text-slate-500 font-semibold">{c.cu} · {c.org.name} · {c.type}</div>
+          </div>
+          <div className="text-right"><div className={`text-[24px] font-black ${urg?'text-red-600':warn?'text-amber-600':'text-blue-600'}`}>{c.daysLeft}d</div><div className="text-[11px] text-slate-400 font-bold">until expiry</div></div>
+        </div>
+        <div className="flex items-center gap-4 text-[13px] text-slate-600 font-semibold mb-3">
+          <span>End: <span className="font-black text-slate-800">{fD(c.end)}</span></span>
+          <span>Ceiling: <span className="font-black text-slate-800">{fF(c.ceil)}</span></span>
+          <span>Owner: <span className="font-black text-slate-800">{c.ow.n}</span></span>
+        </div>
+        <div className="flex gap-2">
+          <button onClick={()=>toast('info','Renewal Started','Renewal package initiated for '+c.id)} className="px-4 py-2 rounded-xl text-[12px] font-black bg-gradient-to-r from-royal-500 to-royal-600 text-white btn-spring shadow-md shadow-blue-500/15 flex items-center gap-1"><I.Ref s={13} c="white"/> Start Renewal</button>
+          <button onClick={()=>go('Bid Opportunities')} className="px-4 py-2 rounded-xl text-[12px] font-black bg-white border border-slate-200 text-slate-700 hover:bg-slate-50 transition-colors flex items-center gap-1"><I.Plus s={13}/> Create Recompete Opp</button>
+        </div>
+      </div>
+    })}</div>
+    {renewals.length===0&&<div className="text-center py-10 text-slate-400 font-bold">No contracts expiring within 365 days.</div>}
+  </div>
+}
+
+// ═══ MODIFICATIONS LIST PAGE ═══
+function ModsListPage(){
+  const{go}=useApp();
+  const allMods=[];Object.entries(MODS_DB).forEach(([cid,mods])=>{mods.forEach(m=>{allMods.push({...m,conId:cid,conTitle:({FA00127:'Federal Janitorial',FA00131:'Grounds Maint.',FA00134:'Facility Svcs Ops',FA00139:'Janitorial & Facility',FA00145:'Building Custodial',FA00151:'Janitorial Medical'})[cid.replace(/-/g,'')]||cid})})});
+  allMods.sort((a,b)=>new Date(b.date)-new Date(a.date));
+  const stC={Applied:'bg-emerald-100 text-emerald-700',Proposed:'bg-amber-100 text-amber-700',Pending:'bg-blue-100 text-blue-700'};
+  return <div style={{animation:'fadeUp .5s var(--smooth) both'}}>
+    <div className="mb-5 fu"><div className="flex items-center gap-3"><h1 className="text-[36px] font-black text-slate-900 tracking-tight leading-none">Modifications</h1><span className="px-3 py-1 rounded-full bg-amber-100 text-amber-700 text-[14px] font-black">{allMods.filter(m=>m.st!=='Applied').length} pending</span></div><p className="text-[15px] text-slate-500 font-semibold mt-1">Contract modifications, amendments, and change orders</p></div>
+    <div className="space-y-3">{allMods.map((m,i)=><div key={m.id+m.conId} className="card-3d bg-white rounded-2xl p-5 shadow-sm border border-slate-100 fu" style={{animationDelay:`${.05+i*.035}s`}}>
+      <div className="flex items-center justify-between mb-2 flex-wrap gap-2">
+        <div className="flex items-center gap-2"><span className="text-[16px] font-black text-slate-800">{m.id}</span><span className={`px-2.5 py-0.5 rounded-lg text-[11px] font-black ${stC[m.st]}`}>{m.st}</span><span className="text-[13px] font-bold text-slate-600">— {m.title}</span></div>
+        <span className="text-[13px] font-bold text-slate-400">{fD(m.date)}</span>
+      </div>
+      <div className="flex items-center gap-3 text-[13px] text-slate-500 font-semibold mb-2"><span>Contract: <span className="text-royal-500 font-black cursor-pointer" onClick={()=>go('Contracts')}>{m.conId}</span></span><span>{m.changes.length} change(s)</span></div>
+      <p className="text-[13px] text-slate-600 font-semibold mb-3">{m.desc}</p>
+      <div className="flex items-center gap-3 text-[12px]">
+        {m.changes.slice(0,3).map((ch,ci)=><span key={ci} className="px-2.5 py-1 bg-slate-50 rounded-lg font-bold text-slate-600">{ch.f}: <span className="text-emerald-600">{ch.p}</span></span>)}
+      </div>
+      {m.st==='Proposed'&&<div className="mt-3 pt-3 border-t border-slate-100"><button onClick={()=>go('Modification Review')} className="px-4 py-2 rounded-xl text-[12px] font-black bg-gradient-to-r from-royal-500 to-royal-600 text-white btn-spring shadow-md shadow-blue-500/15 flex items-center gap-1">Review Changes <I.ArrR s={12} c="white"/></button></div>}
+    </div>)}</div>
+  </div>
+}
+
+function Placeholder({t}){return <div style={{animation:'fadeUp .5s var(--smooth) both'}} className="flex items-center justify-center h-full"><div className="text-center"><h1 className="text-[32px] font-black text-slate-800">{t}</h1><p className="text-[15px] text-slate-500 font-semibold mt-2">Coming soon</p></div></div>}
+
+// ═══ APP ═══
+function App(){
+  const[pg,sPg]=useState(ls('pg','Overview'));
+  const[opps,sOp]=useState(()=>ls('opps',mkO()));
+  const[cons,sCo]=useState(()=>ls('cons',mkC()));
+  const[tasks,sTk]=useState(()=>ls('tasks',mkTasks()));
+  const[orgF,sOrgF]=useState('all');
+  const[pan,sPan]=useState(false);
+  const[pk,sPk]=useState(0);
+  const[ts,sTs]=useState([]);
+
+  useEffect(()=>{ss('opps',opps)},[opps]);useEffect(()=>{ss('cons',cons)},[cons]);useEffect(()=>{ss('tasks',tasks)},[tasks]);useEffect(()=>{ss('pg',pg)},[pg]);
+
+  const go=useCallback(p=>{sPg(p);sPk(k=>k+1)},[]);
+  const toast=useCallback((type,title,msg)=>{const id=Date.now();sTs(t=>[...t,{id,type,title,msg}]);setTimeout(()=>sTs(t=>t.map(x=>x.id===id?{...x,out:true}:x)),3500);setTimeout(()=>sTs(t=>t.filter(x=>x.id!==id)),4000)},[]);
+  const addOpp=useCallback(o=>sOp(p=>[o,...p]),[]);
+  const addCon=useCallback(c=>sCo(p=>[c,...p]),[]);
+  const updOpp=useCallback((id,u)=>sOp(p=>p.map(o=>o.id===id?{...o,...u}:o)),[]);
+  const updCon=useCallback((id,u)=>sCo(p=>p.map(c=>c.id===id?{...c,...u}:c)),[]);
+  const addTask=useCallback(t=>sTk(p=>[t,...p]),[]);
+  const updTask=useCallback((id,u)=>sTk(p=>p.map(t=>t.id===id?{...t,...u}:t)),[]);
+
+  const ctx={pg,go,opps,cons,tasks,orgF,setOrgF:sOrgF,pan,setPan:sPan,toast,addOpp,addCon,updOpp,updCon,addTask,updTask};
+  const showI=['Overview','Contracts','Bid Opportunities','Tasks','Approvals','Funding','Deliverables','Renewals','Modifications'].includes(pg);
+
+  const render=()=>{switch(pg){
+    case 'Overview':return <Overview key={pk}/>;case 'Bid Opportunities':return <BidOpps key={pk}/>;case 'Contracts':return <Contracts key={pk}/>;
+    case 'Modification Review':return <ModRev key={pk}/>;case 'Reports':return <Reports key={pk}/>;
+    case 'Tasks':return <TasksPage key={pk}/>;case 'Calendar':return <CalendarPage key={pk}/>;case 'Documents':return <DocsPage key={pk}/>;
+    case 'Approvals':return <ApprovalsPage key={pk}/>;case 'Funding':return <FundingPage key={pk}/>;
+    case 'Deliverables':return <DeliverablesPage key={pk}/>;case 'Renewals':return <RenewalsPage key={pk}/>;
+    case 'Modifications':return <ModsListPage key={pk}/>;
+    default:return <Placeholder t={pg} key={pk}/>;
+  }};
+
+  return <Ctx.Provider value={ctx}><div className="h-screen flex flex-col"><Header/><div className="flex flex-1 min-h-0"><Sidebar/><main className="flex-1 overflow-auto p-5 relative" style={{background:'#F1F5F9'}}>{render()}</main>{showI&&<Intel/>}</div><Toasts ts={ts} rm={id=>sTs(t=>t.filter(x=>x.id!==id))}/></div></Ctx.Provider>
+}
+
+ReactDOM.createRoot(document.getElementById('root')).render(<App/>);
+</script>
+</body>
+</html>
