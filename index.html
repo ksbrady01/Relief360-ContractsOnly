@@ -366,14 +366,21 @@ function Modal({open,onClose,title,children,w}){
 
 // ═══ DRAWER ═══
 function Drawer({open,onClose,title,children}){
+  const[expanded,setExpanded]=useState(false);
   if(!open)return null;
   return <div className="fixed inset-0 z-[80] flex justify-end" onClick={onClose} style={{background:'rgba(0,0,0,.3)',backdropFilter:'blur(4px)',animation:'backdropIn .25s ease both'}}>
-    <div className="relative w-[580px] bg-white shadow-2xl h-full overflow-y-auto" onClick={e=>e.stopPropagation()} style={{animation:'drawerSlide .45s var(--spring) both'}}>
+    <div className={`relative bg-white shadow-2xl h-full overflow-y-auto transition-all duration-500 ease-out ${expanded?'w-full':'w-[580px]'}`} onClick={e=>e.stopPropagation()} style={{animation:'drawerSlide .45s var(--spring) both'}}>
       <div className="sticky top-0 bg-white/95 backdrop-blur-xl flex items-center justify-between px-7 py-5 border-b border-slate-100 z-10">
         <h2 className="text-[20px] font-black text-slate-900">{title}</h2>
-        <button onClick={onClose} className="w-9 h-9 rounded-xl bg-slate-100 flex items-center justify-center hover:bg-slate-200 hover:rotate-90 transition-all duration-300"><I.X c="#64748B" s={18}/></button>
+        <div className="flex items-center gap-2">
+          <button onClick={()=>setExpanded(!expanded)} className="w-9 h-9 rounded-xl bg-slate-100 flex items-center justify-center hover:bg-slate-200 transition-all duration-300" title={expanded?'Collapse':'Expand full view'}>
+            {expanded?<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#64748B" strokeWidth="2" strokeLinecap="round"><polyline points="4 14 10 14 10 20"/><polyline points="20 10 14 10 14 4"/><line x1="14" y1="10" x2="21" y2="3"/><line x1="3" y1="21" x2="10" y2="14"/></svg>
+            :<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#64748B" strokeWidth="2" strokeLinecap="round"><polyline points="15 3 21 3 21 9"/><polyline points="9 21 3 21 3 15"/><line x1="21" y1="3" x2="14" y2="10"/><line x1="3" y1="21" x2="10" y2="14"/></svg>}
+          </button>
+          <button onClick={onClose} className="w-9 h-9 rounded-xl bg-slate-100 flex items-center justify-center hover:bg-slate-200 hover:rotate-90 transition-all duration-300"><I.X c="#64748B" s={18}/></button>
+        </div>
       </div>
-      <div className="p-7">{children}</div>
+      <div className={`p-7 ${expanded?'max-w-5xl mx-auto':''}`}>{children}</div>
     </div>
   </div>
 }
@@ -1828,7 +1835,18 @@ function AuditTrailPage(){
 
 // ═══ ADMINISTRATION: FR-005 + FR-007 + BR-004/005/012 + NFR-001 ═══
 function AdminPage(){
-  const{toast,user}=useApp();const[tab,setTab]=useState('fields');
+  const{toast,user,go}=useApp();const[tab,setTab]=useState('fields');
+  // Custom fields state
+  const[fields,setFields]=useState([{n:'CAGE Code',t:'Text',e:'Contracts',req:true},{n:'Set-Aside Type',t:'Dropdown',e:'Opportunities',req:true},{n:'Labor Category',t:'Dropdown',e:'Contracts',req:false},{n:'Performance Rating',t:'Number',e:'Contracts',req:false},{n:'Clearance Required',t:'Checkbox',e:'Opportunities',req:false},{n:'Award Notice Date',t:'Date',e:'Opportunities',req:false},{n:'Subcontract %',t:'Number',e:'Contracts',req:false}]);
+  const[addFieldM,setAddFieldM]=useState(false);const[editField,setEditField]=useState(null);
+  // Workflow state
+  const[rules,setRules]=useState([{n:'Auto-assign on creation',trig:'Contract Created',act:'Assign to org default PM',st:true},{n:'Approval required > $500K',trig:'Value exceeds $500K',act:'Route to Director',st:true},{n:'Notify on stage change',trig:'Opp stage changed',act:'Email owner + dashboard',st:true},{n:'Renewal alert 90 days',trig:'Contract within 90 days',act:'Notify owner + create task',st:true},{n:'Escalate overdue tasks',trig:'Task overdue > 7 days',act:'Notify manager',st:false},{n:'Signature completion',trig:'All signatures collected',act:'Move to Active',st:true},{n:'Budget alert 85%',trig:'Funded > 85% ceiling',act:'Alert finance',st:true}]);
+  // Integration state
+  const[integrations,setIntegrations]=useState([{n:'SAM.gov Sync',st:'Connected',d:'Auto-import solicitations'},{n:'GovWin IQ',st:'Available',d:'Opportunity sync'},{n:'Microsoft 365',st:'Available',d:'Calendar, Teams, SharePoint'},{n:'DocuSign',st:'Available',d:'E-signature provider'},{n:'Slack',st:'Available',d:'Contract alerts to channels'},{n:'QuickBooks',st:'Available',d:'Financial data sync'}]);
+  // Security state
+  const[secSettings,setSecSettings]=useState([{n:'Encryption at Rest',st:true,d:'AES-256 for stored data'},{n:'Encryption in Transit',st:true,d:'TLS 1.3 for API'},{n:'Role-Based Access',st:true,d:'Admin, PM, CO, Viewer'},{n:'Session Timeout',st:true,d:'Auto-logout after inactivity'},{n:'Password Policy',st:true,d:'8+ chars, complexity enforced'},{n:'Audit Logging',st:true,d:'All actions recorded'},{n:'Two-Factor Auth',st:false,d:'Optional enhanced security'},{n:'IP Whitelisting',st:false,d:'Restrict to approved IPs'}]);
+  // E-sign state
+  const[sigs,setSigs]=useState([{id:'SIG-001',doc:'MOD-004_Option.pdf',con:'FA-00127',signers:[{n:'Kim Brady',st:'Signed',d:'Jan 15'},{n:'John Henderson',st:'Pending',d:'—'}],st:'In Progress'},{id:'SIG-002',doc:'Teaming Agreement.pdf',con:'OP-026523',signers:[{n:'Maria Garcia',st:'Signed',d:'Dec 20'},{n:'Robert Wilson',st:'Signed',d:'Dec 21'}],st:'Completed'},{id:'SIG-003',doc:'Grounds Contract.pdf',con:'FA-00131',signers:[{n:'Kim Brady',st:'Pending',d:'—'},{n:'David Rivera',st:'Pending',d:'—'},{n:'CO Region 4',st:'Pending',d:'—'}],st:'Awaiting'}]);
   const tabs=[{k:'fields',l:'Custom Fields',ic:I.Gear},{k:'workflows',l:'Workflows',ic:I.ArrR},{k:'api',l:'API & Integrations',ic:I.Link},{k:'notif',l:'Notifications',ic:I.Bell},{k:'esign',l:'E-Signatures',ic:I.File},{k:'security',l:'Security',ic:I.Shield},{k:'users',l:'Users',ic:I.Users}];
   return <div style={{animation:'fadeUp .5s var(--smooth) both'}}>
     <div className="mb-5 fu"><h1 className="text-[36px] font-black text-slate-900 tracking-tight leading-none">Administration</h1><p className="text-[15px] text-slate-500 font-semibold mt-1">System configuration, integrations, and customization</p></div>
@@ -1837,12 +1855,31 @@ function AdminPage(){
     {/* FR-005: Custom Fields */}
     {tab==='fields'&&<div className="space-y-5 fu" style={{animationDelay:'.08s'}}>
       <div className="bg-white rounded-2xl p-5 shadow-sm border border-slate-100">
-        <div className="flex items-center justify-between mb-4"><h3 className="text-[17px] font-black text-slate-800">Custom Data Fields <span className="ml-2 px-2 py-0.5 rounded-lg bg-blue-100 text-blue-700 text-[11px] font-black">FR-005</span></h3><button onClick={()=>toast('success','Added','Custom field created')} className="bg-gradient-to-r from-royal-500 to-royal-600 text-white px-4 py-2 rounded-xl text-[13px] font-black flex items-center gap-1.5 btn-spring"><I.Plus s={14}/>Add Field</button></div>
-        <div className="space-y-2">{[{n:'CAGE Code',t:'Text',e:'Contracts',req:true},{n:'Set-Aside Type',t:'Dropdown',e:'Opportunities',req:true},{n:'Labor Category',t:'Dropdown',e:'Contracts',req:false},{n:'Performance Rating',t:'Number',e:'Contracts',req:false},{n:'Clearance Required',t:'Checkbox',e:'Opportunities',req:false},{n:'Award Notice Date',t:'Date',e:'Opportunities',req:false},{n:'Subcontract %',t:'Number',e:'Contracts',req:false}].map((f,i)=><div key={i} className="flex items-center gap-3 p-3 rounded-xl border border-slate-100 hover:bg-slate-50 transition-all fu" style={{animationDelay:`${.1+i*.03}s`}}>
+        <div className="flex items-center justify-between mb-4"><h3 className="text-[17px] font-black text-slate-800">Custom Data Fields <span className="ml-2 px-2 py-0.5 rounded-lg bg-blue-100 text-blue-700 text-[11px] font-black">FR-005</span></h3><button onClick={()=>setAddFieldM(true)} className="bg-gradient-to-r from-royal-500 to-royal-600 text-white px-4 py-2 rounded-xl text-[13px] font-black flex items-center gap-1.5 btn-spring"><I.Plus s={14}/>Add Field</button></div>
+        <div className="space-y-2">{fields.map((f,i)=><div key={i} className="flex items-center gap-3 p-3 rounded-xl border border-slate-100 hover:bg-slate-50 transition-all fu" style={{animationDelay:`${.1+i*.03}s`}}>
           <span className={`px-2 py-0.5 rounded-lg text-[10px] font-black ${f.t==='Text'?'bg-blue-100 text-blue-700':f.t==='Dropdown'?'bg-purple-100 text-purple-700':f.t==='Number'?'bg-emerald-100 text-emerald-700':f.t==='Date'?'bg-amber-100 text-amber-700':'bg-slate-100 text-slate-700'}`}>{f.t}</span>
           <span className="text-[14px] font-black text-slate-800 flex-1">{f.n}</span><span className="text-[12px] font-semibold text-slate-500">{f.e}</span>
           {f.req&&<span className="text-[10px] font-black text-red-500 bg-red-50 px-1.5 py-0.5 rounded">Required</span>}
-          <button className="text-[11px] font-black text-slate-400 hover:text-slate-600">Edit</button></div>)}</div></div>
+          <button onClick={()=>setEditField(i)} className="text-[11px] font-black text-royal-500 hover:text-royal-700">Edit</button>
+          <button onClick={()=>{setFields(fields.filter((_,j)=>j!==i));toast('info','Removed',`${f.n} field removed`)}} className="text-[11px] font-black text-red-400 hover:text-red-600">Remove</button></div>)}</div>
+        {/* Add/Edit Field Form */}
+        {(addFieldM||editField!==null)&&(()=>{const isEdit=editField!==null;const ef=isEdit?fields[editField]:{n:'',t:'Text',e:'Contracts',req:false};
+          const[fn,setFn]=useState(ef.n);const[ft,setFt]=useState(ef.t);const[fe,setFe]=useState(ef.e);const[fr,setFr]=useState(ef.req);
+          const save=()=>{if(!fn.trim()){toast('error','Required','Enter field name');return}
+            if(isEdit){const nf=[...fields];nf[editField]={n:fn,t:ft,e:fe,req:fr};setFields(nf);toast('success','Updated',`${fn} updated`)}
+            else{setFields([...fields,{n:fn,t:ft,e:fe,req:fr}]);toast('success','Created',`${fn} field added`)}
+            setAddFieldM(false);setEditField(null)};
+          return <div className="mt-3 p-4 rounded-xl border-2 border-royal-200 bg-royal-50/30 fu">
+            <h4 className="text-[14px] font-black text-slate-800 mb-3">{isEdit?'Edit':'Add'} Custom Field</h4>
+            <div className="grid grid-cols-2 gap-3 mb-3">
+              <div><label className="text-[11px] font-black text-slate-400 uppercase tracking-widest block mb-1">Name</label><input className="field-fancy" value={fn} onChange={e=>setFn(e.target.value)} placeholder="Field name"/></div>
+              <div><label className="text-[11px] font-black text-slate-400 uppercase tracking-widest block mb-1">Type</label><select className="field-fancy" value={ft} onChange={e=>setFt(e.target.value)}>{['Text','Number','Date','Dropdown','Checkbox'].map(t=><option key={t}>{t}</option>)}</select></div>
+              <div><label className="text-[11px] font-black text-slate-400 uppercase tracking-widest block mb-1">Entity</label><select className="field-fancy" value={fe} onChange={e=>setFe(e.target.value)}>{['Contracts','Opportunities','Tasks','Documents'].map(e=><option key={e}>{e}</option>)}</select></div>
+              <div className="flex items-end"><label className="flex items-center gap-2 pb-2.5 cursor-pointer"><input type="checkbox" checked={fr} onChange={()=>setFr(!fr)} className="w-4 h-4 rounded border-slate-300 text-blue-600"/><span className="text-[13px] font-bold text-slate-700">Required</span></label></div>
+            </div>
+            <div className="flex gap-2"><button onClick={save} className="px-4 py-2 rounded-xl text-[13px] font-black bg-royal-500 text-white btn-spring">{isEdit?'Update':'Add'} Field</button><button onClick={()=>{setAddFieldM(false);setEditField(null)}} className="px-4 py-2 rounded-xl text-[13px] font-black bg-slate-100 text-slate-600">Cancel</button></div>
+          </div>})()}
+      </div>
       <div className="bg-white rounded-2xl p-5 shadow-sm border border-slate-100"><h3 className="text-[17px] font-black text-slate-800 mb-4">Saved Reports</h3>
         <div className="grid grid-cols-3 gap-3">{[{n:'Pipeline by Agency',d:'Opportunities grouped by agency',f:'Weekly'},{n:'Expiration Report',d:'Contracts within 90 days of expiration',f:'Monthly'},{n:'Cost Variance',d:'Funded vs ceiling by contract',f:'Monthly'},{n:'Win Rate Analysis',d:'Win/loss by agency and owner',f:'Quarterly'},{n:'Task Completion',d:'Completed vs overdue by owner',f:'Weekly'},{n:'Mod Summary',d:'All mods by value and status',f:'As needed'}].map((r,i)=><div key={i} className="p-4 rounded-xl border border-slate-100 hover:shadow-md hover:border-royal-200 transition-all cursor-pointer fu" style={{animationDelay:`${.15+i*.04}s`}}>
           <p className="text-[14px] font-black text-slate-800 mb-1">{r.n}</p><p className="text-[12px] text-slate-500 font-semibold mb-2">{r.d}</p>
@@ -1851,11 +1888,12 @@ function AdminPage(){
 
     {/* BR-005: Workflow Rules */}
     {tab==='workflows'&&<div className="bg-white rounded-2xl p-5 shadow-sm border border-slate-100 fu" style={{animationDelay:'.08s'}}>
-      <div className="flex items-center justify-between mb-4"><h3 className="text-[17px] font-black text-slate-800">Workflow Rules <span className="ml-2 px-2 py-0.5 rounded-lg bg-purple-100 text-purple-700 text-[11px] font-black">BR-005</span></h3><button onClick={()=>toast('success','Created','Workflow rule added')} className="bg-gradient-to-r from-royal-500 to-royal-600 text-white px-4 py-2 rounded-xl text-[13px] font-black flex items-center gap-1.5 btn-spring"><I.Plus s={14}/>Add Rule</button></div>
-      <div className="space-y-3">{[{n:'Auto-assign on creation',trig:'Contract Created',act:'Assign to org default PM',st:true},{n:'Approval required > $500K',trig:'Value exceeds $500K',act:'Route to Director',st:true},{n:'Notify on stage change',trig:'Opp stage changed',act:'Email owner + dashboard',st:true},{n:'Renewal alert 90 days',trig:'Contract within 90 days',act:'Notify owner + create task',st:true},{n:'Escalate overdue tasks',trig:'Task overdue > 7 days',act:'Notify manager',st:false},{n:'Signature completion',trig:'All signatures collected',act:'Move to Active',st:true},{n:'Budget alert 85%',trig:'Funded > 85% ceiling',act:'Alert finance',st:true}].map((r,i)=><div key={i} className="flex items-center gap-4 p-4 rounded-xl border border-slate-100 fu" style={{animationDelay:`${.1+i*.04}s`}}>
-        <div className={`w-3 h-3 rounded-full ${r.st?'bg-emerald-500':'bg-slate-300'}`}></div>
+      <div className="flex items-center justify-between mb-4"><h3 className="text-[17px] font-black text-slate-800">Workflow Rules <span className="ml-2 px-2 py-0.5 rounded-lg bg-purple-100 text-purple-700 text-[11px] font-black">BR-005</span> <span className="text-[12px] text-slate-400 font-semibold ml-1">{rules.filter(r=>r.st).length}/{rules.length} active</span></h3><button onClick={()=>{setRules([...rules,{n:'New Rule',trig:'Select trigger...',act:'Select action...',st:false}]);toast('success','Created','New workflow rule added — configure it below')}} className="bg-gradient-to-r from-royal-500 to-royal-600 text-white px-4 py-2 rounded-xl text-[13px] font-black flex items-center gap-1.5 btn-spring"><I.Plus s={14}/>Add Rule</button></div>
+      <div className="space-y-3">{rules.map((r,i)=><div key={i} className="flex items-center gap-4 p-4 rounded-xl border border-slate-100 fu" style={{animationDelay:`${.1+i*.04}s`}}>
+        <div className={`w-3 h-3 rounded-full transition-colors ${r.st?'bg-emerald-500':'bg-slate-300'}`}></div>
         <div className="flex-1"><p className="text-[14px] font-black text-slate-800">{r.n}</p><div className="flex items-center gap-2 mt-0.5"><span className="text-[12px] font-semibold text-slate-500">When: {r.trig}</span><span className="text-slate-300">→</span><span className="text-[12px] font-bold text-emerald-600">{r.act}</span></div></div>
-        <label className="relative inline-flex items-center cursor-pointer"><input type="checkbox" className="sr-only peer" defaultChecked={r.st}/><div className="w-9 h-5 bg-slate-200 peer-checked:bg-emerald-500 rounded-full after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:rounded-full after:h-4 after:w-4 after:transition-all peer-checked:after:translate-x-full"></div></label>
+        <button onClick={()=>{setRules(rules.filter((_,j)=>j!==i));toast('info','Removed',`${r.n} deleted`)}} className="text-[11px] font-black text-red-400 hover:text-red-600">Delete</button>
+        <label className="relative inline-flex items-center cursor-pointer" onClick={()=>{const nr=[...rules];nr[i]={...nr[i],st:!nr[i].st};setRules(nr);toast(nr[i].st?'success':'info',nr[i].st?'Enabled':'Disabled',r.n)}}><div className={`w-9 h-5 rounded-full after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:rounded-full after:h-4 after:w-4 after:transition-all ${r.st?'bg-emerald-500 after:translate-x-full':'bg-slate-200'}`}></div></label>
       </div>)}</div></div>}
 
     {/* FR-007: API & Integrations */}
@@ -1865,11 +1903,11 @@ function AdminPage(){
           <span className={`px-2 py-0.5 rounded text-[10px] font-black w-14 text-center ${e.m==='GET'?'bg-emerald-100 text-emerald-700':e.m==='POST'?'bg-blue-100 text-blue-700':e.m==='PATCH'?'bg-amber-100 text-amber-700':'bg-red-100 text-red-700'}`}>{e.m}</span>
           <code className="text-[13px] font-bold text-slate-800 flex-1" style={{fontFamily:'monospace'}}>{e.p}</code><span className="text-[12px] text-slate-500 font-semibold">{e.d}</span>
           <button onClick={()=>toast('info','Try It',`${e.m} ${e.p} → 200 OK`)} className="text-[11px] font-black text-royal-500 px-2 py-1 rounded-lg bg-royal-50 hover:bg-royal-100">Try</button></div>)}</div></div>
-      <div className="bg-white rounded-2xl p-5 shadow-sm border border-slate-100"><h3 className="text-[17px] font-black text-slate-800 mb-4">Integrations</h3>
-        <div className="space-y-2">{[{n:'SAM.gov Sync',st:'Connected',d:'Auto-import solicitations'},{n:'GovWin IQ',st:'Available',d:'Opportunity sync'},{n:'Microsoft 365',st:'Available',d:'Calendar, Teams, SharePoint'},{n:'DocuSign',st:'Available',d:'E-signature provider'},{n:'Slack',st:'Available',d:'Contract alerts to channels'},{n:'QuickBooks',st:'Available',d:'Financial data sync'}].map((w,i)=><div key={i} className="flex items-center gap-3 p-3 rounded-xl border border-slate-100 fu" style={{animationDelay:`${.15+i*.04}s`}}>
-          <div className={`w-3 h-3 rounded-full ${w.st==='Connected'?'bg-emerald-500':'bg-slate-300'}`}></div>
+      <div className="bg-white rounded-2xl p-5 shadow-sm border border-slate-100"><h3 className="text-[17px] font-black text-slate-800 mb-4">Integrations <span className="text-[12px] text-slate-400 font-semibold ml-1">{integrations.filter(w=>w.st==='Connected').length} connected</span></h3>
+        <div className="space-y-2">{integrations.map((w,i)=><div key={i} className="flex items-center gap-3 p-3 rounded-xl border border-slate-100 fu" style={{animationDelay:`${.15+i*.04}s`}}>
+          <div className={`w-3 h-3 rounded-full transition-colors ${w.st==='Connected'?'bg-emerald-500':'bg-slate-300'}`}></div>
           <div className="flex-1"><p className="text-[14px] font-black text-slate-800">{w.n}</p><p className="text-[12px] text-slate-500 font-semibold">{w.d}</p></div>
-          <button className={`px-3 py-1.5 rounded-xl text-[12px] font-black ${w.st==='Connected'?'bg-emerald-100 text-emerald-700':'bg-slate-100 text-slate-600 hover:bg-slate-200'}`}>{w.st==='Connected'?'✓ Connected':'Connect'}</button></div>)}</div></div>
+          <button onClick={()=>{const ni=[...integrations];ni[i]={...ni[i],st:ni[i].st==='Connected'?'Available':'Connected'};setIntegrations(ni);toast(ni[i].st==='Connected'?'success':'info',ni[i].st==='Connected'?'Connected':'Disconnected',w.n)}} className={`px-3 py-1.5 rounded-xl text-[12px] font-black transition-all ${w.st==='Connected'?'bg-emerald-100 text-emerald-700 hover:bg-red-100 hover:text-red-700':'bg-royal-500 text-white btn-spring shadow-md shadow-blue-500/15'}`}>{w.st==='Connected'?'✓ Connected':'Connect'}</button></div>)}</div></div>
     </div>}
 
     {/* BR-004: Notifications */}
@@ -1891,17 +1929,21 @@ function AdminPage(){
     {/* BR-012: E-Signatures */}
     {tab==='esign'&&<div className="space-y-5 fu" style={{animationDelay:'.08s'}}>
       <div className="bg-white rounded-2xl p-5 shadow-sm border border-slate-100">
-        <h3 className="text-[17px] font-black text-slate-800 mb-4">E-Signature Requests <span className="ml-2 px-2 py-0.5 rounded-lg bg-violet-100 text-violet-700 text-[11px] font-black">BR-012</span></h3>
-        <div className="space-y-3">{[
-          {id:'SIG-001',doc:'MOD-004_Option.pdf',con:'FA-00127',signers:[{n:'Kim Brady',st:'Signed',d:'Jan 15'},{n:'John Henderson',st:'Pending',d:'—'}],st:'In Progress'},
-          {id:'SIG-002',doc:'Teaming Agreement.pdf',con:'OP-026523',signers:[{n:'Maria Garcia',st:'Signed',d:'Dec 20'},{n:'Robert Wilson',st:'Signed',d:'Dec 21'}],st:'Completed'},
-          {id:'SIG-003',doc:'Grounds Contract.pdf',con:'FA-00131',signers:[{n:'Kim Brady',st:'Pending',d:'—'},{n:'David Rivera',st:'Pending',d:'—'},{n:'CO Region 4',st:'Pending',d:'—'}],st:'Awaiting'},
-        ].map((s,i)=><div key={i} className="p-4 rounded-xl border border-slate-100 fu" style={{animationDelay:`${.1+i*.05}s`}}>
-          <div className="flex items-center justify-between mb-3"><div className="flex items-center gap-2"><span className="text-[14px] font-black text-slate-800">{s.id}</span><span className={`px-2 py-0.5 rounded-lg text-[11px] font-black ${s.st==='Completed'?'bg-emerald-100 text-emerald-700':s.st==='In Progress'?'bg-blue-100 text-blue-700':'bg-amber-100 text-amber-700'}`}>{s.st}</span></div><span className="text-[12px] font-bold text-royal-500">{s.con}</span></div>
+        <div className="flex items-center justify-between mb-4"><h3 className="text-[17px] font-black text-slate-800">E-Signature Requests <span className="ml-2 px-2 py-0.5 rounded-lg bg-violet-100 text-violet-700 text-[11px] font-black">BR-012</span></h3>
+          <div className="flex items-center gap-3 text-[12px]"><span className="px-2 py-0.5 rounded-lg bg-emerald-100 text-emerald-700 font-black">{sigs.filter(s=>s.st==='Completed').length} Completed</span><span className="px-2 py-0.5 rounded-lg bg-blue-100 text-blue-700 font-black">{sigs.filter(s=>s.st!=='Completed').length} Pending</span></div></div>
+        <div className="space-y-3">{sigs.map((s,i)=><div key={i} className="p-4 rounded-xl border border-slate-100 fu" style={{animationDelay:`${.1+i*.05}s`}}>
+          <div className="flex items-center justify-between mb-3"><div className="flex items-center gap-2"><span className="text-[14px] font-black text-slate-800">{s.id}</span><span className={`px-2 py-0.5 rounded-lg text-[11px] font-black ${s.st==='Completed'?'bg-emerald-100 text-emerald-700':s.st==='In Progress'?'bg-blue-100 text-blue-700':'bg-amber-100 text-amber-700'}`}>{s.st}</span></div><span className="text-[12px] font-bold text-royal-500 cursor-pointer" onClick={()=>go('Contracts')}>{s.con}</span></div>
           <p className="text-[13px] font-bold text-slate-600 mb-3">{s.doc}</p>
-          <div className="space-y-1.5">{s.signers.map((sg,si)=><div key={si} className="flex items-center gap-2"><div className={`w-6 h-6 rounded-full flex items-center justify-center ${sg.st==='Signed'?'bg-emerald-500':'bg-slate-200'}`}>{sg.st==='Signed'?<I.Check s={12} c="white"/>:<span className="text-[8px] font-black text-slate-500">{si+1}</span>}</div>
-            <span className="text-[13px] font-bold text-slate-700 flex-1">{sg.n}</span><span className={`text-[12px] font-bold ${sg.st==='Signed'?'text-emerald-600':'text-slate-400'}`}>{sg.st==='Signed'?`Signed ${sg.d}`:'Pending'}</span></div>)}</div>
-          {s.st!=='Completed'&&<button onClick={()=>toast('info','Sent','Reminder sent')} className="mt-3 text-[12px] font-black text-royal-500 flex items-center gap-1">Send Reminder <I.ArrR s={12}/></button>}
+          <div className="space-y-1.5">{s.signers.map((sg,si)=><div key={si} className="flex items-center gap-2">
+            <div className={`w-6 h-6 rounded-full flex items-center justify-center cursor-pointer transition-all ${sg.st==='Signed'?'bg-emerald-500':'bg-slate-200 hover:bg-emerald-200'}`} onClick={()=>{if(sg.st!=='Signed'){const ns=[...sigs];ns[i]={...ns[i],signers:ns[i].signers.map((x,xi)=>xi===si?{...x,st:'Signed',d:new Date().toLocaleDateString('en-US',{month:'short',day:'numeric'})}:x)};const allSigned=ns[i].signers.every(x=>x.st==='Signed');if(allSigned)ns[i].st='Completed';else ns[i].st='In Progress';setSigs(ns);toast('success','Signed',`${sg.n} signed ${s.doc}`)}}}>{sg.st==='Signed'?<I.Check s={12} c="white"/>:<span className="text-[8px] font-black text-slate-500">{si+1}</span>}</div>
+            <span className="text-[13px] font-bold text-slate-700 flex-1">{sg.n}</span>
+            <span className={`text-[12px] font-bold ${sg.st==='Signed'?'text-emerald-600':'text-slate-400'}`}>{sg.st==='Signed'?`Signed ${sg.d}`:<span className="cursor-pointer hover:text-royal-500" onClick={()=>{const ns=[...sigs];ns[i]={...ns[i],signers:ns[i].signers.map((x,xi)=>xi===si?{...x,st:'Signed',d:new Date().toLocaleDateString('en-US',{month:'short',day:'numeric'})}:x)};const allSigned=ns[i].signers.every(x=>x.st==='Signed');if(allSigned)ns[i].st='Completed';else ns[i].st='In Progress';setSigs(ns);toast('success','Signed',`${sg.n} signed`)}}>Click to sign</span>}</span>
+          </div>)}</div>
+          {s.st!=='Completed'&&<div className="flex gap-2 mt-3 pt-3 border-t border-slate-100">
+            <button onClick={()=>{toast('success','Reminder Sent',`Email reminders sent to ${s.signers.filter(x=>x.st!=='Signed').length} pending signer(s)`)}} className="px-3 py-1.5 rounded-lg text-[12px] font-black bg-royal-500 text-white btn-spring">Send Reminder</button>
+            <button onClick={()=>{const ns=[...sigs];ns[i]={...ns[i],signers:ns[i].signers.map(x=>({...x,st:'Signed',d:new Date().toLocaleDateString('en-US',{month:'short',day:'numeric'})})),st:'Completed'};setSigs(ns);toast('success','All Signed',`${s.id} completed`)}} className="px-3 py-1.5 rounded-lg text-[12px] font-black bg-emerald-500 text-white btn-spring">Sign All</button>
+            <button onClick={()=>{setSigs(sigs.filter((_,j)=>j!==i));toast('info','Voided',`${s.id} cancelled`)}} className="px-3 py-1.5 rounded-lg text-[12px] font-black bg-slate-100 text-red-600 hover:bg-red-50">Void</button>
+          </div>}
         </div>)}</div></div>
       <div className="bg-white rounded-2xl p-5 shadow-sm border border-slate-100"><h3 className="text-[17px] font-black text-slate-800 mb-3">Compliance</h3>
         <div className="grid grid-cols-3 gap-3">{[{n:'ESIGN Act',st:'Compliant',c:'#10B981'},{n:'UETA',st:'Compliant',c:'#10B981'},{n:'21 CFR Part 11',st:'Ready',c:'#F59E0B'}].map((c,i)=><div key={i} className="p-3 rounded-xl border border-slate-100 text-center fu" style={{animationDelay:`${.2+i*.04}s`}}><div className="w-10 h-10 rounded-full mx-auto mb-2 flex items-center justify-center" style={{background:c.c+'20'}}><I.Shield c={c.c} s={20}/></div><p className="text-[14px] font-black text-slate-800">{c.n}</p><p className="text-[12px] font-bold" style={{color:c.c}}>{c.st}</p></div>)}</div></div>
@@ -1909,11 +1951,13 @@ function AdminPage(){
 
     {/* NFR-001: Security */}
     {tab==='security'&&<div className="bg-white rounded-2xl p-5 shadow-sm border border-slate-100 fu" style={{animationDelay:'.08s'}}>
-      <h3 className="text-[17px] font-black text-slate-800 mb-4">Security Settings <span className="ml-2 px-2 py-0.5 rounded-lg bg-red-100 text-red-700 text-[11px] font-black">NFR-001</span></h3>
-      <div className="space-y-3">{[{n:'Encryption at Rest',st:true,d:'AES-256 for stored data'},{n:'Encryption in Transit',st:true,d:'TLS 1.3 for API'},{n:'Role-Based Access',st:true,d:'Admin, PM, CO, Viewer'},{n:'Session Timeout',st:true,d:'30 min inactivity auto-logout'},{n:'Password Policy',st:true,d:'8+ chars, complexity enforced'},{n:'Audit Logging',st:true,d:'All actions recorded'},{n:'Two-Factor Auth',st:false,d:'Optional enhanced security'},{n:'IP Whitelisting',st:false,d:'Restrict to approved IPs'}].map((s,i)=><div key={i} className="flex items-center gap-4 p-3 rounded-xl border border-slate-100 fu" style={{animationDelay:`${.1+i*.03}s`}}>
-        <div className={`w-8 h-8 rounded-lg flex items-center justify-center ${s.st?'bg-emerald-100':'bg-slate-100'}`}><I.Shield c={s.st?'#10B981':'#94A3B8'} s={16}/></div>
+      <h3 className="text-[17px] font-black text-slate-800 mb-4">Security Settings <span className="ml-2 px-2 py-0.5 rounded-lg bg-red-100 text-red-700 text-[11px] font-black">NFR-001</span> <span className="text-[12px] text-slate-400 font-semibold ml-1">{secSettings.filter(s=>s.st).length}/{secSettings.length} enabled</span></h3>
+      <div className="space-y-3">{secSettings.map((s,i)=><div key={i} className="flex items-center gap-4 p-3 rounded-xl border border-slate-100 fu" style={{animationDelay:`${.1+i*.03}s`}}>
+        <div className={`w-8 h-8 rounded-lg flex items-center justify-center transition-colors ${s.st?'bg-emerald-100':'bg-slate-100'}`}><I.Shield c={s.st?'#10B981':'#94A3B8'} s={16}/></div>
         <div className="flex-1"><p className="text-[14px] font-black text-slate-800">{s.n}</p><p className="text-[12px] text-slate-500 font-semibold">{s.d}</p></div>
-        <span className={`px-2.5 py-1 rounded-lg text-[11px] font-black ${s.st?'bg-emerald-100 text-emerald-700':'bg-slate-100 text-slate-500'}`}>{s.st?'Enabled':'Disabled'}</span></div>)}</div></div>}
+        <label className="relative inline-flex items-center cursor-pointer" onClick={()=>{const ns=[...secSettings];ns[i]={...ns[i],st:!ns[i].st};setSecSettings(ns);toast(ns[i].st?'success':'info',ns[i].st?'Enabled':'Disabled',s.n)}}><div className={`w-9 h-5 rounded-full after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:rounded-full after:h-4 after:w-4 after:transition-all ${s.st?'bg-emerald-500 after:translate-x-full':'bg-slate-200'}`}></div></label>
+      </div>)}</div>
+      <button onClick={()=>toast('success','Saved','Security settings updated')} className="mt-4 bg-gradient-to-r from-royal-500 to-royal-600 text-white px-6 py-2.5 rounded-xl text-[14px] font-black btn-spring shadow-lg shadow-blue-500/20">Save Security Settings</button></div>}
 
     {/* Users */}
     {tab==='users'&&<div className="space-y-5 fu" style={{animationDelay:'.08s'}}>
