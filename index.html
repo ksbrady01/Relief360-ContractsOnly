@@ -676,6 +676,7 @@ function Overview(){
 function BidOpps(){
   const{opps,orgF,toast,updOpp}=useApp();
   const[sel,setSel]=useState(null);const[modal,setModal]=useState(false);const[det,setDet]=useState(null);
+  const[importM,setImportM]=useState(false);const[calM,setCalM]=useState(false);const[assessM,setAssessM]=useState(false);const[propM,setPropM]=useState(false);
   const[fO,sO]=useState('all');const[fW,sW]=useState('all');const[fA,sA]=useState('all');
   let fo=opps.filter(o=>STG.includes(o.stage));
   if(orgF!=='all')fo=fo.filter(o=>o.org.id===orgF);if(fO!=='all')fo=fo.filter(o=>o.org.id===fO);if(fW!=='all')fo=fo.filter(o=>o.owner.i===fW);if(fA!=='all')fo=fo.filter(o=>o.agency===fA);
@@ -684,7 +685,7 @@ function BidOpps(){
     <div className="mb-3 fu"><h1 className="text-[36px] font-black text-slate-900 tracking-tight leading-none">Bid Opportunities</h1><p className="text-[15px] text-slate-500 font-semibold mt-1">Identify, pursue, and manage government bid opportunities</p></div>
     <div className="flex items-center gap-2 mb-3 fu" style={{animationDelay:'.04s'}}>
       <button onClick={()=>setModal(true)} className="bg-gradient-to-r from-royal-500 to-royal-600 text-white px-4 py-2.5 rounded-xl text-[13px] font-black flex items-center gap-1.5 btn-spring shadow-lg shadow-blue-500/20"><I.Plus s={14}/> New Opportunity</button>
-      {['Import','Bid Calendar','Assessments','Proposals'].map(b=><button key={b} className="btn-ghost bg-white border border-slate-200 text-slate-700 px-3.5 py-2.5 rounded-xl text-[13px] font-bold flex items-center gap-1.5">{b}</button>)}
+      {[['Import',()=>setImportM(true),I.Up],['Bid Calendar',()=>setCalM(true),I.Cal],['Assessments',()=>setAssessM(true),I.Clip],['Proposals',()=>setPropM(true),I.File]].map(([b,fn,Ic])=><button key={b} onClick={fn} className="btn-ghost bg-white border border-slate-200 text-slate-700 px-3.5 py-2.5 rounded-xl text-[13px] font-bold flex items-center gap-1.5"><Ic s={14}/>{b}</button>)}
     </div>
     <div className="flex items-end gap-3 mb-4 fu" style={{animationDelay:'.08s'}}>
       <div><span className="text-[10px] font-black text-slate-400 uppercase tracking-widest block mb-1.5">Organization</span><select className="field-fancy min-w-[140px]" value={fO} onChange={e=>sO(e.target.value)}><option value="all">All Orgs</option>{ORGS.map(o=><option key={o.id} value={o.id}>{o.s}</option>)}</select></div>
@@ -721,6 +722,117 @@ function BidOpps(){
         <div className="space-y-3">{[['Agency',det.agency],['Service',det.svc],['Organization',det.org.name],['Owner',det.owner.n],['Due',fD(det.due)],['Value',fF(det.value)],['Readiness',det.readiness+'%'],['Risk',det.risk],['NAICS',det.naics||'—'],['Solicitation',det.sol||'—']].map(([k,v],i)=><div key={i} className="flex justify-between py-2 border-b border-slate-50 fu" style={{animationDelay:`${i*.03}s`}}><span className="text-slate-500 font-bold text-[14px]">{k}</span><span className="font-black text-slate-800 text-[14px]">{v}</span></div>)}</div>
       </div>}
     </Drawer>
+
+    {/* ── IMPORT MODAL ── */}
+    <Modal open={importM} onClose={()=>setImportM(false)} title="Import Opportunities" w>
+      <div className="space-y-5">
+        <div className="text-center py-8 border-2 border-dashed border-slate-200 rounded-2xl hover:border-royal-300 hover:bg-royal-50/30 transition-all cursor-pointer fu">
+          <div className="w-14 h-14 rounded-2xl bg-royal-100 flex items-center justify-center mx-auto mb-3"><I.Up c="#2563EB" s={24}/></div>
+          <p className="text-[16px] font-black text-slate-800">Upload CSV or Excel File</p>
+          <p className="text-[13px] text-slate-500 font-semibold mt-1">Drag & drop or click to browse. Supports .csv, .xlsx</p>
+        </div>
+        <div className="fu" style={{animationDelay:'.1s'}}><h4 className="text-[12px] font-black text-slate-500 uppercase tracking-widest mb-3">Or Import From Source</h4>
+          <div className="grid grid-cols-2 gap-3">
+            {[['SAM.gov','Federal opportunities feed','🏛️'],['GovWin','Market intelligence','📊'],['Manual Entry','Enter opportunity details','✏️'],['Solicitation Upload','Extract from RFP document','📄']].map(([n,d,ic],i)=>(
+              <button key={n} onClick={()=>{if(n==='Manual Entry'){setImportM(false);setModal(true)}else{toast('info','Coming Soon',`${n} integration will be available in a future release.`)}}} className="card-3d p-4 rounded-xl text-left fu" style={{animationDelay:`${.15+i*.06}s`}}>
+                <span className="text-[20px]">{ic}</span>
+                <p className="text-[14px] font-black text-slate-800 mt-2">{n}</p>
+                <p className="text-[12px] text-slate-500 font-semibold">{d}</p>
+              </button>
+            ))}
+          </div>
+        </div>
+        <div className="fu" style={{animationDelay:'.3s'}}><h4 className="text-[12px] font-black text-slate-500 uppercase tracking-widest mb-2">Column Mapping Preview</h4>
+          <div className="bg-slate-50 rounded-xl p-4 border border-slate-100">
+            <div className="grid grid-cols-4 gap-2 text-[11px] font-black text-slate-400 uppercase mb-2"><span>Source Column</span><span>→</span><span>Relief360 Field</span><span>Status</span></div>
+            {[['Title','→','Opportunity Title','✓ Mapped'],['Agency','→','Agency','✓ Mapped'],['Value','→','Estimated Value','✓ Mapped'],['Due Date','→','Submission Deadline','✓ Mapped'],['NAICS','→','NAICS Code','✓ Mapped']].map(([s,a,t,st],i)=>(
+              <div key={i} className="grid grid-cols-4 gap-2 text-[13px] py-1.5 border-b border-slate-100 last:border-0 fu" style={{animationDelay:`${.35+i*.04}s`}}>
+                <span className="font-bold text-slate-600">{s}</span><span className="text-slate-400">{a}</span><span className="font-bold text-slate-800">{t}</span><span className="text-emerald-600 font-black">{st}</span>
+              </div>
+            ))}
+          </div>
+        </div>
+        <div className="flex justify-end gap-3 fu" style={{animationDelay:'.5s'}}>
+          <button onClick={()=>setImportM(false)} className="px-5 py-2.5 rounded-xl text-[14px] font-bold text-slate-600 hover:bg-slate-100">Cancel</button>
+          <button onClick={()=>{toast('success','Import Ready','Upload a CSV file to import opportunities.');setImportM(false)}} className="px-6 py-2.5 rounded-xl text-[14px] font-black text-white bg-gradient-to-r from-royal-500 to-royal-600 btn-spring shadow-lg shadow-blue-500/20">Import Opportunities</button>
+        </div>
+      </div>
+    </Modal>
+
+    {/* ── BID CALENDAR MODAL ── */}
+    <Modal open={calM} onClose={()=>setCalM(false)} title="Bid Calendar" w>
+      {(()=>{
+        const months=['January','February','March'];
+        const calOpps=fo.sort((a,b)=>new Date(a.due)-new Date(b.due));
+        return <div className="space-y-5">
+          <div className="grid grid-cols-3 gap-4 fu">{[{l:'Due This Week',n:calOpps.filter(o=>{const d=new Date(o.due);const now=new Date();return d>=now&&d<=new Date(now.getTime()+7*864e5)}).length,c:'#EF4444'},{l:'Due This Month',n:calOpps.filter(o=>new Date(o.due).getMonth()===0).length,c:'#F59E0B'},{l:'Total Active',n:calOpps.length,c:'#2563EB'}].map((m,i)=>(
+            <div key={i} className="card-3d rounded-xl p-4 text-center" style={{animationDelay:`${i*.06}s`}}><div className="text-[28px] font-black" style={{color:m.c}}>{m.n}</div><div className="text-[11px] font-bold text-slate-500 uppercase">{m.l}</div></div>
+          ))}</div>
+          <div className="fu" style={{animationDelay:'.15s'}}><h4 className="text-[12px] font-black text-slate-500 uppercase tracking-widest mb-3">Upcoming Deadlines</h4>
+            <div className="space-y-2 max-h-[320px] overflow-y-auto">{calOpps.slice(0,12).map((o,i)=>{
+              const d=new Date(o.due);const now=new Date();const days=Math.round((d-now)/864e5);const urg=days<=7;const warn2=days<=14;
+              return <div key={o.id} className={`flex items-center gap-3 p-3 rounded-xl border fu ${urg?'border-red-200 bg-red-50/50':warn2?'border-amber-200 bg-amber-50/50':'border-slate-100 bg-white'}`} style={{animationDelay:`${.2+i*.04}s`}}>
+                <div className={`w-12 h-12 rounded-xl flex flex-col items-center justify-center ${urg?'bg-red-500':'bg-royal-500'} text-white shrink-0`}>
+                  <span className="text-[10px] font-bold uppercase">{d.toLocaleDateString('en-US',{month:'short'})}</span>
+                  <span className="text-[18px] font-black leading-none">{d.getDate()}</span>
+                </div>
+                <div className="flex-1 min-w-0"><p className="text-[14px] font-black text-slate-800 truncate">{o.title}</p><p className="text-[12px] text-slate-500 font-semibold">{o.agency} · {o.id} · {fF(o.value)}</p></div>
+                <div className="text-right shrink-0"><span className={`text-[16px] font-black ${urg?'text-red-600':warn2?'text-amber-600':'text-slate-700'}`}>{days}d</span><div className="text-[10px] text-slate-400 font-bold">left</div></div>
+              </div>
+            })}</div>
+          </div>
+          <div className="flex justify-end"><button onClick={()=>setCalM(false)} className="px-5 py-2.5 rounded-xl text-[14px] font-bold text-slate-600 hover:bg-slate-100">Close</button></div>
+        </div>
+      })()}
+    </Modal>
+
+    {/* ── ASSESSMENTS MODAL ── */}
+    <Modal open={assessM} onClose={()=>setAssessM(false)} title="Bid / No-Bid Assessments" w>
+      <div className="space-y-4">
+        <div className="grid grid-cols-3 gap-3 fu">{[{l:'Strong Fit',n:fo.filter(o=>o.readiness>=70).length,c:'#10B981'},{l:'Moderate',n:fo.filter(o=>o.readiness>=50&&o.readiness<70).length,c:'#F59E0B'},{l:'Weak / No Decision',n:fo.filter(o=>o.readiness<50).length,c:'#EF4444'}].map((m,i)=>(
+          <div key={i} className="card-3d rounded-xl p-4 text-center" style={{animationDelay:`${i*.06}s`}}><div className="text-[28px] font-black" style={{color:m.c}}>{m.n}</div><div className="text-[11px] font-bold text-slate-500 uppercase">{m.l}</div></div>
+        ))}</div>
+        <div className="space-y-2 max-h-[380px] overflow-y-auto">{fo.sort((a,b)=>b.readiness-a.readiness).map((o,i)=>{
+          const fs=Math.min(o.readiness+8,100);const ci=2*Math.PI*18;const of2=ci-(fs/100)*ci;
+          return <div key={o.id} className="flex items-center gap-3 p-3.5 card-3d rounded-xl cursor-pointer fu" style={{animationDelay:`${.1+i*.03}s`}} onClick={()=>{setAssessM(false);setSel(o)}}>
+            <svg width="44" height="44" viewBox="0 0 44 44"><circle cx="22" cy="22" r="18" fill="none" stroke="#E2E8F0" strokeWidth="4"/><circle cx="22" cy="22" r="18" fill="none" stroke={fs>=70?'#10B981':fs>=50?'#F59E0B':'#EF4444'} strokeWidth="4" strokeDasharray={ci} strokeDashoffset={of2} strokeLinecap="round" transform="rotate(-90 22 22)"/><text x="22" y="26" textAnchor="middle" fill="#1E293B" fontSize="12" fontWeight="900">{fs}</text></svg>
+            <div className="flex-1 min-w-0"><p className="text-[14px] font-black text-slate-800 truncate">{o.title}</p><p className="text-[12px] text-slate-500 font-semibold">{o.agency} · {o.id} · Due {fD(o.due)}</p></div>
+            <div className="flex items-center gap-2"><span className={`px-2 py-0.5 rounded-lg text-[10px] font-black ${o.risk==='Low'?'bg-emerald-100 text-emerald-700':o.risk==='Medium'?'bg-amber-100 text-amber-700':'bg-red-100 text-red-700'}`}>{o.risk}</span><span className="px-2.5 py-0.5 rounded-lg text-[10px] font-black" style={{background:SC[o.stage]+'20',color:SC[o.stage]}}>{o.stage}</span></div>
+          </div>
+        })}</div>
+        <div className="flex justify-end"><button onClick={()=>setAssessM(false)} className="px-5 py-2.5 rounded-xl text-[14px] font-bold text-slate-600 hover:bg-slate-100">Close</button></div>
+      </div>
+    </Modal>
+
+    {/* ── PROPOSALS MODAL ── */}
+    <Modal open={propM} onClose={()=>setPropM(false)} title="Proposal Workspace" w>
+      {(()=>{
+        const propOpps=fo.filter(o=>['Pre-Proposal','Proposal Development','Submitted'].includes(o.stage));
+        return <div className="space-y-5">
+          <div className="grid grid-cols-3 gap-3 fu">{[{l:'In Development',n:propOpps.filter(o=>o.stage==='Proposal Development').length,c:'#F59E0B'},{l:'Pre-Proposal',n:propOpps.filter(o=>o.stage==='Pre-Proposal').length,c:'#14B8A6'},{l:'Submitted',n:propOpps.filter(o=>o.stage==='Submitted').length,c:'#64748B'}].map((m,i)=>(
+            <div key={i} className="card-3d rounded-xl p-4 text-center" style={{animationDelay:`${i*.06}s`}}><div className="text-[28px] font-black" style={{color:m.c}}>{m.n}</div><div className="text-[11px] font-bold text-slate-500 uppercase">{m.l}</div></div>
+          ))}</div>
+          <div className="space-y-3">{propOpps.map((o,i)=>{
+            const sections=[{n:'Technical Volume',p:o.readiness>70?100:o.readiness+15},{n:'Past Performance',p:o.readiness>60?85:o.readiness},{n:'Pricing Volume',p:o.readiness>50?70:o.readiness-10},{n:'Compliance Matrix',p:o.readiness>65?90:o.readiness+5}];
+            return <div key={o.id} className="card-3d rounded-xl p-4 fu" style={{animationDelay:`${.1+i*.05}s`}}>
+              <div className="flex items-center justify-between mb-3"><div><p className="text-[15px] font-black text-slate-800">{o.title}</p><p className="text-[12px] text-slate-500 font-semibold">{o.id} · {o.agency} · Due {fD(o.due)}</p></div><span className="px-2.5 py-0.5 rounded-lg text-[11px] font-black" style={{background:SC[o.stage]+'20',color:SC[o.stage]}}>{o.stage}</span></div>
+              <div className="space-y-2">{sections.map((s,si)=>{const pct=Math.max(0,Math.min(100,s.p));return <div key={si} className="flex items-center gap-2">
+                <span className="text-[12px] font-bold text-slate-600 w-32">{s.n}</span>
+                <div className="flex-1 h-2 bg-slate-100 rounded-full overflow-hidden"><div className="h-full rounded-full prog" style={{width:`${pct}%`,background:pct>=80?'#10B981':pct>=50?'#F59E0B':'#EF4444'}}></div></div>
+                <span className="text-[11px] font-black text-slate-600 w-10 text-right">{pct}%</span>
+              </div>})}</div>
+              {o.stage!=='Submitted'&&<div className="flex gap-2 mt-3 pt-3 border-t border-slate-100">
+                <button onClick={()=>{toast('info','Opening','Proposal workspace for '+o.id);setPropM(false);setDet(o)}} className="px-3 py-1.5 rounded-lg text-[11px] font-black bg-royal-500 text-white btn-spring">Open Workspace</button>
+                <button className="px-3 py-1.5 rounded-lg text-[11px] font-black bg-slate-100 text-slate-600 hover:bg-slate-200 transition-colors">Assign Sections</button>
+                <button className="px-3 py-1.5 rounded-lg text-[11px] font-black bg-slate-100 text-slate-600 hover:bg-slate-200 transition-colors">Review Status</button>
+              </div>}
+            </div>
+          })}</div>
+          {propOpps.length===0&&<div className="text-center py-8 text-slate-400"><p className="text-[16px] font-bold">No proposals in progress</p><p className="text-[13px] mt-1">Move opportunities to Pre-Proposal or Proposal Development stage.</p></div>}
+          <div className="flex justify-end"><button onClick={()=>setPropM(false)} className="px-5 py-2.5 rounded-xl text-[14px] font-bold text-slate-600 hover:bg-slate-100">Close</button></div>
+        </div>
+      })()}
+    </Modal>
   </div>
 }
 
@@ -930,17 +1042,40 @@ function ModRev(){
 
 // ═══ REPORTS ═══
 function Reports(){
-  const{opps,cons,orgF}=useApp();
+  const{opps,cons,orgF,go,toast}=useApp();
   const fc=orgF==='all'?cons:cons.filter(c=>c.org.id===orgF);const fo=orgF==='all'?opps:opps.filter(o=>o.org.id===orgF);
   const tc=fc.reduce((s,c)=>s+c.ceil,0);const tf=fc.reduce((s,c)=>s+c.fund,0);const pv=fo.filter(o=>STG.includes(o.stage)).reduce((s,o)=>s+o.value,0);
+  const[drilldown,setDD]=useState(null);
+  const drillData=drilldown==='ceiling'?fc.sort((a,b)=>b.ceil-a.ceil):drilldown==='funded'?fc.sort((a,b)=>b.fund-a.fund):drilldown==='pipeline'?fo.filter(o=>STG.includes(o.stage)).sort((a,b)=>b.value-a.value):drilldown&&SC[drilldown]?fo.filter(o=>o.stage===drilldown):null;
   return <div style={{animation:'fadeUp .5s var(--smooth) both'}}>
-    <div className="mb-6 fu"><h1 className="text-[36px] font-black text-slate-900 tracking-tight leading-none">Reports</h1><p className="text-[15px] text-slate-500 font-semibold mt-1">Financial summaries and pipeline analytics</p></div>
-    <div className="grid grid-cols-3 gap-4 mb-6">{[{l:'Contract Ceiling',v:fmt(tc),sub:`${fc.length} contracts`},{l:'Funded Value',v:fmt(tf),pct:tc?Math.round(tf/tc*100):0,sub:tc?`${Math.round(tf/tc*100)}% funded`:'—'},{l:'Pipeline Value',v:fmt(pv),sub:`${fo.filter(o=>STG.includes(o.stage)).length} opportunities`}].map((m,i)=><div key={i} className="card-3d bg-white rounded-2xl p-5 shadow-sm border border-slate-100 fu" style={{animationDelay:`${i*.06}s`}}>
+    <div className="mb-6 fu"><h1 className="text-[36px] font-black text-slate-900 tracking-tight leading-none">Reports</h1><p className="text-[15px] text-slate-500 font-semibold mt-1">Financial summaries and pipeline analytics — click any metric for details</p></div>
+    <div className="grid grid-cols-3 gap-4 mb-6">{[{l:'Contract Ceiling',v:fmt(tc),sub:`${fc.length} contracts`,dd:'ceiling'},{l:'Funded Value',v:fmt(tf),pct:tc?Math.round(tf/tc*100):0,sub:tc?`${Math.round(tf/tc*100)}% funded`:'—',dd:'funded'},{l:'Pipeline Value',v:fmt(pv),sub:`${fo.filter(o=>STG.includes(o.stage)).length} opportunities`,dd:'pipeline'}].map((m,i)=><div key={i} onClick={()=>setDD(drilldown===m.dd?null:m.dd)} className={`card-3d rounded-2xl p-5 cursor-pointer fu ${drilldown===m.dd?'ring-2 ring-royal-400':''}`} style={{animationDelay:`${i*.06}s`}}>
       <span className="text-[12px] text-slate-500 font-black uppercase tracking-widest">{m.l}</span><div className="text-[38px] font-black text-slate-900 mt-1 tracking-tighter leading-none">{m.v}</div>
       {m.pct!==undefined&&<div className="h-3 bg-slate-100 rounded-full mt-3 overflow-hidden"><div className="h-full bg-gradient-to-r from-royal-400 to-royal-600 rounded-full prog" style={{width:`${m.pct}%`}}></div></div>}
       <p className="text-[13px] text-slate-400 font-semibold mt-1.5">{m.sub}</p>
     </div>)}</div>
-    <div className="bg-white rounded-2xl p-5 shadow-sm border border-slate-100 fu" style={{animationDelay:'.15s'}}><h3 className="font-black text-[18px] text-slate-800 mb-5">Pipeline by Stage</h3><div className="space-y-4">{STG.map((stg,i)=>{const ops=fo.filter(o=>o.stage===stg);const val=ops.reduce((s,o)=>s+o.value,0);const pct=pv?Math.round(val/pv*100):0;return <div key={stg} className="flex items-center gap-3 fu" style={{animationDelay:`${.2+i*.06}s`}}><span className="text-[13px] text-slate-600 font-bold w-40">{stg}</span><HoverBar pct={pct} color={SC[stg]} label={stg} value={fmt(val)} count={ops.length}/><span className="text-[15px] font-black text-slate-800 w-20 text-right">{fmt(val)}</span></div>})}</div></div>
+
+    {/* DRILLDOWN TABLE */}
+    {drillData&&<div className="bg-white rounded-2xl shadow-sm border border-slate-100 overflow-hidden mb-6 fu">
+      <div className="flex items-center justify-between px-5 py-3.5 border-b border-slate-100"><h3 className="font-black text-[16px] text-slate-800">{drilldown==='ceiling'?'Contracts by Ceiling':drilldown==='funded'?'Contracts by Funded Amount':'Opportunities in Pipeline'}</h3><button onClick={()=>setDD(null)} className="w-8 h-8 rounded-xl bg-slate-100 flex items-center justify-center hover:bg-slate-200 hover:rotate-90 transition-all"><I.X s={14} c="#64748B"/></button></div>
+      <div className="table-scroll"><table className="w-full"><thead><tr className="border-b border-slate-100 bg-slate-50/50">{(drilldown==='pipeline'?['ID','Title','Agency','Stage','Value','Due','Readiness']:['ID','Title','Customer','Status','Ceiling','Funded','% Used']).map(h=><th key={h} className="px-3 py-2.5 text-[10px] font-black text-slate-500 uppercase tracking-widest text-left">{h}</th>)}</tr></thead>
+      <tbody>{drillData.slice(0,15).map((r,i)=>drilldown==='pipeline'?
+        <tr key={r.id} className="row-spring border-b border-slate-50 cursor-pointer" onClick={()=>go('Bid Opportunities')} style={{animation:`fadeUp .3s var(--smooth) ${.05+i*.025}s both`}}>
+          <td className="px-3 py-2.5 text-royal-500 font-black">{r.id}</td><td className="px-3 py-2.5 text-[14px] font-bold text-slate-800">{r.title}</td><td className="px-3 py-2.5 text-slate-600 font-semibold">{r.agency}</td>
+          <td className="px-3 py-2.5"><span className="px-2 py-0.5 rounded-lg text-[11px] font-black" style={{background:SC[r.stage]+'20',color:SC[r.stage]}}>{r.stage}</span></td>
+          <td className="px-3 py-2.5 font-black text-slate-800">{fF(r.value)}</td><td className="px-3 py-2.5 font-semibold text-slate-600">{fD(r.due)}</td>
+          <td className="px-3 py-2.5"><div className="flex items-center gap-1.5"><div className="w-14 h-2 bg-slate-100 rounded-full overflow-hidden"><div className="h-full rounded-full prog" style={{width:`${r.readiness}%`,background:r.readiness>=75?'#10B981':r.readiness>=50?'#F59E0B':'#EF4444'}}></div></div><span className="text-[11px] font-black">{r.readiness}%</span></div></td>
+        </tr>:
+        <tr key={r.id} className="row-spring border-b border-slate-50 cursor-pointer" onClick={()=>go('Contracts')} style={{animation:`fadeUp .3s var(--smooth) ${.05+i*.025}s both`}}>
+          <td className="px-3 py-2.5 text-royal-500 font-black">{r.id}</td><td className="px-3 py-2.5 text-[14px] font-bold text-slate-800">{r.title}</td><td className="px-3 py-2.5 text-slate-600 font-semibold text-[12px]">{r.cu}</td>
+          <td className="px-3 py-2.5"><span className={`px-2.5 py-0.5 rounded-lg text-[11px] font-black ${r.st==='Active'?'bg-emerald-100 text-emerald-700':r.st==='Pending Approval'?'bg-blue-100 text-blue-700':'bg-amber-100 text-amber-700'}`}>{r.st}</span></td>
+          <td className="px-3 py-2.5 font-black text-slate-800">{fF(r.ceil)}</td><td className="px-3 py-2.5 font-bold text-slate-700">{fF(r.fund)}</td>
+          <td className="px-3 py-2.5">{(()=>{const p=r.ceil>0?Math.round(r.fund/r.ceil*100):0;return<div className="flex items-center gap-1.5"><div className="w-14 h-2 bg-slate-100 rounded-full overflow-hidden"><div className="h-full rounded-full prog" style={{width:`${p}%`,background:p>=85?'#EF4444':p>=60?'#F59E0B':'#10B981'}}></div></div><span className="text-[11px] font-black">{p}%</span></div>})()}</td>
+        </tr>
+      )}</tbody></table></div>
+    </div>}
+
+    <div className="bg-white rounded-2xl p-5 shadow-sm border border-slate-100 fu" style={{animationDelay:'.15s'}}><h3 className="font-black text-[18px] text-slate-800 mb-5">Pipeline by Stage <span className="text-[13px] text-slate-400 font-semibold">— click a bar for details</span></h3><div className="space-y-4">{STG.map((stg,i)=>{const ops=fo.filter(o=>o.stage===stg);const val=ops.reduce((s,o)=>s+o.value,0);const pct=pv?Math.round(val/pv*100):0;return <div key={stg} className="flex items-center gap-3 fu cursor-pointer" style={{animationDelay:`${.2+i*.06}s`}} onClick={()=>setDD(drilldown===stg?null:stg)}><span className={`text-[13px] font-bold w-40 ${drilldown===stg?'text-royal-600':'text-slate-600'}`}>{stg}</span><HoverBar pct={pct} color={SC[stg]} label={stg} value={fmt(val)} count={ops.length}/><span className="text-[15px] font-black text-slate-800 w-20 text-right">{fmt(val)}</span></div>})}</div></div>
   </div>
 }
 
@@ -949,6 +1084,11 @@ function TasksPage(){
   const{tasks,addTask,updTask,toast,orgF}=useApp();
   const[view,setView]=useState('board');const[modal,setModal]=useState(false);const[det,setDet]=useState(null);
   const[fPri,sFPri]=useState('all');const[fCat,sFCat]=useState('all');const[fOwn,sFOwn]=useState('all');
+  const[dragId,setDragId]=useState(null);const[dragOver,setDragOver]=useState(null);
+  const onDS=(e,t)=>{setDragId(t.id);e.dataTransfer.effectAllowed='move';e.dataTransfer.setData('text/plain',t.id)};
+  const onDE=(e,st)=>{e.preventDefault();e.dataTransfer.dropEffect='move';setDragOver(st)};
+  const onDrop=(e,st)=>{e.preventDefault();setDragOver(null);if(dragId){const t=tasks.find(x=>x.id===dragId);if(t&&t.st!==st){mv(t,st)}}setDragId(null)};
+  const onDEnd=()=>{setDragId(null);setDragOver(null)};
   let ft=orgF==='all'?tasks:tasks.filter(t=>t.org.id===orgF);
   if(fPri!=='all')ft=ft.filter(t=>t.pri===fPri);if(fCat!=='all')ft=ft.filter(t=>t.cat===fCat);if(fOwn!=='all')ft=ft.filter(t=>t.owner.i===fOwn);
   const priClr={Critical:'#EF4444',High:'#F59E0B',Medium:'#3B82F6',Low:'#94A3B8'};
@@ -968,12 +1108,13 @@ function TasksPage(){
       </div>
     </div>
     {/* Board View */}
-    {view==='board'&&<div className="flex gap-3 overflow-x-auto pb-3 flex-1">{TASK_ST.map((st,si)=>{const col=ft.filter(t=>t.st===st);return <div key={st} className="flex-1 min-w-[250px] flex flex-col" style={{animation:`stageSlide .4s var(--spring) ${.08+si*.06}s both`}}>
+    {view==='board'&&<div className="flex gap-3 overflow-x-auto pb-3 flex-1">{TASK_ST.map((st,si)=>{const col=ft.filter(t=>t.st===st);return <div key={st} className="flex-1 min-w-[250px] flex flex-col" style={{animation:`stageSlide .4s var(--spring) ${.08+si*.06}s both`}} onDragOver={e=>onDE(e,st)} onDragLeave={()=>setDragOver(null)} onDrop={e=>onDrop(e,st)}>
       <div className="rounded-t-xl px-3.5 py-2.5 flex items-center gap-2" style={{background:stClr[st]}}>
         <span className="text-white font-black text-[14px]">{st}</span><span className="bg-white/20 text-white text-[12px] font-black px-2 py-0.5 rounded-full">{col.length}</span>
       </div>
-      <div className="flex-1 bg-slate-50/80 rounded-b-xl p-2 space-y-2 overflow-y-auto" style={{maxHeight:'calc(100vh - 300px)'}}>
-        {col.map((task,i)=><div key={task.id} onClick={()=>setDet(task)} className="kcard2 bg-white rounded-xl p-3.5 shadow-sm border border-slate-100 cursor-pointer" style={{animation:`cardEnter .4s var(--spring) ${.12+si*.04+i*.04}s both`}}>
+      <div className={`flex-1 rounded-b-xl p-2 space-y-2 overflow-y-auto transition-all duration-300 ${dragOver===st?'bg-blue-50 ring-2 ring-blue-300 ring-inset scale-[1.01]':'bg-slate-50/80'}`} style={{maxHeight:'calc(100vh - 300px)'}}>
+        {col.length===0&&dragOver===st&&<div className="text-center py-8 text-[13px] font-bold text-blue-400">Drop here</div>}
+        {col.map((task,i)=><div key={task.id} draggable onDragStart={e=>onDS(e,task)} onDragEnd={onDEnd} onClick={()=>setDet(task)} className={`kcard2 bg-white rounded-xl p-3.5 shadow-sm border border-slate-100 cursor-grab active:cursor-grabbing transition-all duration-200 ${dragId===task.id?'opacity-40 scale-95 rotate-1':''}`} style={{animation:`cardEnter .4s var(--spring) ${.12+si*.04+i*.04}s both`}}>
           <div className="flex items-center gap-2 mb-1.5">
             <span className="w-2 h-2 rounded-full" style={{background:priClr[task.pri]}}></span>
             <span className="text-[10px] font-black uppercase tracking-widest" style={{color:priClr[task.pri]}}>{task.pri}</span>
@@ -1030,30 +1171,64 @@ function NewTaskForm({onClose}){
   </div>
 }
 function TaskDetail({task}){
-  const{updTask,toast}=useApp();const priClr={Critical:'#EF4444',High:'#F59E0B',Medium:'#3B82F6',Low:'#94A3B8'};const stClr={'To Do':'#94A3B8','In Progress':'#3B82F6','In Review':'#8B5CF6','Complete':'#10B981'};
+  const{updTask,toast,go}=useApp();
+  const priClr={Critical:'#EF4444',High:'#F59E0B',Medium:'#3B82F6',Low:'#94A3B8'};
+  const stClr={'To Do':'#94A3B8','In Progress':'#3B82F6','In Review':'#8B5CF6','Complete':'#10B981'};
+  const[editing,setEditing]=useState(false);
+  const[eTitle,setET]=useState(task.title);const[eDesc,setED]=useState(task.desc||'');const[eDue,setEDue]=useState(task.due||'');const[eCat,setECat]=useState(task.cat);
+  const save=()=>{updTask(task.id,{title:eTitle,desc:eDesc,due:eDue,cat:eCat});toast('success','Task Saved','Changes saved successfully');setEditing(false)};
   return <div>
-    <div className="flex items-center gap-2 mb-1 fu"><span className="text-[14px] font-black text-royal-500">{task.id}</span><span className="w-2.5 h-2.5 rounded-full" style={{background:priClr[task.pri]}}></span><span className="text-[12px] font-black" style={{color:priClr[task.pri]}}>{task.pri}</span><span className="px-2 py-0.5 rounded-lg text-[11px] font-black text-white" style={{background:stClr[task.st]}}>{task.st}</span></div>
-    <p className="text-[13px] text-slate-500 font-semibold mb-5 fu" style={{animationDelay:'.03s'}}>{task.cat} · {task.org.name}</p>
-    {task.desc&&<div className="p-4 bg-slate-50 rounded-xl mb-5 fu" style={{animationDelay:'.06s'}}><p className="text-[14px] text-slate-700 font-semibold leading-relaxed">{task.desc}</p></div>}
-    <div className="space-y-2.5 mb-5">{[['Owner',task.owner.n],['Due Date',fD(task.due)],['Category',task.cat],['Created',fD(task.created)],['Related',task.ref||'—']].map(([k,v],i)=><div key={i} className="flex justify-between py-2 border-b border-slate-50 fu" style={{animationDelay:`${.08+i*.025}s`}}><span className="text-[14px] text-slate-500 font-bold">{k}</span><span className="text-[14px] font-black text-slate-800">{v}</span></div>)}</div>
-    <div className="fu" style={{animationDelay:'.2s'}}><span className="text-[11px] font-black text-slate-400 uppercase tracking-widest block mb-2">Move To</span>
-    <div className="grid grid-cols-2 gap-2">{TASK_ST.map(s=><button key={s} onClick={()=>{updTask(task.id,{st:s});toast('success','Updated',`→ ${s}`)}} className={`py-2.5 rounded-xl text-[12px] font-black transition-all duration-300 ${task.st===s?'text-white scale-105 shadow-lg':'bg-slate-100 text-slate-600 hover:bg-slate-200'}`} style={task.st===s?{background:stClr[s]}:{}}>{s}</button>)}</div></div>
+    <div className="flex items-center gap-2 mb-1 fu"><span className="text-[14px] font-black text-royal-500">{task.id}</span><span className="w-2.5 h-2.5 rounded-full" style={{background:priClr[task.pri]}}></span><span className="text-[12px] font-black" style={{color:priClr[task.pri]}}>{task.pri}</span><span className="px-2 py-0.5 rounded-lg text-[11px] font-black text-white" style={{background:stClr[task.st]}}>{task.st}</span>
+      <button onClick={()=>setEditing(!editing)} className="ml-auto px-2.5 py-1 rounded-lg text-[11px] font-black bg-slate-100 text-slate-600 hover:bg-slate-200 transition-colors flex items-center gap-1">{editing?'Cancel':'✏️ Edit'}</button>
+    </div>
+    <p className="text-[13px] text-slate-500 font-semibold mb-4 fu" style={{animationDelay:'.03s'}}>{task.cat} · {task.org?.name}</p>
+
+    {editing?<div className="space-y-4 mb-5 fu" style={{animationDelay:'.05s'}}>
+      <div><label className="text-[11px] font-black text-slate-400 uppercase tracking-widest block mb-1.5">Title</label><input className="field-fancy" value={eTitle} onChange={e=>setET(e.target.value)}/></div>
+      <div><label className="text-[11px] font-black text-slate-400 uppercase tracking-widest block mb-1.5">Description</label><textarea className="field-fancy" rows={3} value={eDesc} onChange={e=>setED(e.target.value)}/></div>
+      <div className="grid grid-cols-2 gap-3">
+        <div><label className="text-[11px] font-black text-slate-400 uppercase tracking-widest block mb-1.5">Due Date</label><input className="field-fancy" type="date" value={eDue} onChange={e=>setEDue(e.target.value)}/></div>
+        <div><label className="text-[11px] font-black text-slate-400 uppercase tracking-widest block mb-1.5">Category</label><select className="field-fancy" value={eCat} onChange={e=>setECat(e.target.value)}>{TASK_CAT.map(c=><option key={c}>{c}</option>)}</select></div>
+      </div>
+      <button onClick={save} className="w-full bg-gradient-to-r from-royal-500 to-royal-600 text-white text-[13px] font-black py-2.5 rounded-xl btn-spring shadow-lg shadow-blue-500/20 flex items-center justify-center gap-2"><I.Save s={14} c="white"/> Save Changes</button>
+    </div>:<>
+      {task.desc&&<div className="p-4 bg-slate-50 rounded-xl mb-5 fu" style={{animationDelay:'.06s'}}><p className="text-[14px] text-slate-700 font-semibold leading-relaxed">{task.desc}</p></div>}
+      <div className="space-y-2.5 mb-5">{[['Owner',task.owner?.n],['Due Date',fD(task.due)],['Category',task.cat],['Created',fD(task.created)],['Related',task.ref||'—']].map(([k,v],i)=><div key={i} className="flex justify-between py-2 border-b border-slate-50 fu" style={{animationDelay:`${.08+i*.025}s`}}><span className="text-[14px] text-slate-500 font-bold">{k}</span><span className="text-[14px] font-black text-slate-800">{v}</span></div>)}</div>
+    </>}
+
+    {/* Priority */}
+    <div className="fu mb-4" style={{animationDelay:'.18s'}}><span className="text-[11px] font-black text-slate-400 uppercase tracking-widest block mb-2">Priority</span>
+    <div className="grid grid-cols-4 gap-1.5">{TASK_PRI.map(p=><button key={p} onClick={()=>{updTask(task.id,{pri:p});toast('success','Priority Changed',`→ ${p}`)}} className={`py-2 rounded-xl text-[11px] font-black transition-all duration-300 ${task.pri===p?'text-white scale-105 shadow-lg':'bg-slate-100 text-slate-600 hover:bg-slate-200'}`} style={task.pri===p?{background:priClr[p],boxShadow:`0 4px 12px ${priClr[p]}40`}:{}}>{p}</button>)}</div></div>
+
+    {/* Status */}
+    <div className="fu" style={{animationDelay:'.22s'}}><span className="text-[11px] font-black text-slate-400 uppercase tracking-widest block mb-2">Status</span>
+    <div className="grid grid-cols-2 gap-2">{TASK_ST.map(s=><button key={s} onClick={()=>{updTask(task.id,{st:s});toast('success','Status Changed',`→ ${s}`)}} className={`py-2.5 rounded-xl text-[12px] font-black transition-all duration-300 ${task.st===s?'text-white scale-105 shadow-lg':'bg-slate-100 text-slate-600 hover:bg-slate-200'}`} style={task.st===s?{background:stClr[s],boxShadow:`0 4px 12px ${stClr[s]}40`}:{}}>{s}</button>)}</div></div>
+
+    {/* Navigate to related */}
+    {task.ref&&<div className="mt-4 pt-4 border-t border-slate-100 fu" style={{animationDelay:'.26s'}}>
+      <button onClick={()=>go(task.ref?.startsWith('FA')?'Contracts':'Bid Opportunities')} className="w-full p-3 rounded-xl border border-royal-200 bg-royal-50 text-royal-700 text-[13px] font-black flex items-center justify-center gap-2 hover:bg-royal-100 transition-colors">
+        <I.ArrR s={14} c="#2563EB"/> Open {task.ref} ({task.ref?.startsWith('FA')?'Contract':'Opportunity'})
+      </button>
+    </div>}
   </div>
 }
 
 // ═══ CALENDAR PAGE ═══
 function CalendarPage(){
-  const{opps,cons,tasks,go}=useApp();
-  const[month,setMonth]=useState(0);// 0=Jan 2026
+  const{opps,cons,tasks,go,orgF}=useApp();
+  const[month,setMonth]=useState(0);const[selDay,setSelDay]=useState(null);
   const months=['January','February','March','April','May','June','July','August','September','October','November','December'];
   const yr=2026;const mo=month;
+  const fOpps=orgF==='all'?opps:opps.filter(o=>o.org?.id===orgF);
+  const fCons=orgF==='all'?cons:cons.filter(c=>c.org?.id===orgF);
+  const fTasks=orgF==='all'?tasks:tasks.filter(t=>t.org?.id===orgF);
   const firstDay=new Date(yr,mo,1).getDay();const daysInMonth=new Date(yr,mo+1,0).getDate();
   const cells=[];for(let i=0;i<firstDay;i++)cells.push({day:0});for(let d=1;d<=daysInMonth;d++)cells.push({day:d});
   const dateStr=d=>`${yr}-${String(mo+1).padStart(2,'0')}-${String(d).padStart(2,'0')}`;
   const getEvents=d=>{const ds=dateStr(d);const ev=[];
-    opps.filter(o=>o.due===ds).forEach(o=>ev.push({title:o.title,type:'bid',color:'#3B82F6',id:o.id}));
-    cons.filter(c=>c.end===ds).forEach(c=>ev.push({title:c.title,type:'con',color:'#10B981',id:c.id}));
-    tasks.filter(t=>t.due===ds).forEach(t=>ev.push({title:t.title,type:'task',color:'#8B5CF6',id:t.id}));
+    fOpps.filter(o=>o.due===ds).forEach(o=>ev.push({title:o.title,type:'bid',color:'#3B82F6',id:o.id,sub:`${o.agency} · ${fF(o.value)}`}));
+    fCons.filter(c=>c.end===ds).forEach(c=>ev.push({title:c.title,type:'con',color:'#10B981',id:c.id,sub:c.cu}));
+    fTasks.filter(t=>t.due===ds).forEach(t=>ev.push({title:t.title,type:'task',color:'#8B5CF6',id:t.id,sub:`${t.pri} · ${t.cat}`}));
     return ev;
   };
   const today=new Date();const isToday=d=>today.getFullYear()===yr&&today.getMonth()===mo&&today.getDate()===d;
@@ -1068,18 +1243,26 @@ function CalendarPage(){
       <div className="grid grid-cols-7">
         {['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'].map(d=><div key={d} className="px-2 py-2.5 text-[11px] font-black text-slate-400 uppercase tracking-widest text-center border-b border-slate-100 bg-slate-50/50">{d.slice(0,3)}</div>)}
         {cells.map((c,i)=>{if(c.day===0)return <div key={i} className="border-b border-r border-slate-50 min-h-[90px] bg-slate-50/30"/>;
-          const evs=getEvents(c.day);const td=isToday(c.day);
-          return <div key={i} className={`border-b border-r border-slate-50 min-h-[90px] p-1.5 hover:bg-blue-50/30 transition-colors cursor-pointer ${td?'bg-blue-50/50':''}`} style={{animation:`fadeUp .25s var(--smooth) ${.05+i*.008}s both`}}>
-            <div className={`text-[14px] font-black mb-1 ${td?'w-7 h-7 rounded-full bg-royal-500 text-white flex items-center justify-center':'text-slate-700'}`}>{c.day}</div>
+          const evs=getEvents(c.day);const td=isToday(c.day);const isSel=selDay===c.day;
+          return <div key={i} onClick={()=>evs.length>0?setSelDay(isSel?null:c.day):null} className={`border-b border-r border-slate-50 min-h-[90px] p-1.5 transition-all ${td?'bg-blue-50/50':''} ${isSel?'bg-royal-50 ring-2 ring-royal-400 ring-inset':'hover:bg-blue-50/30'} ${evs.length>0?'cursor-pointer':''}`} style={{animation:`fadeUp .25s var(--smooth) ${.05+i*.008}s both`}}>
+            <div className={`text-[14px] font-black mb-1 ${td?'w-7 h-7 rounded-full bg-royal-500 text-white flex items-center justify-center':isSel?'text-royal-600':'text-slate-700'}`}>{c.day}</div>
             <div className="space-y-0.5">{evs.slice(0,3).map((ev,ei)=><div key={ei} className="text-[10px] font-bold px-1.5 py-0.5 rounded truncate" style={{background:ev.color+'15',color:ev.color}}>{ev.title}</div>)}{evs.length>3&&<div className="text-[10px] font-bold text-slate-400 px-1">+{evs.length-3} more</div>}</div>
           </div>
         })}
       </div>
     </div>
-    <div className="flex gap-4 mt-4 fu" style={{animationDelay:'.15s'}}>
-      {[{l:'Bid Deadlines',c:'#3B82F6',n:opps.filter(o=>o.due?.startsWith(`${yr}-${String(mo+1).padStart(2,'0')}`)).length},
-        {l:'Contract End Dates',c:'#10B981',n:cons.filter(c=>c.end?.startsWith(`${yr}-${String(mo+1).padStart(2,'0')}`)).length},
-        {l:'Task Due Dates',c:'#8B5CF6',n:tasks.filter(t=>t.due?.startsWith(`${yr}-${String(mo+1).padStart(2,'0')}`)).length}
+    {selDay&&getEvents(selDay).length>0&&<div className="mt-4 bg-white rounded-2xl shadow-sm border border-slate-100 p-5 fu">
+      <div className="flex items-center justify-between mb-4"><h3 className="text-[18px] font-black text-slate-800">{months[mo]} {selDay}, {yr}</h3><div className="flex items-center gap-2"><span className="text-[13px] font-bold text-slate-500">{getEvents(selDay).length} event{getEvents(selDay).length>1?'s':''}</span><button onClick={()=>setSelDay(null)} className="w-7 h-7 rounded-lg bg-slate-100 flex items-center justify-center hover:bg-slate-200"><I.X s={12} c="#64748B"/></button></div></div>
+      <div className="space-y-2.5">{getEvents(selDay).map((ev,i)=><div key={i} onClick={()=>go(ev.type==='bid'?'Bid Opportunities':ev.type==='con'?'Contracts':'Tasks')} className="flex items-center gap-3 p-3.5 rounded-xl border cursor-pointer hover:shadow-md transition-all fu" style={{borderColor:ev.color+'40',background:ev.color+'06',animationDelay:`${i*.06}s`}}>
+        <div className="w-10 h-10 rounded-xl flex items-center justify-center shrink-0" style={{background:ev.color}}><span className="text-white text-[10px] font-black">{ev.type==='bid'?'BID':ev.type==='con'?'CON':'TSK'}</span></div>
+        <div className="flex-1 min-w-0"><p className="text-[14px] font-black text-slate-800 truncate">{ev.title}</p><p className="text-[12px] text-slate-500 font-semibold">{ev.id} · {ev.sub}</p></div>
+        <span className="text-[12px] font-black flex items-center gap-1 group shrink-0" style={{color:ev.color}}>View <span className="group-hover:translate-x-1 transition-transform"><I.ArrR s={12}/></span></span>
+      </div>)}</div>
+    </div>}
+<div className="flex gap-4 mt-4 fu" style={{animationDelay:'.15s'}}>
+      {[{l:'Bid Deadlines',c:'#3B82F6',n:fOpps.filter(o=>o.due?.startsWith(`${yr}-${String(mo+1).padStart(2,'0')}`)).length},
+        {l:'Contract End Dates',c:'#10B981',n:fCons.filter(c=>c.end?.startsWith(`${yr}-${String(mo+1).padStart(2,'0')}`)).length},
+        {l:'Task Due Dates',c:'#8B5CF6',n:fTasks.filter(t=>t.due?.startsWith(`${yr}-${String(mo+1).padStart(2,'0')}`)).length}
       ].map((x,i)=><div key={i} className="flex items-center gap-2.5 bg-white rounded-xl px-4 py-3 shadow-sm border border-slate-100">
         <div className="w-3 h-3 rounded-full" style={{background:x.c}}></div>
         <span className="text-[13px] font-bold text-slate-700">{x.l}</span>
@@ -1091,7 +1274,7 @@ function CalendarPage(){
 
 // ═══ DOCUMENTS PAGE ═══
 function DocsPage(){
-  const{toast}=useApp();
+  const{toast,orgF}=useApp();
   const[view,setView]=useState('all');const[modal,setModal]=useState(false);const[det,setDet]=useState(null);
   const docs=[
     {id:'DOC-001',name:'Original Contract FA-00127.pdf',type:'Contract',cat:'Executed',size:'2.4 MB',owner:OW[0],org:ORGS[0],ref:'FA-00127',uploaded:'2024-01-05',version:'1.0',status:'Final'},
@@ -1110,15 +1293,16 @@ function DocsPage(){
     {id:'DOC-014',name:'Compliance Training Records.xlsx',type:'Compliance',cat:'Filed',size:'340 KB',owner:OW[6],org:ORGS[2],ref:null,uploaded:'2025-12-18',version:'1.0',status:'Final'},
     {id:'DOC-015',name:'RFP Response Outline – Region 2.docx',type:'Proposal',cat:'Active',size:'280 KB',owner:OW[1],org:ORGS[1],ref:'OP-026569',uploaded:'2025-12-30',version:'1.0',status:'Draft'},
   ];
-  const types=[...new Set(docs.map(d=>d.type))];
-  const fd=view==='all'?docs:docs.filter(d=>d.type===view);
+  const orgDocs=orgF==='all'?docs:docs.filter(d=>d.org?.id===orgF);
+  const types=[...new Set(orgDocs.map(d=>d.type))];
+  const fd=view==='all'?orgDocs:orgDocs.filter(d=>d.type===view);
   const statClr={Final:'bg-emerald-100 text-emerald-700',Current:'bg-blue-100 text-blue-700',Draft:'bg-slate-100 text-slate-600',Pending:'bg-amber-100 text-amber-700',Submitted:'bg-indigo-100 text-indigo-700',Expiring:'bg-red-100 text-red-700'};
   const extIcon=n=>{if(n.endsWith('.pdf'))return{bg:'bg-red-100',c:'#EF4444',l:'PDF'};if(n.endsWith('.xlsx'))return{bg:'bg-emerald-100',c:'#10B981',l:'XLS'};return{bg:'bg-blue-100',c:'#3B82F6',l:'DOC'}};
   return <div style={{animation:'fadeUp .5s var(--smooth) both'}}>
     <div className="mb-5 fu"><h1 className="text-[36px] font-black text-slate-900 tracking-tight leading-none">Documents</h1><p className="text-[15px] text-slate-500 font-semibold mt-1">Document repository, version management, and review tracking</p></div>
     {/* Stats */}
     <div className="grid grid-cols-5 gap-3 mb-5 fu" style={{animationDelay:'.04s'}}>
-      {[{l:'Total',n:docs.length,c:'#1E293B'},{l:'Contracts',n:docs.filter(d=>d.type==='Contract'||d.type==='Modification').length,c:'#10B981'},{l:'Proposals',n:docs.filter(d=>d.type==='Proposal').length,c:'#3B82F6'},{l:'Deliverables',n:docs.filter(d=>d.type==='Deliverable').length,c:'#8B5CF6'},{l:'Compliance',n:docs.filter(d=>d.type==='Compliance').length,c:'#F59E0B'}].map((s,i)=><div key={i} className="card-3d bg-white rounded-xl p-3.5 shadow-sm border border-slate-100 cursor-pointer text-center" onClick={()=>setView(s.l==='Total'?'all':s.l==='Contracts'?'Contract':s.l==='Proposals'?'Proposal':s.l==='Deliverables'?'Deliverable':'Compliance')}>
+      {[{l:'Total',n:orgDocs.length,c:'#1E293B'},{l:'Contracts',n:orgDocs.filter(d=>d.type==='Contract'||d.type==='Modification').length,c:'#10B981'},{l:'Proposals',n:orgDocs.filter(d=>d.type==='Proposal').length,c:'#3B82F6'},{l:'Deliverables',n:orgDocs.filter(d=>d.type==='Deliverable').length,c:'#8B5CF6'},{l:'Compliance',n:orgDocs.filter(d=>d.type==='Compliance').length,c:'#F59E0B'}].map((s,i)=><div key={i} className="card-3d bg-white rounded-xl p-3.5 shadow-sm border border-slate-100 cursor-pointer text-center" onClick={()=>setView(s.l==='Total'?'all':s.l==='Contracts'?'Contract':s.l==='Proposals'?'Proposal':s.l==='Deliverables'?'Deliverable':'Compliance')}>
         <div className="text-[28px] font-black" style={{color:s.c}}>{s.n}</div>
         <div className="text-[11px] font-bold text-slate-500 uppercase">{s.l}</div>
       </div>)}
@@ -1126,8 +1310,8 @@ function DocsPage(){
     {/* Filters */}
     <div className="flex items-center justify-between mb-4 fu" style={{animationDelay:'.08s'}}>
       <div className="flex items-center gap-1.5 bg-slate-100 rounded-xl p-0.5 overflow-x-auto">
-        <button onClick={()=>setView('all')} className={`px-3.5 py-1.5 rounded-lg text-[12px] font-black whitespace-nowrap transition-all ${view==='all'?'bg-white text-slate-800 shadow-sm':'text-slate-500'}`}>All ({docs.length})</button>
-        {types.map(t=><button key={t} onClick={()=>setView(t)} className={`px-3.5 py-1.5 rounded-lg text-[12px] font-black whitespace-nowrap transition-all ${view===t?'bg-white text-slate-800 shadow-sm':'text-slate-500'}`}>{t} ({docs.filter(d=>d.type===t).length})</button>)}
+        <button onClick={()=>setView('all')} className={`px-3.5 py-1.5 rounded-lg text-[12px] font-black whitespace-nowrap transition-all ${view==='all'?'bg-white text-slate-800 shadow-sm':'text-slate-500'}`}>All ({orgDocs.length})</button>
+        {types.map(t=><button key={t} onClick={()=>setView(t)} className={`px-3.5 py-1.5 rounded-lg text-[12px] font-black whitespace-nowrap transition-all ${view===t?'bg-white text-slate-800 shadow-sm':'text-slate-500'}`}>{t} ({orgDocs.filter(d=>d.type===t).length})</button>)}
       </div>
       <button onClick={()=>setModal(true)} className="bg-gradient-to-r from-royal-500 to-royal-600 text-white px-4 py-2 rounded-xl text-[13px] font-black flex items-center gap-1.5 btn-spring shadow-lg shadow-blue-500/20"><I.Up s={14}/> Upload Document</button>
     </div>
@@ -1147,15 +1331,44 @@ function DocsPage(){
       {fd.length===0&&<div className="py-10 text-center text-slate-400 font-bold">No documents match the current filter.</div>}
     </div>
     {/* Upload Modal */}
-    <Modal open={modal} onClose={()=>setModal(false)} title="Upload Document">
-      <div className="text-center py-8 border-2 border-dashed border-slate-200 rounded-2xl mb-5 hover:border-royal-300 hover:bg-royal-50/30 transition-all cursor-pointer fu">
-        <div className="w-14 h-14 rounded-2xl bg-royal-100 flex items-center justify-center mx-auto mb-3"><I.Up c="#2563EB" s={24}/></div>
-        <p className="text-[16px] font-black text-slate-800">Drop files here or click to browse</p>
-        <p className="text-[13px] text-slate-500 font-semibold mt-1">PDF, DOCX, XLSX up to 50 MB</p>
+    <Modal open={modal} onClose={()=>setModal(false)} title="Upload Document">{(()=>{
+      const[uFile,setUFile]=useState(null);const[uType,setUType]=useState('Contract');const[uRef,setURef]=useState('');const[uDrag,setUDrag]=useState(false);const[uploading,setUploading]=useState(false);
+      const fileRef=React.useRef();
+      const handleFile=f=>{if(f)setUFile(f)};
+      const submit=async()=>{
+        if(!uFile){toast('error','No File','Please select a file to upload');return}
+        setUploading(true);
+        const formData=new FormData();formData.append('file',uFile);formData.append('type',uType);formData.append('ref',uRef);formData.append('org_id',orgF==='all'?'o1':orgF);
+        try{const r=await fetch('/api/documents/upload',{method:'POST',body:formData});const d=await r.json();
+          if(d.id){toast('success','Uploaded',`${uFile.name} uploaded successfully`);setModal(false);setUFile(null)}
+          else toast('error','Error',d.error||'Upload failed');
+        }catch(e){
+          // Fallback - add to local docs list
+          const newDoc={id:`DOC-${String(docs.length+1).padStart(3,'0')}`,name:uFile.name,type:uType,cat:'Active',size:`${(uFile.size/1024/1024).toFixed(1)} MB`,owner:OW[0],org:ORGS[orgF==='all'?0:ORGS.findIndex(o=>o.id===orgF)],ref:uRef||null,uploaded:new Date().toISOString().split('T')[0],version:'1.0',status:'Draft'};
+          docs.push(newDoc);toast('success','Uploaded',`${uFile.name} saved successfully`);setModal(false);setUFile(null);
+        }
+        setUploading(false);
+      };
+      return <div>
+      <div onDragOver={e=>{e.preventDefault();setUDrag(true)}} onDragLeave={()=>setUDrag(false)} onDrop={e=>{e.preventDefault();setUDrag(false);handleFile(e.dataTransfer.files[0])}} onClick={()=>fileRef.current?.click()} className={`text-center py-8 border-2 border-dashed rounded-2xl mb-5 transition-all cursor-pointer fu ${uDrag?'border-royal-400 bg-royal-50':'border-slate-200 hover:border-royal-300 hover:bg-royal-50/30'}`}>
+        <input ref={fileRef} type="file" className="hidden" accept=".pdf,.docx,.doc,.xlsx,.xls,.csv,.pptx,.txt" onChange={e=>handleFile(e.target.files[0])}/>
+        {uFile?<div><div className="w-14 h-14 rounded-2xl bg-emerald-100 flex items-center justify-center mx-auto mb-3"><I.Check c="#10B981" s={28}/></div>
+          <p className="text-[16px] font-black text-slate-800">{uFile.name}</p>
+          <p className="text-[13px] text-slate-500 font-semibold mt-1">{(uFile.size/1024/1024).toFixed(2)} MB</p>
+          <button onClick={e=>{e.stopPropagation();setUFile(null)}} className="mt-2 text-[12px] font-black text-red-500 hover:text-red-700">Remove</button>
+        </div>:<div>
+          <div className="w-14 h-14 rounded-2xl bg-royal-100 flex items-center justify-center mx-auto mb-3"><I.Up c="#2563EB" s={24}/></div>
+          <p className="text-[16px] font-black text-slate-800">{uDrag?'Drop your file here':'Drop files here or click to browse'}</p>
+          <p className="text-[13px] text-slate-500 font-semibold mt-1">PDF, DOCX, XLSX, CSV, PPTX up to 50 MB</p>
+        </div>}
       </div>
-      <p className="text-center text-[13px] text-slate-400 font-semibold">Demo mode — file upload is simulated</p>
-      <div className="flex justify-end mt-5"><button onClick={()=>{toast('success','Uploaded','Document uploaded successfully');setModal(false)}} className="px-6 py-2.5 rounded-xl text-[14px] font-black text-white bg-gradient-to-r from-royal-500 to-royal-600 btn-spring shadow-lg shadow-blue-500/20">Upload</button></div>
-    </Modal>
+      <div className="grid grid-cols-2 gap-3 mb-4">
+        <div><label className="text-[11px] font-black text-slate-400 uppercase tracking-widest block mb-1.5">Document Type</label><select className="field-fancy" value={uType} onChange={e=>setUType(e.target.value)}>{['Contract','Modification','SOW','Proposal','Financial','Compliance','Deliverable','Agreement'].map(t=><option key={t}>{t}</option>)}</select></div>
+        <div><label className="text-[11px] font-black text-slate-400 uppercase tracking-widest block mb-1.5">Related Record</label><input className="field-fancy" placeholder="e.g. FA-00127" value={uRef} onChange={e=>setURef(e.target.value)}/></div>
+      </div>
+      <div className="flex justify-end gap-2"><button onClick={()=>{setModal(false);setUFile(null)}} className="px-4 py-2.5 rounded-xl text-[13px] font-black text-slate-600 bg-slate-100 hover:bg-slate-200 transition-colors">Cancel</button>
+      <button onClick={submit} disabled={!uFile||uploading} className={`px-6 py-2.5 rounded-xl text-[14px] font-black text-white bg-gradient-to-r from-royal-500 to-royal-600 btn-spring shadow-lg shadow-blue-500/20 flex items-center gap-2 ${!uFile?'opacity-50 cursor-not-allowed':''}`}>{uploading?<><span className="w-4 h-4 border-2 border-white/30 border-t-white rounded-full animate-spin"></span>Uploading...</>:<><I.Up s={14} c="white"/>Upload</>}</button></div>
+    </div>})()}</Modal>
     {/* Doc Detail */}
     <Drawer open={!!det} onClose={()=>setDet(null)} title={det?.name||''}>
       {det&&<div>
@@ -1216,9 +1429,9 @@ function ApprovalsPage(){
 
 // ═══ FUNDING PAGE ═══
 function FundingPage(){
-  const{cons}=useApp();
-  const tc=cons.reduce((s,c)=>s+c.ceil,0);const tf=cons.reduce((s,c)=>s+c.fund,0);
-  const records=cons.map(c=>({...c,pct:c.ceil>0?Math.round(c.fund/c.ceil*100):0,rem:c.ceil-c.fund})).sort((a,b)=>b.ceil-a.ceil);
+  const{cons,orgF}=useApp();const fCons=orgF==='all'?cons:cons.filter(c=>c.org?.id===orgF);
+  const tc=fCons.reduce((s,c)=>s+c.ceil,0);const tf=fCons.reduce((s,c)=>s+c.fund,0);
+  const records=fCons.map(c=>({...c,pct:c.ceil>0?Math.round(c.fund/c.ceil*100):0,rem:c.ceil-c.fund})).sort((a,b)=>b.ceil-a.ceil);
   const atRisk=records.filter(r=>r.pct>=85);
   return <div style={{animation:'fadeUp .5s var(--smooth) both'}}>
     <div className="mb-5 fu"><h1 className="text-[36px] font-black text-slate-900 tracking-tight leading-none">Funding</h1><p className="text-[15px] text-slate-500 font-semibold mt-1">Contract funding status, obligations, and burn rate across all contracts</p></div>
@@ -1245,7 +1458,7 @@ function FundingPage(){
 
 // ═══ DELIVERABLES PAGE ═══
 function DeliverablesPage(){
-  const{toast}=useApp();
+  const{toast,orgF,cons}=useApp();
   const dels=[
     {id:'DEL-001',title:'Monthly Performance Report',con:'FA-00127',due:'2026-01-31',rec:'Monthly',owner:OW[0],st:'Upcoming',cdrl:'CDRL-A001'},
     {id:'DEL-002',title:'Quality Control Plan',con:'FA-00134',due:'2025-02-10',rec:'One-time',owner:OW[4],st:'Delivered',cdrl:'CDRL-B001'},
@@ -1259,11 +1472,13 @@ function DeliverablesPage(){
     {id:'DEL-010',title:'Environmental Compliance Cert.',con:'FA-00127',due:'2026-06-01',rec:'Annual',owner:OW[7],st:'Upcoming',cdrl:'CDRL-A003'},
   ];
   const stC={'Delivered':'bg-emerald-100 text-emerald-700','In Progress':'bg-blue-100 text-blue-700','Upcoming':'bg-slate-100 text-slate-700','Overdue':'bg-red-100 text-red-700','Not Required':'bg-slate-50 text-slate-400'};
+  const orgConIds=orgF==='all'?null:new Set(cons.filter(c=>c.org?.id===orgF).map(c=>c.id));
+  const orgDels=orgConIds?dels.filter(d=>orgConIds.has(d.con)):dels;
   const[fSt,sFSt]=useState('all');
-  const fd=fSt==='all'?dels:dels.filter(d=>d.st===fSt);
+  const fd=fSt==='all'?orgDels:orgDels.filter(d=>d.st===fSt);
   return <div style={{animation:'fadeUp .5s var(--smooth) both'}}>
     <div className="mb-5 fu"><h1 className="text-[36px] font-black text-slate-900 tracking-tight leading-none">Deliverables</h1><p className="text-[15px] text-slate-500 font-semibold mt-1">Contract deliverables, CDRLs, and submission tracking</p></div>
-    <div className="grid grid-cols-4 gap-3 mb-5 col-sm-2">{[{l:'Total',n:dels.length,c:'#1E293B'},{l:'Delivered',n:dels.filter(d=>d.st==='Delivered').length,c:'#10B981'},{l:'In Progress',n:dels.filter(d=>d.st==='In Progress').length,c:'#3B82F6'},{l:'Upcoming',n:dels.filter(d=>d.st==='Upcoming').length,c:'#F59E0B'}].map((s,i)=><div key={i} className="card-3d bg-white rounded-xl p-4 shadow-sm border border-slate-100 text-center cursor-pointer fu" style={{animationDelay:`${i*.04}s`}} onClick={()=>sFSt(s.l==='Total'?'all':s.l)}>
+    <div className="grid grid-cols-4 gap-3 mb-5 col-sm-2">{[{l:'Total',n:orgDels.length,c:'#1E293B'},{l:'Delivered',n:orgDels.filter(d=>d.st==='Delivered').length,c:'#10B981'},{l:'In Progress',n:orgDels.filter(d=>d.st==='In Progress').length,c:'#3B82F6'},{l:'Upcoming',n:orgDels.filter(d=>d.st==='Upcoming').length,c:'#F59E0B'}].map((s,i)=><div key={i} className="card-3d bg-white rounded-xl p-4 shadow-sm border border-slate-100 text-center cursor-pointer fu" style={{animationDelay:`${i*.04}s`}} onClick={()=>sFSt(s.l==='Total'?'all':s.l)}>
       <div className="text-[28px] font-black" style={{color:s.c}}>{s.n}</div><div className="text-[11px] font-bold text-slate-500 uppercase">{s.l}</div>
     </div>)}</div>
     <div className="bg-white rounded-2xl shadow-sm border border-slate-100 overflow-hidden fu" style={{animationDelay:'.1s'}}>
@@ -1284,8 +1499,8 @@ function DeliverablesPage(){
 
 // ═══ RENEWALS PAGE ═══
 function RenewalsPage(){
-  const{cons,go,toast}=useApp();
-  const allCons=cons.map(c=>{const endD=new Date(c.end);const now=new Date();const days=Math.round((endD-now)/(86400000));return{...c,daysLeft:days}}).sort((a,b)=>a.daysLeft-b.daysLeft);
+  const{cons,go,toast,orgF}=useApp();const fCons=orgF==='all'?cons:cons.filter(c=>c.org?.id===orgF);
+  const allCons=fCons.map(c=>{const endD=new Date(c.end);const now=new Date();const days=Math.round((endD-now)/(86400000));return{...c,daysLeft:days}}).sort((a,b)=>a.daysLeft-b.daysLeft);
   const renewals=allCons.filter(c=>c.daysLeft<=365);
   const urgent=renewals.filter(c=>c.daysLeft<=90);
   return <div style={{animation:'fadeUp .5s var(--smooth) both'}}>

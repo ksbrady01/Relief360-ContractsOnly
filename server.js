@@ -162,6 +162,54 @@ const server = http.createServer(async (req, res) => {
     if (p === '/api/documents' && method === 'GET') {
       return json(res, db.prepare('SELECT * FROM documents ORDER BY uploaded_at DESC').all());
     }
+    if (p === '/api/documents' && method === 'POST') {
+      const b = await parseBody(req);
+      const id = 'DOC-' + String(Date.now()).slice(-6);
+      const now = new Date().toISOString().split('T')[0];
+      db.prepare('INSERT INTO documents (id, name, doc_type, category, size, owner_initials, owner_name, org_id, related_ref, uploaded_at, version, status) VALUES (?,?,?,?,?,?,?,?,?,?,?,?)').run(id, b.title||'Untitled', b.type||'Contract', 'Active', b.file_size||'0 KB', 'KB', 'Kim Brady', b.org_id||'o1', b.ref||null, now, '1.0', 'Draft');
+      audit('document',id,'created',b);
+      return json(res, {id, success:true}, 201);
+    }
+    if (p === '/api/documents/upload' && method === 'POST') {
+      // Handle multipart file upload
+      const uploadsDir = path.join(DIR, 'uploads');
+      if (!fs.existsSync(uploadsDir)) fs.mkdirSync(uploadsDir, {recursive:true});
+      const chunks = [];
+      await new Promise(r => { req.on('data', c => chunks.push(c)); req.on('end', r); });
+      const buf = Buffer.concat(chunks);
+      const ct = req.headers['content-type'] || '';
+      const bm = ct.match(/boundary=(.+)/);
+      if (!bm) return json(res, {error:'No boundary'}, 400);
+      const boundary = '--' + bm[1];
+      const parts = buf.toString('binary').split(boundary).filter(p => p.includes('Content-Disposition'));
+      let fileName='', fileData=null, fields={};
+      for (const part of parts) {
+        const hEnd = part.indexOf('\r\n\r\n');
+        if (hEnd < 0) continue;
+        const headers = part.slice(0, hEnd);
+        const body = part.slice(hEnd + 4).replace(/\r\n--$/, '').replace(/\r\n$/, '');
+        const nameMatch = headers.match(/name="([^"]+)"/);
+        const fnMatch = headers.match(/filename="([^"]+)"/);
+        if (fnMatch) {
+          fileName = fnMatch[1];
+          fileData = Buffer.from(body, 'binary');
+        } else if (nameMatch) {
+          fields[nameMatch[1]] = body.trim();
+        }
+      }
+      if (fileData && fileName) {
+        const safeName = Date.now() + '-' + fileName.replace(/[^a-zA-Z0-9._-]/g, '_');
+        fs.writeFileSync(path.join(uploadsDir, safeName), fileData);
+        const id = 'DOC-' + String(Date.now()).slice(-6);
+        const sizeKB = (fileData.length / 1024).toFixed(0);
+        const sizeStr = sizeKB > 1024 ? `${(sizeKB/1024).toFixed(1)} MB` : `${sizeKB} KB`;
+        const now = new Date().toISOString().split('T')[0];
+        db.prepare('INSERT INTO documents (id, name, doc_type, category, size, owner_initials, owner_name, org_id, related_ref, uploaded_at, version, status) VALUES (?,?,?,?,?,?,?,?,?,?,?,?)').run(id, fileName, fields.type||'Contract', 'Active', sizeStr, 'KB', 'Kim Brady', fields.org_id||'o1', fields.ref||null, now, '1.0', 'Draft');
+        audit('document',id,'uploaded',{fileName, size:sizeStr, type:fields.type});
+        return json(res, {id, fileName, size:sizeStr, success:true}, 201);
+      }
+      return json(res, {error:'No file received'}, 400);
+    }
 
     // ── APPROVALS ──
     if (p === '/api/approvals' && method === 'GET') {
