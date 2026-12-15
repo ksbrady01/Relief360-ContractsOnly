@@ -434,7 +434,8 @@ function Header(){
     {(()=>{const{user,onLogout}=useApp();const[showU,setShowU]=useState(false);return <div className="relative"><button onClick={()=>setShowU(!showU)} className="w-10 h-10 rounded-full bg-gradient-to-br from-royal-400 to-royal-600 flex items-center justify-center text-white text-sm font-black cursor-pointer shadow-lg shadow-blue-500/25 pb2" style={{animationDelay:'.35s'}}>{user?.initials||'KB'}</button>
     {showU&&<div className="absolute top-full mt-2 right-0 bg-white rounded-2xl shadow-2xl border border-slate-200 py-3 w-56 z-50 su" style={{boxShadow:'0 20px 40px -8px rgba(0,0,0,.2)'}}>
       <div className="px-5 pb-3 border-b border-slate-100"><p className="text-[15px] font-black text-slate-800">{user?.full_name}</p><p className="text-[12px] text-slate-500 font-semibold">{user?.role} · {user?.email}</p></div>
-      <button onClick={()=>go('Administration')} className="w-full text-left px-5 py-2.5 text-[13px] font-bold text-slate-700 hover:bg-slate-50 flex items-center gap-2 transition-colors mt-1"><I.Gear s={14} c="#64748B"/>Settings</button>
+      <button onClick={()=>{setShowU(false);go('User Settings')}} className="w-full text-left px-5 py-2.5 text-[13px] font-bold text-slate-700 hover:bg-slate-50 flex items-center gap-2 transition-colors mt-1"><I.Users s={14} c="#64748B"/>My Profile</button>
+      <button onClick={()=>{setShowU(false);go('Administration')}} className="w-full text-left px-5 py-2.5 text-[13px] font-bold text-slate-700 hover:bg-slate-50 flex items-center gap-2 transition-colors"><I.Gear s={14} c="#64748B"/>Administration</button>
       <button onClick={()=>{setShowU(false);onLogout()}} className="w-full text-left px-5 py-2.5 text-[13px] font-bold text-red-600 hover:bg-red-50 flex items-center gap-2 transition-colors"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg>Sign Out</button>
     </div>}</div>})()}
   </header>
@@ -740,8 +741,8 @@ function Overview(){
 
 // ═══ BID OPPS ═══
 function BidOpps(){
-  const{opps,orgF,toast,updOpp}=useApp();
-  const[sel,setSel]=useState(null);const[modal,setModal]=useState(false);const[det,setDet]=useState(null);
+  const{opps,orgF,toast,updOpp,addCon,go}=useApp();
+  const[sel,setSel]=useState(null);const[modal,setModal]=useState(false);const[det,setDet]=useState(null);const[awardM,setAwardM]=useState(null);
   const[importM,setImportM]=useState(false);const[calM,setCalM]=useState(false);const[assessM,setAssessM]=useState(false);const[propM,setPropM]=useState(false);
   const[fO,sO]=useState('all');const[fW,sW]=useState('all');const[fA,sA]=useState('all');
   let fo=opps.filter(o=>STG.includes(o.stage));
@@ -804,9 +805,38 @@ function BidOpps(){
     <Modal open={modal} onClose={()=>setModal(false)} title="New Bid Opportunity" w><NewOppForm onClose={()=>setModal(false)}/></Modal>
     <Drawer open={!!det} onClose={()=>setDet(null)} title={det?.title||''}>
       {det&&<div><div className="flex gap-2 mb-5"><span className="text-[14px] font-black text-royal-500">{det.id}</span><span className="px-2.5 py-0.5 rounded-xl text-[12px] font-black" style={{background:SC[det.stage]+'20',color:SC[det.stage]}}>{det.stage}</span></div>
-        <div className="space-y-3">{[['Agency',det.agency],['Service',det.svc],['Organization',det.org.name],['Owner',det.owner.n],['Due',fD(det.due)],['Value',fF(det.value)],['Readiness',det.readiness+'%'],['Risk',det.risk],['NAICS',det.naics||'—'],['Solicitation',det.sol||'—']].map(([k,v],i)=><div key={i} className="flex justify-between py-2 border-b border-slate-50 fu" style={{animationDelay:`${i*.03}s`}}><span className="text-slate-500 font-bold text-[14px]">{k}</span><span className="font-black text-slate-800 text-[14px]">{v}</span></div>)}</div>
+        <div className="space-y-3 mb-5">{[['Agency',det.agency],['Service',det.svc],['Organization',det.org.name],['Owner',det.owner.n],['Due',fD(det.due)],['Value',fF(det.value)],['Readiness',det.readiness+'%'],['Risk',det.risk],['NAICS',det.naics||'—'],['Solicitation',det.sol||'—']].map(([k,v],i)=><div key={i} className="flex justify-between py-2 border-b border-slate-50 fu" style={{animationDelay:`${i*.03}s`}}><span className="text-slate-500 font-bold text-[14px]">{k}</span><span className="font-black text-slate-800 text-[14px]">{v}</span></div>)}</div>
+        {/* Stage Actions */}
+        <div className="space-y-2 fu" style={{animationDelay:'.35s'}}>
+          {det.stage==='Submitted'&&<button onClick={()=>setAwardM(det)} className="w-full bg-gradient-to-r from-emerald-500 to-emerald-600 text-white text-[14px] font-black py-3 rounded-xl btn-spring flex items-center justify-center gap-2 shadow-lg shadow-emerald-500/20"><I.Check s={16} c="white"/>Award — Convert to Contract</button>}
+          {det.stage!=='Submitted'&&STG.includes(det.stage)&&<button onClick={()=>{const ni=STG.indexOf(det.stage)+1;if(ni<STG.length){updOpp(det.id,{stage:STG[ni]});setDet({...det,stage:STG[ni]});toast('success','Advanced',`→ ${STG[ni]}`)}}} className="w-full bg-gradient-to-r from-royal-500 to-royal-600 text-white text-[13px] font-black py-2.5 rounded-xl btn-spring flex items-center justify-center gap-2 shadow-lg shadow-blue-500/20">Advance to {STG[Math.min(STG.indexOf(det.stage)+1,4)]} <I.ArrR s={14} c="white"/></button>}
+        </div>
       </div>}
     </Drawer>
+    {/* AWARD / CONVERT TO CONTRACT MODAL */}
+    <Modal open={!!awardM} onClose={()=>setAwardM(null)} title="Award — Convert to Contract" w>{awardM&&(()=>{
+      const[cId,setCId]=useState(`FA-${String(190+Math.floor(Math.random()*10)).padStart(5,'0')}`);
+      const[cType,setCType]=useState('Service Agreement');const[cStart,setCStart]=useState(new Date().toISOString().split('T')[0]);const[cEnd,setCEnd]=useState('');const[cCeil,setCCeil]=useState(String(awardM.value));const[cFund,setCFund]=useState(String(Math.round(awardM.value*.6)));
+      const convert=()=>{
+        if(!cEnd){toast('error','Required','Set contract end date');return}
+        const nc={id:cId,title:awardM.title,cu:awardM.agency,org:awardM.org,ow:awardM.owner,type:cType,start:cStart,end:cEnd,ceil:Number(cCeil),fund:Number(cFund),st:'Draft'};
+        addCon(nc);updOpp(awardM.id,{stage:'Awarded'});
+        toast('success','Contract Created',`${cId} created from ${awardM.id}`);setAwardM(null);setDet(null);
+        setTimeout(()=>go('Contracts'),500);
+      };
+      return <div className="space-y-4">
+        <div className="p-4 rounded-xl bg-emerald-50 border border-emerald-200 mb-2"><p className="text-[14px] font-black text-emerald-800">Converting: {awardM.id} — {awardM.title}</p><p className="text-[12px] text-emerald-700 font-semibold">{awardM.agency} · {fF(awardM.value)}</p></div>
+        <div className="grid grid-cols-2 gap-3">
+          <div><label className="text-[11px] font-black text-slate-400 uppercase tracking-widest block mb-1.5">Contract ID</label><input className="field-fancy" value={cId} onChange={e=>setCId(e.target.value)}/></div>
+          <div><label className="text-[11px] font-black text-slate-400 uppercase tracking-widest block mb-1.5">Contract Type</label><select className="field-fancy" value={cType} onChange={e=>setCType(e.target.value)}>{['Service Agreement','IDIQ','Time & Materials','Firm Fixed Price','Cost Plus','BPA','BOA'].map(t=><option key={t}>{t}</option>)}</select></div>
+          <div><label className="text-[11px] font-black text-slate-400 uppercase tracking-widest block mb-1.5">Start Date</label><input className="field-fancy" type="date" value={cStart} onChange={e=>setCStart(e.target.value)}/></div>
+          <div><label className="text-[11px] font-black text-slate-400 uppercase tracking-widest block mb-1.5">End Date</label><input className="field-fancy" type="date" value={cEnd} onChange={e=>setCEnd(e.target.value)}/></div>
+          <div><label className="text-[11px] font-black text-slate-400 uppercase tracking-widest block mb-1.5">Ceiling Value</label><input className="field-fancy" type="number" value={cCeil} onChange={e=>setCCeil(e.target.value)}/></div>
+          <div><label className="text-[11px] font-black text-slate-400 uppercase tracking-widest block mb-1.5">Initial Funding</label><input className="field-fancy" type="number" value={cFund} onChange={e=>setCFund(e.target.value)}/></div>
+        </div>
+        <div className="flex gap-2 pt-2"><button onClick={()=>setAwardM(null)} className="flex-1 py-2.5 rounded-xl text-[13px] font-black text-slate-600 bg-slate-100 hover:bg-slate-200">Cancel</button>
+        <button onClick={convert} className="flex-1 py-2.5 rounded-xl text-[13px] font-black text-white bg-gradient-to-r from-emerald-500 to-emerald-600 btn-spring shadow-lg shadow-emerald-500/20 flex items-center justify-center gap-2"><I.Check s={14} c="white"/>Create Contract</button></div>
+      </div>})()}</Modal>
 
     {/* ── IMPORT MODAL ── */}
     <Modal open={importM} onClose={()=>setImportM(false)} title="Import Opportunities" w>
@@ -977,7 +1007,15 @@ function ConDetail({con}){
 
     {/* Overview Tab */}
     {tab==='Overview'&&<div>
-      <div className="space-y-2.5 mb-5">{[['Customer',con.cu],['Organization',con.org.name],['Owner',con.ow.n],['Type',con.type],['Effective Date',fD(con.start)],['End Date',fD(con.end)],['Ceiling',fF(con.ceil)],['Funded',fF(con.fund)],['Remaining',fF(con.ceil-con.fund)]].map(([k,v],i)=><div key={i} className="flex justify-between py-2 border-b border-slate-50 fu" style={{animationDelay:`${i*.025}s`}}><span className="text-[14px] text-slate-500 font-bold">{k}</span><span className="text-[14px] font-black text-slate-800">{v}</span></div>)}</div>
+      <div className="space-y-2.5 mb-5">{[['Customer',con.cu],['Organization',con.org.name],['Owner',con.ow.n],['Type',con.type],['Effective Date',fD(con.start)],['End Date',fD(con.end)],['Ceiling',fF(con.ceil)],['Funded',fF(con.fund)],['Remaining',fF(con.ceil-con.fund)],
+        // Contract-type-specific fields
+        ...(con.type==='IDIQ'?[['Task Order Ceiling','Per task order'],['Ordering Period','5 Years'],['Min Guarantee',fF(Math.round(con.ceil*.02))],['IDIQ Vehicle','GSA MAS / OASIS']]:
+        con.type==='Time & Materials'?[['Labor Rate Schedule','Attached'],['T&M Ceiling (NTE)',fF(con.ceil)],['Billing Cycle','Bi-weekly'],['ODC Cap',fF(Math.round(con.ceil*.15))]]:
+        con.type==='Firm Fixed Price'?[['FFP Amount',fF(con.ceil)],['Payment Terms','Net 30'],['Deliverable-Based','Yes'],['CLINs','4 line items']]:
+        con.type==='Cost Plus'?[['Estimated Cost',fF(Math.round(con.ceil*.85))],['Fixed Fee',fF(Math.round(con.ceil*.08))],['Fee %','8%'],['Provisional Billing Rate','Approved']]:
+        con.type==='BPA'?[['BPA Ceiling',fF(con.ceil)],['Call Limit',fF(Math.round(con.ceil*.1))],['Ordering Period','3 Years'],['Calls Issued','12']]:
+        [['Period of Performance',`${fD(con.start)} – ${fD(con.end)}`],['Option Years','3 remaining'],['Base Period','Year 1 of 4'],['Labor Categories','Custodial, Grounds, Mgmt']])
+      ].map(([k,v],i)=><div key={i} className="flex justify-between py-2 border-b border-slate-50 fu" style={{animationDelay:`${i*.025}s`}}><span className="text-[14px] text-slate-500 font-bold">{k}</span><span className="text-[14px] font-black text-slate-800">{v}</span></div>)}</div>
       {/* Funding bar */}
       <div className="p-4 bg-gradient-to-r from-slate-50 to-blue-50/30 rounded-xl border border-slate-100 mb-5 fu" style={{animationDelay:'.25s'}}>
         <div className="flex justify-between items-center mb-2"><span className="text-[12px] font-black text-slate-500 uppercase tracking-widest">Funding Progress</span><span className="text-[14px] font-black text-slate-800">{fundPct}%</span></div>
@@ -1808,13 +1846,119 @@ function AdminPage(){
         <span className={`px-2.5 py-1 rounded-lg text-[11px] font-black ${s.st?'bg-emerald-100 text-emerald-700':'bg-slate-100 text-slate-500'}`}>{s.st?'Enabled':'Disabled'}</span></div>)}</div></div>}
 
     {/* Users */}
-    {tab==='users'&&<div className="bg-white rounded-2xl p-5 shadow-sm border border-slate-100 fu" style={{animationDelay:'.08s'}}>
-      <div className="flex items-center justify-between mb-4"><h3 className="text-[17px] font-black text-slate-800">User Management</h3><button onClick={()=>toast('success','Invited','Invitation sent')} className="bg-gradient-to-r from-royal-500 to-royal-600 text-white px-4 py-2 rounded-xl text-[13px] font-black flex items-center gap-1.5 btn-spring"><I.Plus s={14}/>Invite User</button></div>
-      <div className="space-y-2">{[{n:'Kim Brady',u:'admin',r:'Administrator',o:'Relief Enterprise',last:'Today'},{n:'James Thomas',u:'jthomas',r:'Program Manager',o:'Relief Enterprise',last:'Today'},{n:'Maria Garcia',u:'mgarcia',r:'Contracts Officer',o:'Relief Enterprise',last:'Yesterday'},{n:'Robert Wilson',u:'rwilson',r:'Project Manager',o:'Relief Texas',last:'2 days ago'},{n:'Sandra Patel',u:'spatel',r:'Project Manager',o:'Zlynx Enterprise',last:'3 days ago'}].map((u,i)=><div key={i} className="flex items-center gap-3 p-3 rounded-xl border border-slate-100 hover:bg-slate-50 transition-all fu" style={{animationDelay:`${.1+i*.04}s`}}>
-        <div className="w-10 h-10 rounded-full bg-gradient-to-br from-royal-400 to-royal-600 flex items-center justify-center text-white text-[12px] font-black">{u.n.split(' ').map(w=>w[0]).join('')}</div>
-        <div className="flex-1"><p className="text-[14px] font-black text-slate-800">{u.n}</p><p className="text-[12px] text-slate-500 font-semibold">@{u.u} · {u.o}</p></div>
-        <span className="px-2 py-0.5 rounded-lg text-[11px] font-black bg-slate-100 text-slate-600">{u.r}</span>
-        <span className="text-[12px] text-slate-400 font-semibold w-20 text-right">{u.last}</span></div>)}</div></div>}
+    {tab==='users'&&<div className="space-y-5 fu" style={{animationDelay:'.08s'}}>
+      <div className="bg-white rounded-2xl p-5 shadow-sm border border-slate-100">
+        <div className="flex items-center justify-between mb-4"><h3 className="text-[17px] font-black text-slate-800">User Management</h3><button onClick={()=>toast('success','Invited','Invitation sent')} className="bg-gradient-to-r from-royal-500 to-royal-600 text-white px-4 py-2 rounded-xl text-[13px] font-black flex items-center gap-1.5 btn-spring"><I.Plus s={14}/>Invite User</button></div>
+        <div className="space-y-2">{[{n:'Kim Brady',u:'admin',r:'Administrator',o:'Relief Enterprise',last:'Today'},{n:'Calvin Williams',u:'cwilliams',r:'Administrator',o:'Relief Enterprise',last:'Today'},{n:'James Thomas',u:'jthomas',r:'Program Manager',o:'Relief Enterprise',last:'Today'},{n:'Maria Garcia',u:'mgarcia',r:'Contracts Officer',o:'Relief Enterprise',last:'Yesterday'},{n:'Robert Wilson',u:'rwilson',r:'Project Manager',o:'Relief Texas',last:'2 days ago'},{n:'Sandra Patel',u:'spatel',r:'Project Manager',o:'Zlynx Enterprise',last:'3 days ago'}].map((u,i)=><div key={i} className="flex items-center gap-3 p-3 rounded-xl border border-slate-100 hover:bg-slate-50 transition-all fu" style={{animationDelay:`${.1+i*.04}s`}}>
+          <div className="w-10 h-10 rounded-full bg-gradient-to-br from-royal-400 to-royal-600 flex items-center justify-center text-white text-[12px] font-black">{u.n.split(' ').map(w=>w[0]).join('')}</div>
+          <div className="flex-1"><p className="text-[14px] font-black text-slate-800">{u.n}</p><p className="text-[12px] text-slate-500 font-semibold">@{u.u} · {u.o}</p></div>
+          <span className="px-2 py-0.5 rounded-lg text-[11px] font-black bg-slate-100 text-slate-600">{u.r}</span>
+          <span className="text-[12px] text-slate-400 font-semibold w-20 text-right">{u.last}</span></div>)}</div></div>
+      {/* Role Permissions Matrix */}
+      <div className="bg-white rounded-2xl p-5 shadow-sm border border-slate-100">
+        <h3 className="text-[17px] font-black text-slate-800 mb-4">Role Permissions</h3>
+        <div className="overflow-x-auto"><table className="w-full"><thead><tr className="border-b border-slate-100 bg-slate-50/50"><th className="px-3 py-2.5 text-[10px] font-black text-slate-500 uppercase tracking-widest text-left">Permission</th>{['Administrator','Program Manager','Contracts Officer','Project Manager','Viewer'].map(r=><th key={r} className="px-2 py-2.5 text-[10px] font-black text-slate-500 uppercase tracking-widest text-center">{r.split(' ')[0]}</th>)}</tr></thead>
+        <tbody>{[
+          {p:'View Contracts',perms:[true,true,true,true,true]},{p:'Create Contracts',perms:[true,true,true,false,false]},{p:'Edit Contracts',perms:[true,true,true,true,false]},{p:'Delete Contracts',perms:[true,false,false,false,false]},
+          {p:'Approve Modifications',perms:[true,false,true,false,false]},{p:'View Financials',perms:[true,true,true,true,false]},{p:'Record Payments',perms:[true,false,true,false,false]},
+          {p:'Manage Opportunities',perms:[true,true,true,true,false]},{p:'Bid Decisions',perms:[true,true,false,false,false]},{p:'Award Contracts',perms:[true,false,true,false,false]},
+          {p:'Upload Documents',perms:[true,true,true,true,false]},{p:'E-Signature Admin',perms:[true,false,true,false,false]},{p:'User Management',perms:[true,false,false,false,false]},
+          {p:'System Settings',perms:[true,false,false,false,false]},{p:'View Audit Trail',perms:[true,true,true,true,false]},{p:'Export Data',perms:[true,true,true,false,false]},
+        ].map((r,i)=><tr key={i} className="border-b border-slate-50 fu" style={{animationDelay:`${.15+i*.02}s`}}>
+          <td className="px-3 py-2.5 text-[13px] font-bold text-slate-700">{r.p}</td>
+          {r.perms.map((v,j)=><td key={j} className="px-2 py-2.5 text-center">{v?<span className="w-6 h-6 rounded-full bg-emerald-100 inline-flex items-center justify-center"><I.Check s={12} c="#10B981"/></span>:<span className="w-6 h-6 rounded-full bg-slate-100 inline-flex items-center justify-center"><I.X s={10} c="#CBD5E1"/></span>}</td>)}
+        </tr>)}</tbody></table></div>
+      </div>
+    </div>}
+  </div>
+}
+
+// ═══ USER SETTINGS PAGE ═══
+function UserSettingsPage(){
+  const{user,toast,dark,setDark}=useApp();
+  const[tab,setTab]=useState('profile');
+  const[name,setName]=useState(user?.full_name||'');const[email,setEmail]=useState(user?.email||'');const[phone,setPhone]=useState('');const[title,setTitle]=useState(user?.role||'');
+  const[avatarUrl,setAvatarUrl]=useState(null);const fileRef=React.useRef();
+  const handleAvatar=(e)=>{const f=e.target.files?.[0];if(f){const r=new FileReader();r.onload=ev=>setAvatarUrl(ev.target.result);r.readAsDataURL(f)}};
+  const saveProfile=()=>{toast('success','Profile Saved','Your profile has been updated successfully')};
+  return <div style={{animation:'fadeUp .5s var(--smooth) both'}}>
+    <div className="mb-5 fu"><h1 className="text-[36px] font-black text-slate-900 tracking-tight leading-none">User Settings</h1><p className="text-[15px] text-slate-500 font-semibold mt-1">Manage your profile, preferences, and account settings</p></div>
+    <div className="flex gap-2 mb-5 fu" style={{animationDelay:'.04s'}}>{[{k:'profile',l:'My Profile'},{k:'prefs',l:'Preferences'},{k:'security',l:'Security'},{k:'activity',l:'Activity Log'}].map(t=><button key={t.k} onClick={()=>setTab(t.k)} className={`px-4 py-2.5 rounded-xl text-[13px] font-black transition-all ${tab===t.k?'bg-royal-500 text-white shadow-lg shadow-blue-500/20':'bg-white text-slate-600 border border-slate-200 hover:bg-slate-50'}`}>{t.l}</button>)}</div>
+
+    {tab==='profile'&&<div className="grid grid-cols-3 gap-5 fu" style={{animationDelay:'.08s'}}>
+      {/* Avatar Card */}
+      <div className="bg-white rounded-2xl p-6 shadow-sm border border-slate-100 text-center">
+        <div className="relative inline-block mb-4">
+          {avatarUrl?<img src={avatarUrl} className="w-28 h-28 rounded-full object-cover border-4 border-white shadow-xl"/>
+          :<div className="w-28 h-28 rounded-full bg-gradient-to-br from-royal-400 to-royal-600 flex items-center justify-center text-white text-[36px] font-black shadow-xl border-4 border-white">{user?.initials||'CW'}</div>}
+          <button onClick={()=>fileRef.current?.click()} className="absolute bottom-1 right-1 w-9 h-9 rounded-full bg-royal-500 text-white flex items-center justify-center shadow-lg hover:bg-royal-600 transition-colors border-2 border-white"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/></svg></button>
+          <input ref={fileRef} type="file" className="hidden" accept="image/*" onChange={handleAvatar}/>
+        </div>
+        <h3 className="text-[20px] font-black text-slate-800">{user?.full_name}</h3>
+        <p className="text-[14px] text-slate-500 font-semibold">{user?.role}</p>
+        <p className="text-[13px] text-royal-500 font-bold mt-1">@{user?.username}</p>
+        <div className="mt-4 pt-4 border-t border-slate-100 space-y-2 text-left">
+          <div className="flex justify-between text-[13px]"><span className="text-slate-500 font-semibold">Organization</span><span className="font-bold text-slate-700">Relief Enterprise, Inc.</span></div>
+          <div className="flex justify-between text-[13px]"><span className="text-slate-500 font-semibold">Member Since</span><span className="font-bold text-slate-700">Jan 2024</span></div>
+          <div className="flex justify-between text-[13px]"><span className="text-slate-500 font-semibold">Last Login</span><span className="font-bold text-slate-700">Today</span></div>
+        </div>
+      </div>
+      {/* Edit Form */}
+      <div className="col-span-2 bg-white rounded-2xl p-6 shadow-sm border border-slate-100">
+        <h3 className="text-[17px] font-black text-slate-800 mb-5">Edit Profile</h3>
+        <div className="grid grid-cols-2 gap-4 mb-4">
+          <div><label className="text-[11px] font-black text-slate-400 uppercase tracking-widest block mb-1.5">Full Name</label><input className="field-fancy" value={name} onChange={e=>setName(e.target.value)}/></div>
+          <div><label className="text-[11px] font-black text-slate-400 uppercase tracking-widest block mb-1.5">Job Title</label><input className="field-fancy" value={title} onChange={e=>setTitle(e.target.value)}/></div>
+          <div><label className="text-[11px] font-black text-slate-400 uppercase tracking-widest block mb-1.5">Email</label><input className="field-fancy" type="email" value={email} onChange={e=>setEmail(e.target.value)}/></div>
+          <div><label className="text-[11px] font-black text-slate-400 uppercase tracking-widest block mb-1.5">Phone</label><input className="field-fancy" placeholder="(555) 000-0000" value={phone} onChange={e=>setPhone(e.target.value)}/></div>
+        </div>
+        <div className="mb-4"><label className="text-[11px] font-black text-slate-400 uppercase tracking-widest block mb-1.5">Bio</label><textarea className="field-fancy" rows={3} placeholder="Brief description about your role..." defaultValue=""/></div>
+        <div className="mb-5"><label className="text-[11px] font-black text-slate-400 uppercase tracking-widest block mb-1.5">Default Organization</label><select className="field-fancy" defaultValue="o1">{ORGS.map(o=><option key={o.id} value={o.id}>{o.name}</option>)}</select></div>
+        <button onClick={saveProfile} className="bg-gradient-to-r from-royal-500 to-royal-600 text-white px-6 py-2.5 rounded-xl text-[14px] font-black btn-spring shadow-lg shadow-blue-500/20 flex items-center gap-2"><I.Save s={14} c="white"/>Save Changes</button>
+      </div>
+    </div>}
+
+    {tab==='prefs'&&<div className="bg-white rounded-2xl p-6 shadow-sm border border-slate-100 fu" style={{animationDelay:'.08s'}}>
+      <h3 className="text-[17px] font-black text-slate-800 mb-5">Preferences</h3>
+      <div className="space-y-4">
+        <div className="flex items-center justify-between py-3 border-b border-slate-50"><div><p className="text-[14px] font-black text-slate-800">Dark Mode</p><p className="text-[12px] text-slate-500 font-semibold">Use dark theme across the application</p></div>
+          <label className="relative inline-flex items-center cursor-pointer"><input type="checkbox" className="sr-only peer" checked={dark} onChange={()=>setDark(!dark)}/><div className="w-11 h-6 bg-slate-200 peer-checked:bg-royal-500 rounded-full after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:after:translate-x-full"></div></label></div>
+        {[{n:'Email Notifications',d:'Receive email alerts for key contract events',def:true},{n:'Desktop Notifications',d:'Show browser notifications for urgent items',def:false},{n:'Auto-refresh Dashboard',d:'Automatically update data every 5 minutes',def:true},{n:'Compact View',d:'Use compact table rows and smaller cards',def:false},{n:'Show Pipeline Values',d:'Display dollar values on pipeline stage bars',def:true},{n:'Weekly Digest',d:'Receive a weekly summary email every Monday',def:true}].map((p,i)=><div key={i} className="flex items-center justify-between py-3 border-b border-slate-50">
+          <div><p className="text-[14px] font-black text-slate-800">{p.n}</p><p className="text-[12px] text-slate-500 font-semibold">{p.d}</p></div>
+          <label className="relative inline-flex items-center cursor-pointer"><input type="checkbox" className="sr-only peer" defaultChecked={p.def}/><div className="w-11 h-6 bg-slate-200 peer-checked:bg-royal-500 rounded-full after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:after:translate-x-full"></div></label>
+        </div>)}
+      </div>
+      <button onClick={()=>toast('success','Saved','Preferences updated')} className="mt-5 bg-gradient-to-r from-royal-500 to-royal-600 text-white px-6 py-2.5 rounded-xl text-[14px] font-black btn-spring shadow-lg shadow-blue-500/20">Save Preferences</button>
+    </div>}
+
+    {tab==='security'&&<div className="bg-white rounded-2xl p-6 shadow-sm border border-slate-100 fu" style={{animationDelay:'.08s'}}>
+      <h3 className="text-[17px] font-black text-slate-800 mb-5">Account Security</h3>
+      <div className="space-y-5">
+        <div className="p-4 rounded-xl border border-slate-100"><h4 className="text-[14px] font-black text-slate-800 mb-3">Change Password</h4>
+          <div className="space-y-3"><input className="field-fancy" type="password" placeholder="Current password"/><input className="field-fancy" type="password" placeholder="New password"/><input className="field-fancy" type="password" placeholder="Confirm new password"/>
+          <button onClick={()=>toast('success','Updated','Password changed successfully')} className="bg-gradient-to-r from-royal-500 to-royal-600 text-white px-5 py-2.5 rounded-xl text-[13px] font-black btn-spring">Update Password</button></div></div>
+        <div className="p-4 rounded-xl border border-slate-100"><h4 className="text-[14px] font-black text-slate-800 mb-2">Two-Factor Authentication</h4><p className="text-[13px] text-slate-500 font-semibold mb-3">Add an extra layer of security to your account.</p>
+          <button onClick={()=>toast('info','2FA','Two-factor authentication setup initiated')} className="px-4 py-2.5 rounded-xl text-[13px] font-black border border-slate-200 bg-white text-slate-700 hover:bg-slate-50">Enable 2FA</button></div>
+        <div className="p-4 rounded-xl border border-slate-100"><h4 className="text-[14px] font-black text-slate-800 mb-2">Active Sessions</h4>
+          <div className="space-y-2">{[{d:'Chrome on Windows',loc:'Dallas, TX',t:'Active now',cur:true},{d:'Safari on iPhone',loc:'Dallas, TX',t:'2 hours ago',cur:false},{d:'Chrome on MacBook',loc:'Houston, TX',t:'Yesterday',cur:false}].map((s,i)=><div key={i} className="flex items-center gap-3 p-3 rounded-xl bg-slate-50">
+            <div className={`w-3 h-3 rounded-full ${s.cur?'bg-emerald-500':'bg-slate-300'}`}></div>
+            <div className="flex-1"><p className="text-[13px] font-bold text-slate-700">{s.d}</p><p className="text-[11px] text-slate-500 font-semibold">{s.loc} · {s.t}</p></div>
+            {!s.cur&&<button className="text-[11px] font-black text-red-500 hover:text-red-700">Revoke</button>}
+          </div>)}</div></div>
+      </div>
+    </div>}
+
+    {tab==='activity'&&<div className="bg-white rounded-2xl p-6 shadow-sm border border-slate-100 fu" style={{animationDelay:'.08s'}}>
+      <h3 className="text-[17px] font-black text-slate-800 mb-4">Recent Activity</h3>
+      <div className="space-y-3">{[
+        {act:'Logged in',t:'Today at 12:47 PM',ic:'🔑'},{act:'Updated contract FA-00127 funding',t:'Today at 11:30 AM',ic:'📋'},{act:'Approved MOD-004',t:'Today at 10:15 AM',ic:'✅'},
+        {act:'Uploaded Insurance Certificate.pdf',t:'Yesterday at 3:00 PM',ic:'📄'},{act:'Changed OP-026431 stage to Pursuit',t:'Yesterday at 2:20 PM',ic:'📊'},
+        {act:'Created task TSK-013',t:'Jan 5, 2026',ic:'📌'},{act:'Changed password',t:'Dec 28, 2025',ic:'🔒'},{act:'Updated profile photo',t:'Dec 20, 2025',ic:'👤'},
+      ].map((a,i)=><div key={i} className="flex items-center gap-3 py-3 border-b border-slate-50 fu" style={{animationDelay:`${.1+i*.03}s`}}>
+        <span className="text-[16px]">{a.ic}</span>
+        <div className="flex-1"><p className="text-[14px] font-bold text-slate-800">{a.act}</p><p className="text-[12px] text-slate-500 font-semibold">{a.t}</p></div>
+      </div>)}</div>
+    </div>}
   </div>
 }
 
@@ -1979,6 +2123,7 @@ function AppMain({user,onLogout}){
     case 'Cost Tracking':return <CostTrackingPage key={pk}/>;
     case 'Audit Trail':return <AuditTrailPage key={pk}/>;
     case 'Administration':return <AdminPage key={pk}/>;
+    case 'User Settings':return <UserSettingsPage key={pk}/>;
     default:return <Placeholder t={pg} key={pk}/>;
   }};
 
