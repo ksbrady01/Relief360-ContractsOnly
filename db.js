@@ -186,6 +186,7 @@ function seedUsers() {
     ['mgarcia','pass123','Maria Garcia','Contracts Officer','o1','mgarcia@reliefenterprise.com','MG'],
     ['rwilson','pass123','Robert Wilson','Project Manager','o2','rwilson@relieftexas.com','RW'],
     ['spatel','pass123','Sandra Patel','Project Manager','o3','spatel@zlynxenterprise.com','SP'],
+    ['cwilliams','reliefadmin','Calvin Williams','Administrator','o1','cwilliams@reliefenterprise.com','CW'],
   ];
   const ins = db.prepare('INSERT INTO users (username,password,full_name,role,org_id,email,avatar_initials) VALUES (?,?,?,?,?,?,?)');
   users.forEach(u => ins.run(...u));
