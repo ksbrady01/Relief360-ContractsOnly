@@ -996,21 +996,24 @@ function BidOpps(){
 // ═══ CONTRACTS ═══
 function Contracts(){
   const{cons,go,orgF,toast}=useApp();
-  const[tab,setTab]=useState('Portfolio');const[sel,setSel]=useState(null);const[modal,setModal]=useState(false);const[det,setDet]=useState(null);
+  const[tab,setTab]=useState('Portfolio');const[sel,setSel]=useState(null);const[modal,setModal]=useState(false);const[det,setDet]=useState(null);const[stFilter,setStFilter]=useState(null);
   let fc=orgF==='all'?cons:cons.filter(c=>c.org.id===orgF);
-  const dc=tab==='Awaiting Review'?fc.filter(c=>c.st!=='Active'):tab==='My Contracts'?fc.filter(c=>c.ow.i==='MC'):fc;
   const sc={'Active':fc.filter(c=>c.st==='Active').length,'Pending Approval':fc.filter(c=>c.st==='Pending Approval').length,'Renewal Review':fc.filter(c=>c.st==='Renewal Review').length};
+  let dc=tab==='Awaiting Review'?fc.filter(c=>c.st!=='Active'):tab==='My Contracts'?fc.filter(c=>c.ow.i==='MC'):fc;
+  if(stFilter==='Funding')dc=dc.filter(c=>c.ceil>0&&(c.fund/c.ceil)>=0.85);
+  else if(stFilter)dc=dc.filter(c=>c.st===stFilter);
   return <div style={{animation:'fadeUp .5s var(--smooth) both'}}>
     <div className="mb-3 fu"><h1 className="text-[36px] font-black text-slate-900 tracking-tight leading-none">Contract Operations</h1><p className="text-[15px] text-slate-500 font-semibold mt-1">Manage contract lifecycle, funding, deliverables, and renewals</p></div>
     <div className="flex items-center gap-2 mb-4 fu" style={{animationDelay:'.04s'}}>
       <button onClick={()=>setModal(true)} className="bg-gradient-to-r from-royal-500 to-royal-600 text-white px-4 py-2.5 rounded-xl text-[13px] font-black flex items-center gap-1.5 btn-spring shadow-lg shadow-blue-500/20"><I.Plus s={14}/> New Contract</button>
       {[['Import Docs',I.Up,null],['Approvals',I.ChkC,'Approvals'],['Modifications',I.File,'Modifications'],['Funding',I.Dol,'Funding'],['Deliverables',I.Clip,'Deliverables'],['Renewals',I.Ref,'Renewals']].map(([b,C,nav])=><button key={b} onClick={()=>{if(nav)go(nav)}} className="btn-ghost bg-white border border-slate-200 text-slate-700 px-3.5 py-2.5 rounded-xl text-[13px] font-bold flex items-center gap-1.5"><C s={14}/>{b}</button>)}
     </div>
-    <div className="grid grid-cols-4 gap-4 mb-4">{[{l:'Active',c:sc['Active'],clr:'#10B981',ch:'+4 (12%)'},{l:'Pending Approval',c:sc['Pending Approval'],clr:'#3B82F6',ch:'+2 (50%)'},{l:'Renewal Review',c:sc['Renewal Review'],clr:'#F59E0B',ch:'0 (0%)'},{l:'Funding Attention',c:3,clr:'#EF4444',ch:'+1 (33%)'}].map((s,i)=><div key={i} className="card-3d rounded-2xl p-5 cursor-pointer card-3d-enter" style={{animationDelay:`${.08+i*.08}s`}}>
+    <div className="grid grid-cols-4 gap-4 mb-4">{[{l:'Active',f:'Active',c:sc['Active'],clr:'#10B981',ch:'+4 (12%)'},{l:'Pending Approval',f:'Pending Approval',c:sc['Pending Approval'],clr:'#3B82F6',ch:'+2 (50%)'},{l:'Renewal Review',f:'Renewal Review',c:sc['Renewal Review'],clr:'#F59E0B',ch:'0 (0%)'},{l:'Funding Attention',f:'Funding',c:fc.filter(c=>c.ceil>0&&(c.fund/c.ceil)>=0.85).length,clr:'#EF4444',ch:'+1 (33%)'}].map((s,i)=><div key={i} onClick={()=>setStFilter(stFilter===s.f?null:s.f)} className={`card-3d rounded-2xl p-5 cursor-pointer card-3d-enter transition-all ${stFilter===s.f?'ring-2 scale-[1.03]':''}`} style={{animationDelay:`${.08+i*.08}s`,ringColor:s.clr}}>
       <div className="flex items-center gap-2.5 mb-3"><div className="w-11 h-11 rounded-xl flex items-center justify-center" style={{background:s.clr+'18',boxShadow:`0 4px 12px -2px ${s.clr}25`}}><div className="w-4 h-4 rounded-full" style={{background:s.clr,boxShadow:`0 0 8px ${s.clr}40`}}></div></div><span className="text-[13px] text-slate-500 font-black">{s.l}</span></div>
       <div className="text-[42px] font-black text-slate-900 leading-none num-roll" style={{animationDelay:`${.2+i*.08}s`}}>{s.c}</div>
       <div className="flex items-center gap-1.5 mt-2.5 num-roll" style={{animationDelay:`${.35+i*.08}s`}}><I.Trend c="#10B981"/><span className="text-[13px] font-black text-emerald-600">{s.ch}</span></div>
     </div>)}</div>
+    {stFilter&&<div className="flex items-center gap-2 mb-3 fu"><span className="text-[13px] font-bold text-slate-500">Filtered:</span><span className="px-3 py-1 rounded-full text-[12px] font-black bg-royal-100 text-royal-700">{stFilter}</span><button onClick={()=>setStFilter(null)} className="text-[12px] font-black text-red-500 hover:text-red-700 ml-1">✕ Clear</button></div>}
     <div className="flex border-b border-slate-200 mb-4 fu" style={{animationDelay:'.15s'}}>{['Portfolio','My Contracts','Awaiting Review'].map(t=><button key={t} onClick={()=>setTab(t)} className={`tab2 px-4 py-2.5 text-[13px] font-black ${tab===t?'act2 text-royal-600':'text-slate-400 hover:text-slate-700'}`}>{t}</button>)}</div>
     <div className="bg-white rounded-2xl shadow-sm border border-slate-100 overflow-hidden fu" style={{animationDelay:'.2s'}}>
       <table className="w-full"><thead><tr className="border-b border-slate-100 bg-slate-50/50"><th className="px-3 py-2.5 w-8"><input type="checkbox" className="rounded"/></th>{['Contract','Customer','Organization','Owner','End Date','Ceiling','Funded','Status'].map(h=><th key={h} className="px-3 py-2.5 text-[10px] font-black text-slate-500 uppercase tracking-widest text-left">{h}</th>)}</tr></thead>
@@ -1156,16 +1159,41 @@ function ConDetail({con}){
       })}</div>}
     </div>}
 
-    {/* Documents & Activity placeholders */}
-    {tab==='Documents'&&<div className="text-center py-8 fu"><div className="w-16 h-16 rounded-2xl bg-slate-100 flex items-center justify-center mx-auto mb-3"><I.File c="#94A3B8" s={28}/></div><p className="text-[16px] font-bold text-slate-500">Contract Documents</p><p className="text-[13px] text-slate-400 mt-1">Source documents, amendments, and attachments</p><div className="mt-5 space-y-2">{['Original Contract (FA-00127).pdf','Statement of Work Rev 3.pdf','Pricing Schedule.xlsx','Insurance Certificate 2026.pdf'].map((d,i)=><div key={i} className="flex items-center gap-3 p-3 bg-white rounded-xl border border-slate-100 cursor-pointer hover:shadow-md transition-all fu" style={{animationDelay:`${.1+i*.05}s`}}><div className="w-8 h-8 rounded-lg bg-blue-100 flex items-center justify-center"><I.File c="#2563EB" s={16}/></div><span className="text-[13px] font-bold text-slate-700 flex-1 text-left">{d}</span><span className="text-[11px] text-slate-400 font-semibold">View</span></div>)}</div></div>}
+    {/* Documents Tab - clickable with actions */}
+    {tab==='Documents'&&<div className="fu">
+      <div className="flex items-center justify-between mb-4"><h4 className="text-[14px] font-black text-slate-800">Contract Documents</h4><button onClick={()=>go('Documents')} className="text-[12px] font-black text-royal-500 flex items-center gap-1 btn-spring">Upload <I.Up s={12}/></button></div>
+      <div className="space-y-2">{[
+        {n:`Original Contract (${con.id}).pdf`,t:'Contract',v:'1.0',d:'2024-01-05',s:'2.4 MB',ext:'PDF',ec:'#EF4444'},
+        {n:'Statement of Work Rev 3.pdf',t:'SOW',v:'3.0',d:'2025-06-15',s:'1.8 MB',ext:'PDF',ec:'#EF4444'},
+        {n:`Pricing Schedule ${con.id}.xlsx`,t:'Financial',v:'2.1',d:'2024-01-05',s:'456 KB',ext:'XLS',ec:'#10B981'},
+        {n:'Insurance Certificate 2026.pdf',t:'Compliance',v:'1.0',d:'2025-03-01',s:'320 KB',ext:'PDF',ec:'#EF4444'},
+        ...(mods.map(m=>({n:`${m.id}_${m.title.replace(/\s/g,'_')}.pdf`,t:'Modification',v:'1.0',d:m.date,s:'890 KB',ext:'PDF',ec:'#EF4444'}))),
+      ].map((d,i)=>{const[dExp,setDExp]=useState(false);return <div key={i} className="rounded-xl border border-slate-100 overflow-hidden fu" style={{animationDelay:`${.08+i*.04}s`}}>
+        <div className="flex items-center gap-3 p-3 cursor-pointer hover:bg-slate-50 transition-all" onClick={()=>setDExp(!dExp)}>
+          <div className="w-10 h-10 rounded-xl flex items-center justify-center" style={{background:d.ec+'15'}}><span className="text-[10px] font-black" style={{color:d.ec}}>{d.ext}</span></div>
+          <div className="flex-1 min-w-0"><p className="text-[13px] font-black text-slate-800 truncate">{d.n}</p><p className="text-[11px] text-slate-500 font-semibold">{d.t} · v{d.v} · {d.s} · {fD(d.d)}</p></div>
+          <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="#94A3B8" strokeWidth="3" strokeLinecap="round" className={`transition-transform ${dExp?'rotate-180':''}`}><polyline points="6 9 12 15 18 9"/></svg>
+        </div>
+        {dExp&&<div className="px-3 pb-3 pt-1 border-t border-slate-50 flex gap-2" style={{animation:'fadeUp .2s var(--smooth) both'}}>
+          <button onClick={()=>toast('info','Preview',`Opening ${d.n}`)} className="px-3 py-1.5 rounded-lg text-[11px] font-black bg-royal-500 text-white btn-spring">Preview</button>
+          <button onClick={()=>toast('success','Downloaded',d.n)} className="px-3 py-1.5 rounded-lg text-[11px] font-black bg-slate-100 text-slate-700 hover:bg-slate-200"><I.Down s={12}/> Download</button>
+          <button onClick={()=>toast('info','Version History',`${d.n} — v${d.v}`)} className="px-3 py-1.5 rounded-lg text-[11px] font-black bg-slate-100 text-slate-700 hover:bg-slate-200">Versions</button>
+          <button onClick={()=>toast('info','Share',`Link copied for ${d.n}`)} className="px-3 py-1.5 rounded-lg text-[11px] font-black bg-slate-100 text-slate-700 hover:bg-slate-200">Share</button>
+        </div>}
+      </div>})}</div>
+    </div>}
 
+    {/* Activity Tab - ordered timeline */}
     {tab==='Activity'&&<div className="fu"><div className="space-y-0">{[
-      {t:'Contract created',d:'Jan 1, 2024',ic:I.Plus,clr:'#10B981'},
-      ...(mods.map(m=>({t:`${m.id}: ${m.title}`,d:fD(m.date),ic:m.st==='Applied'?I.Chk:I.File,clr:m.st==='Applied'?'#10B981':'#F59E0B'}))),
-      {t:'Last review completed',d:'Dec 10, 2025',ic:I.Eye,clr:'#3B82F6'},
-      {t:'Funding updated',d:'Nov 15, 2025',ic:I.Dol,clr:'#6366F1'},
-    ].sort(()=>Math.random()-.5).slice(0,8).map((ev,i)=><div key={i} className="flex gap-3 fu" style={{animationDelay:`${i*.04}s`}}>
-      <div className="flex flex-col items-center"><div className="w-8 h-8 rounded-xl flex items-center justify-center" style={{background:ev.clr+'18'}}><ev.ic c={ev.clr} s={14}/></div>{i<7&&<div className="w-0.5 h-6 bg-slate-200 my-1"></div>}</div>
+      {t:'Contract created',d:'Jan 1, 2024',ic:I.Plus,clr:'#10B981',dt:'2024-01-01'},
+      {t:'Initial funding applied',d:'Jan 5, 2024',ic:I.Dol,clr:'#6366F1',dt:'2024-01-05'},
+      ...(mods.map(m=>({t:`${m.id}: ${m.title}`,d:fD(m.date),ic:m.st==='Applied'?I.Chk:I.File,clr:m.st==='Applied'?'#10B981':'#F59E0B',dt:m.date}))),
+      ...(obligs.map(o=>({t:`Obligation: ${o.title}`,d:fD(o.due),ic:I.Clip,clr:o.st==='Complete'?'#10B981':o.st==='Overdue'?'#EF4444':'#3B82F6',dt:o.due}))),
+      {t:'Last review completed',d:'Dec 10, 2025',ic:I.Eye,clr:'#3B82F6',dt:'2025-12-10'},
+      {t:'Funding updated',d:'Nov 15, 2025',ic:I.Dol,clr:'#6366F1',dt:'2025-11-15'},
+      {t:'Insurance certificate uploaded',d:'Mar 1, 2025',ic:I.File,clr:'#8B5CF6',dt:'2025-03-01'},
+    ].sort((a,b)=>new Date(b.dt)-new Date(a.dt)).map((ev,i)=><div key={i} className="flex gap-3 cursor-pointer hover:bg-slate-50/50 rounded-lg p-1 transition-colors fu" style={{animationDelay:`${i*.04}s`}} onClick={()=>toast('info',ev.t,ev.d)}>
+      <div className="flex flex-col items-center"><div className="w-8 h-8 rounded-xl flex items-center justify-center" style={{background:ev.clr+'18'}}><ev.ic c={ev.clr} s={14}/></div>{i<9&&<div className="w-0.5 h-6 bg-slate-200 my-1"></div>}</div>
       <div className="pb-3"><p className="text-[13px] font-bold text-slate-800">{ev.t}</p><p className="text-[11px] text-slate-400 font-semibold mt-0.5">{ev.d}</p></div>
     </div>)}</div></div>}
   </div>
