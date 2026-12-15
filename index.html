@@ -49,7 +49,9 @@ body{font-family:'Inter',system-ui,sans-serif;background:#F1F5F9;overflow:hidden
 @keyframes fieldFocus{from{box-shadow:0 0 0 0 rgba(59,130,246,0)}to{box-shadow:0 0 0 4px rgba(59,130,246,.15)}}
 @keyframes successPop{0%{transform:scale(0) rotate(-45deg)}50%{transform:scale(1.3) rotate(0)}100%{transform:scale(1) rotate(0)}}
 @keyframes barGrow{from{width:0;opacity:.5}to{width:var(--w);opacity:1}}
-@keyframes countPop{from{transform:scale(1.3);opacity:.5}to{transform:scale(1);opacity:1}}
+@keyframes countPop{from{transform:scale(1.3) translateY(8px);opacity:0}to{transform:scale(1) translateY(0);opacity:1}}
+@keyframes card3dIn{0%{opacity:0;transform:translateY(30px) rotateX(12deg) scale(.92)}60%{transform:translateY(-4px) rotateX(-2deg) scale(1.01)}100%{opacity:1;transform:translateY(0) rotateX(0) scale(1)}}
+@keyframes numRoll{0%{opacity:0;transform:translateY(20px);filter:blur(4px)}100%{opacity:1;transform:translateY(0);filter:blur(0)}}
 @keyframes stageSlide{from{opacity:0;transform:translateX(-20px) scale(.95)}to{opacity:1;transform:translateX(0) scale(1)}}
 @keyframes cardEnter{from{opacity:0;transform:translateY(24px) rotateX(8deg)}to{opacity:1;transform:translateY(0) rotateX(0)}}
 @keyframes drawerSlide{from{transform:translateX(100%);box-shadow:none}to{transform:translateX(0);box-shadow:-20px 0 60px rgba(0,0,0,.15)}}
@@ -66,9 +68,11 @@ body{font-family:'Inter',system-ui,sans-serif;background:#F1F5F9;overflow:hidden
 .bi{animation:backdropIn .3s ease both}
 
 /* ═══ INTERACTIVE CARDS ═══ */
-.card-3d{transition:all .4s var(--spring);transform-style:preserve-3d;perspective:800px}
-.card-3d:hover{transform:translateY(-6px) rotateX(2deg) rotateY(-1deg);box-shadow:0 24px 48px -12px rgba(0,0,0,.18),0 0 0 1px rgba(37,99,235,.08)}
-.card-3d:active{transform:translateY(-2px) scale(.98);transition-duration:.15s}
+.card-3d{transition:all .4s var(--spring);transform-style:preserve-3d;perspective:1000px;background:linear-gradient(145deg,#ffffff 0%,#f8fafc 100%);border:1px solid rgba(226,232,240,.8);box-shadow:0 1px 2px rgba(0,0,0,.04),0 4px 12px -2px rgba(0,0,0,.06),inset 0 1px 0 rgba(255,255,255,.8),inset 0 -1px 0 rgba(0,0,0,.02)}
+.card-3d:hover{transform:translateY(-8px) rotateX(3deg) rotateY(-2deg) scale(1.01);box-shadow:0 4px 8px rgba(0,0,0,.04),0 24px 48px -12px rgba(0,0,0,.16),0 0 0 1px rgba(37,99,235,.06),inset 0 1px 0 rgba(255,255,255,.9)}
+.card-3d:active{transform:translateY(-2px) rotateX(0) scale(.98);transition-duration:.12s;box-shadow:0 2px 8px rgba(0,0,0,.08),inset 0 1px 0 rgba(255,255,255,.6)}
+.card-3d-enter{animation:card3dIn .6s var(--spring) both}
+.num-roll{animation:numRoll .5s var(--smooth) both}
 
 .kcard2{transition:all .35s var(--spring);transform-origin:center bottom}
 .kcard2:hover{transform:translateY(-4px) scale(1.025);box-shadow:0 16px 32px -8px rgba(0,0,0,.2);z-index:10}
@@ -326,14 +330,24 @@ function F({label,req,children,delay=0}){
 
 // ═══ DONUT ═══
 function Donut({data,size=180}){
-  const[m,setM]=useState(false);useEffect(()=>{setTimeout(()=>setM(true),300)},[]);
+  const[m,setM]=useState(false);const[hov,setHov]=useState(null);
+  useEffect(()=>{setTimeout(()=>setM(true),300)},[]);
   const tot=data.reduce((s,d)=>s+d.value,0);const cx=size/2,cy=size/2,r=size*.35,sw=size*.17;let cum=-90;
-  const arcs=data.map(d=>{const a=(d.value/tot)*360;const s2=cum;cum+=a;const sr=s2*Math.PI/180;const er=cum*Math.PI/180;return{...d,x1:cx+r*Math.cos(sr),y1:cy+r*Math.sin(sr),x2:cx+r*Math.cos(er),y2:cy+r*Math.sin(er),lg:a>180?1:0}});
-  return <svg width={size} height={size} viewBox={`0 0 ${size} ${size}`}>
-    {arcs.map((a,i)=><path key={i} d={`M ${a.x1} ${a.y1} A ${r} ${r} 0 ${a.lg} 1 ${a.x2} ${a.y2}`} fill="none" stroke={a.color} strokeWidth={sw} style={{opacity:m?1:0,transition:`opacity .6s ease ${i*.12}s, stroke-dashoffset 1s var(--smooth) ${i*.12}s`}}/>)}
-    <text x={cx} y={cy-10} textAnchor="middle" fill="#1E293B" fontSize="24" fontWeight="900">{fmt(tot)}</text>
-    <text x={cx} y={cy+10} textAnchor="middle" fill="#64748B" fontSize="11" fontWeight="600">total pipeline</text>
+  const arcs=data.map(d=>{const a=(d.value/tot)*360;const s2=cum;cum+=a;const sr=s2*Math.PI/180;const er=cum*Math.PI/180;const mid=(s2+a/2)*Math.PI/180;return{...d,x1:cx+r*Math.cos(sr),y1:cy+r*Math.sin(sr),x2:cx+r*Math.cos(er),y2:cy+r*Math.sin(er),lg:a>180?1:0,mx:cx+r*Math.cos(mid),my:cy+r*Math.sin(mid)}});
+  return <svg width={size} height={size} viewBox={`0 0 ${size} ${size}`} style={{overflow:'visible'}}>
+    {arcs.map((a,i)=><path key={i} d={`M ${a.x1} ${a.y1} A ${r} ${r} 0 ${a.lg} 1 ${a.x2} ${a.y2}`} fill="none" stroke={a.color} strokeWidth={hov===i?sw+6:sw} style={{opacity:m?1:0,transition:`opacity .6s ease ${i*.12}s, stroke-width .25s var(--spring)`,cursor:'pointer',filter:hov===i?'brightness(1.1) drop-shadow(0 2px 8px rgba(0,0,0,.2))':''}} onMouseEnter={()=>setHov(i)} onMouseLeave={()=>setHov(null)}/>)}
+    {hov!==null?<><text x={cx} y={cy-12} textAnchor="middle" fill={arcs[hov].color} fontSize="22" fontWeight="900">{fmt(arcs[hov].value)}</text><text x={cx} y={cy+6} textAnchor="middle" fill="#475569" fontSize="11" fontWeight="700">{arcs[hov].name}</text><text x={cx} y={cy+20} textAnchor="middle" fill="#94A3B8" fontSize="10" fontWeight="600">{Math.round(arcs[hov].value/tot*100)}% · {arcs[hov].count} opps</text></>
+    :<><text x={cx} y={cy-10} textAnchor="middle" fill="#1E293B" fontSize="24" fontWeight="900">{fmt(tot)}</text><text x={cx} y={cy+10} textAnchor="middle" fill="#64748B" fontSize="11" fontWeight="600">total pipeline</text></>}
   </svg>
+}
+
+// Hover bar component for pipeline stage bars
+function HoverBar({pct,color,label,value,count}){
+  const[h,setH]=useState(false);
+  return <div className="relative flex-1" onMouseEnter={()=>setH(true)} onMouseLeave={()=>setH(false)}>
+    <div className="h-8 bg-slate-100 rounded-xl overflow-hidden cursor-pointer"><div className="h-full rounded-xl prog flex items-center pl-3" style={{width:`${pct}%`,background:`linear-gradient(135deg,${color},${color}cc)`,filter:h?'brightness(1.1)':'',boxShadow:h?`0 4px 16px -2px ${color}40`:'',transition:'filter .2s, box-shadow .3s'}}>{pct>8&&<span className="text-white text-[12px] font-black">{pct}%</span>}</div></div>
+    {h&&<div className="absolute -top-14 left-1/2 -translate-x-1/2 bg-slate-800 text-white px-3 py-2 rounded-xl text-[12px] font-bold shadow-xl z-20 whitespace-nowrap" style={{animation:'fadeUp .2s var(--smooth) both'}}><div className="font-black">{label}: {value}</div><div className="text-slate-300">{count} opportunities · {pct}%</div><div className="absolute -bottom-1 left-1/2 -translate-x-1/2 w-2 h-2 bg-slate-800 rotate-45"></div></div>}
+  </div>
 }
 
 // ═══ HEADER ═══
@@ -610,10 +624,10 @@ function Overview(){
       {l:'Active Bids',v:bN,ch:'+4',ic:I.Brief,bg:'bg-emerald-100',cc:'#10B981',ck:()=>go('Bid Opportunities')},
       {l:'Active Contracts',v:cN,ch:'+2',ic:I.Shield,bg:'bg-indigo-100',cc:'#6366F1',ck:()=>go('Contracts')},
       {l:'Due This Week',v:7,ch:'+3',sub:'vs. prior week',ic:I.Clk,bg:'bg-rose-100',cc:'#F43F5E',ck:()=>go('Bid Opportunities')},
-    ].map((m,i)=><div key={i} onClick={m.ck} className="card-3d bg-white rounded-2xl p-5 shadow-sm border border-slate-100 cursor-pointer fu" style={{animationDelay:`${.05+i*.06}s`}}>
-      <div className="flex items-center justify-between mb-2"><span className="text-[12px] text-slate-500 font-black uppercase tracking-widest">{m.l}</span><div className={`w-11 h-11 rounded-xl ${m.bg} flex items-center justify-center`}><m.ic c={m.cc} s={22}/></div></div>
-      <div className="text-[40px] font-black text-slate-900 tracking-tighter leading-none" style={{animation:'countPop .4s var(--spring) both',animationDelay:`${.3+i*.1}s`}}>{m.v}</div>
-      <div className="flex items-center gap-1.5 mt-2"><div className="flex items-center gap-1 bg-emerald-50 px-2 py-0.5 rounded-full"><I.Trend c="#10B981"/><span className="text-[13px] font-black text-emerald-600">{m.ch}</span></div><span className="text-[11px] text-slate-400 font-semibold">{m.sub||'vs. prior 30 days'}</span></div>
+    ].map((m,i)=><div key={i} onClick={m.ck} className="card-3d rounded-2xl p-5 cursor-pointer card-3d-enter" style={{animationDelay:`${.08+i*.1}s`}}>
+      <div className="flex items-center justify-between mb-3"><span className="text-[12px] text-slate-500 font-black uppercase tracking-widest">{m.l}</span><div className={`w-12 h-12 rounded-xl ${m.bg} flex items-center justify-center shadow-sm`} style={{boxShadow:`0 4px 12px -2px ${m.cc}30`}}><m.ic c={m.cc} s={24}/></div></div>
+      <div className="text-[44px] font-black text-slate-900 tracking-tighter leading-none num-roll" style={{animationDelay:`${.2+i*.1}s`}}>{m.v}</div>
+      <div className="flex items-center gap-1.5 mt-2.5 num-roll" style={{animationDelay:`${.35+i*.1}s`}}><div className="flex items-center gap-1 bg-emerald-50 px-2.5 py-1 rounded-full shadow-sm"><I.Trend c="#10B981"/><span className="text-[13px] font-black text-emerald-600">{m.ch}</span></div><span className="text-[11px] text-slate-400 font-semibold">{m.sub||'vs. prior 30 days'}</span></div>
     </div>)}</div>
     <div className="grid grid-cols-3 gap-4 mb-6">
       <div className="bg-white rounded-2xl p-5 shadow-sm border border-slate-100 fu" style={{animationDelay:'.15s'}}><h3 className="text-[17px] font-black text-slate-800 mb-1">Opportunity Pipeline</h3><p className="text-[13px] text-slate-500 font-semibold mb-3">{fmt(pv)} across {ao.length} active bids</p><Donut data={sd}/></div>
@@ -700,10 +714,10 @@ function Contracts(){
       <button onClick={()=>setModal(true)} className="bg-gradient-to-r from-royal-500 to-royal-600 text-white px-4 py-2.5 rounded-xl text-[13px] font-black flex items-center gap-1.5 btn-spring shadow-lg shadow-blue-500/20"><I.Plus s={14}/> New Contract</button>
       {[['Import Docs',I.Up,null],['Approvals',I.ChkC,'Approvals'],['Modifications',I.File,'Modifications'],['Funding',I.Dol,'Funding'],['Deliverables',I.Clip,'Deliverables'],['Renewals',I.Ref,'Renewals']].map(([b,C,nav])=><button key={b} onClick={()=>{if(nav)go(nav)}} className="btn-ghost bg-white border border-slate-200 text-slate-700 px-3.5 py-2.5 rounded-xl text-[13px] font-bold flex items-center gap-1.5"><C s={14}/>{b}</button>)}
     </div>
-    <div className="grid grid-cols-4 gap-4 mb-4">{[{l:'Active',c:sc['Active'],clr:'#10B981',ch:'+4 (12%)'},{l:'Pending Approval',c:sc['Pending Approval'],clr:'#3B82F6',ch:'+2 (50%)'},{l:'Renewal Review',c:sc['Renewal Review'],clr:'#F59E0B',ch:'0 (0%)'},{l:'Funding Attention',c:3,clr:'#EF4444',ch:'+1 (33%)'}].map((s,i)=><div key={i} className="card-3d bg-white rounded-2xl p-4 shadow-sm border border-slate-100 cursor-pointer fu" style={{animationDelay:`${.08+i*.05}s`}}>
-      <div className="flex items-center gap-2 mb-2"><div className="w-10 h-10 rounded-xl flex items-center justify-center" style={{background:s.clr+'18'}}><div className="w-3.5 h-3.5 rounded-full" style={{background:s.clr}}></div></div><span className="text-[13px] text-slate-500 font-black">{s.l}</span></div>
-      <div className="text-[38px] font-black text-slate-900 leading-none">{s.c}</div>
-      <div className="flex items-center gap-1.5 mt-2"><I.Trend c="#10B981"/><span className="text-[13px] font-black text-emerald-600">{s.ch}</span></div>
+    <div className="grid grid-cols-4 gap-4 mb-4">{[{l:'Active',c:sc['Active'],clr:'#10B981',ch:'+4 (12%)'},{l:'Pending Approval',c:sc['Pending Approval'],clr:'#3B82F6',ch:'+2 (50%)'},{l:'Renewal Review',c:sc['Renewal Review'],clr:'#F59E0B',ch:'0 (0%)'},{l:'Funding Attention',c:3,clr:'#EF4444',ch:'+1 (33%)'}].map((s,i)=><div key={i} className="card-3d rounded-2xl p-5 cursor-pointer card-3d-enter" style={{animationDelay:`${.08+i*.08}s`}}>
+      <div className="flex items-center gap-2.5 mb-3"><div className="w-11 h-11 rounded-xl flex items-center justify-center" style={{background:s.clr+'18',boxShadow:`0 4px 12px -2px ${s.clr}25`}}><div className="w-4 h-4 rounded-full" style={{background:s.clr,boxShadow:`0 0 8px ${s.clr}40`}}></div></div><span className="text-[13px] text-slate-500 font-black">{s.l}</span></div>
+      <div className="text-[42px] font-black text-slate-900 leading-none num-roll" style={{animationDelay:`${.2+i*.08}s`}}>{s.c}</div>
+      <div className="flex items-center gap-1.5 mt-2.5 num-roll" style={{animationDelay:`${.35+i*.08}s`}}><I.Trend c="#10B981"/><span className="text-[13px] font-black text-emerald-600">{s.ch}</span></div>
     </div>)}</div>
     <div className="flex border-b border-slate-200 mb-4 fu" style={{animationDelay:'.15s'}}>{['Portfolio','My Contracts','Awaiting Review'].map(t=><button key={t} onClick={()=>setTab(t)} className={`tab2 px-4 py-2.5 text-[13px] font-black ${tab===t?'act2 text-royal-600':'text-slate-400 hover:text-slate-700'}`}>{t}</button>)}</div>
     <div className="bg-white rounded-2xl shadow-sm border border-slate-100 overflow-hidden fu" style={{animationDelay:'.2s'}}>
@@ -903,7 +917,7 @@ function Reports(){
       {m.pct!==undefined&&<div className="h-3 bg-slate-100 rounded-full mt-3 overflow-hidden"><div className="h-full bg-gradient-to-r from-royal-400 to-royal-600 rounded-full prog" style={{width:`${m.pct}%`}}></div></div>}
       <p className="text-[13px] text-slate-400 font-semibold mt-1.5">{m.sub}</p>
     </div>)}</div>
-    <div className="bg-white rounded-2xl p-5 shadow-sm border border-slate-100 fu" style={{animationDelay:'.15s'}}><h3 className="font-black text-[18px] text-slate-800 mb-5">Pipeline by Stage</h3><div className="space-y-4">{STG.map((stg,i)=>{const ops=fo.filter(o=>o.stage===stg);const val=ops.reduce((s,o)=>s+o.value,0);const pct=pv?Math.round(val/pv*100):0;return <div key={stg} className="flex items-center gap-3 fu" style={{animationDelay:`${.2+i*.06}s`}}><span className="text-[13px] text-slate-600 font-bold w-40">{stg}</span><div className="flex-1 h-8 bg-slate-100 rounded-xl overflow-hidden"><div className="h-full rounded-xl prog flex items-center pl-3" style={{width:`${pct}%`,background:`linear-gradient(135deg,${SC[stg]},${SC[stg]}cc)`}}>{pct>8&&<span className="text-white text-[12px] font-black">{pct}%</span>}</div></div><span className="text-[15px] font-black text-slate-800 w-20 text-right">{fmt(val)}</span></div>})}</div></div>
+    <div className="bg-white rounded-2xl p-5 shadow-sm border border-slate-100 fu" style={{animationDelay:'.15s'}}><h3 className="font-black text-[18px] text-slate-800 mb-5">Pipeline by Stage</h3><div className="space-y-4">{STG.map((stg,i)=>{const ops=fo.filter(o=>o.stage===stg);const val=ops.reduce((s,o)=>s+o.value,0);const pct=pv?Math.round(val/pv*100):0;return <div key={stg} className="flex items-center gap-3 fu" style={{animationDelay:`${.2+i*.06}s`}}><span className="text-[13px] text-slate-600 font-bold w-40">{stg}</span><HoverBar pct={pct} color={SC[stg]} label={stg} value={fmt(val)} count={ops.length}/><span className="text-[15px] font-black text-slate-800 w-20 text-right">{fmt(val)}</span></div>})}</div></div>
   </div>
 }
 
