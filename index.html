@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" class="light">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -153,6 +153,33 @@ select.field-fancy:hover{background-color:#F8FAFC}
   .text-xs-title{font-size:22px!important}
   header .search-box{display:none}
 }
+/* ═══ DARK MODE ═══ */
+html.dark body{background:#0d1117;color:#e6edf3}
+html.dark .bg-white,html.dark .card-3d{background:#161b22!important;border-color:#30363d!important;color:#e6edf3}
+html.dark .bg-slate-50\/50,html.dark .bg-slate-50\/80,html.dark .bg-slate-50\/30,html.dark .bg-slate-50{background:#161b22!important}
+html.dark main{background:#0d1117!important}
+html.dark .text-slate-900,html.dark .text-slate-800{color:#e6edf3!important}
+html.dark .text-slate-700{color:#c9d1d9!important}
+html.dark .text-slate-600{color:#8b949e!important}
+html.dark .text-slate-500{color:#8b949e!important}
+html.dark .text-slate-400{color:#6e7681!important}
+html.dark .border-slate-100,html.dark .border-slate-200,html.dark .border-slate-50{border-color:#30363d!important}
+html.dark .bg-slate-100{background:#21262d!important;color:#c9d1d9!important}
+html.dark .bg-slate-200{background:#30363d!important}
+html.dark .hover\:bg-slate-50:hover{background:#21262d!important}
+html.dark .hover\:bg-blue-50\/30:hover{background:#1a2332!important}
+html.dark table thead tr{background:#161b22!important}
+html.dark table tbody tr{border-color:#21262d!important}
+html.dark table tbody tr:hover{background:#1c2128!important}
+html.dark .field-fancy{background:#0d1117!important;border-color:#30363d!important;color:#e6edf3!important}
+html.dark select.field-fancy{background:#0d1117!important;color:#e6edf3!important}
+html.dark input::placeholder{color:#484f58!important}
+html.dark .shadow-sm{box-shadow:0 1px 3px rgba(0,0,0,.4)!important}
+html.dark .shadow-2xl{box-shadow:0 25px 50px -12px rgba(0,0,0,.6)!important}
+html.dark .rounded-2xl.p-5.shadow-sm{box-shadow:0 2px 8px rgba(0,0,0,.3)!important}
+html.dark .kcard2{background:#161b22!important;border-color:#30363d!important}
+html.dark .kcard2:hover{box-shadow:0 4px 16px rgba(0,0,0,.4)!important}
+html.dark aside{background:linear-gradient(180deg,#010409,#0d1117)!important}
 </style>
 </head>
 <body>
@@ -397,6 +424,7 @@ function Header(){
         <div><div className="text-[14px] font-bold text-slate-800">{r.title}</div><div className="text-[12px] text-slate-400 font-semibold">{r.id}</div></div>
       </button>)}
     </div>}</div>
+    {(()=>{const{dark,setDark}=useApp();return <button onClick={()=>setDark(!dark)} className="p-2.5 text-slate-400 hover:text-white transition-all hover:scale-110 duration-300" style={{animation:'fadeDown .4s var(--smooth) .28s both'}} title={dark?'Light mode':'Dark mode'}>{dark?<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round"><circle cx="12" cy="12" r="5"/><line x1="12" y1="1" x2="12" y2="3"/><line x1="12" y1="21" x2="12" y2="23"/><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/><line x1="1" y1="12" x2="3" y2="12"/><line x1="21" y1="12" x2="23" y2="12"/><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"/><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"/></svg>:<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>}</button>})()}
     <button className="relative p-2.5 text-slate-400 hover:text-white transition-all hover:scale-110 duration-300" style={{animation:'fadeDown .4s var(--smooth) .3s both'}}><I.Bell/><span className="absolute top-1 right-1 w-3 h-3 bg-red-500 rounded-full border-2 border-navy-900" style={{animation:'pulse 2s infinite'}}></span></button>
     {(()=>{const{user,onLogout}=useApp();const[showU,setShowU]=useState(false);return <div className="relative"><button onClick={()=>setShowU(!showU)} className="w-10 h-10 rounded-full bg-gradient-to-br from-royal-400 to-royal-600 flex items-center justify-center text-white text-sm font-black cursor-pointer shadow-lg shadow-blue-500/25 pb2" style={{animationDelay:'.35s'}}>{user?.initials||'KB'}</button>
     {showU&&<div className="absolute top-full mt-2 right-0 bg-white rounded-2xl shadow-2xl border border-slate-200 py-3 w-56 z-50 su" style={{boxShadow:'0 20px 40px -8px rgba(0,0,0,.2)'}}>
@@ -410,12 +438,12 @@ function Header(){
 // ═══ SIDEBAR ═══
 function Sidebar(){
   const{pg,go}=useApp();
-  const its=[{ic:I.Home,p:'Overview',l:'Home'},{ic:I.File,p:'Documents',l:'Docs'},{ic:I.Clip,p:'Tasks',l:'Tasks'},{ic:I.Cal,p:'Calendar',l:'Cal'},{ic:I.Bar,p:'Reports',l:'Reports'}];
+  const its=[{ic:I.Home,p:'Overview',l:'Home'},{ic:I.File,p:'Documents',l:'Docs'},{ic:I.Clip,p:'Tasks',l:'Tasks'},{ic:I.Cal,p:'Calendar',l:'Cal'},{ic:I.Bar,p:'Reports',l:'Reports'},{ic:I.Dol,p:'Cost Tracking',l:'Costs'},{ic:I.Shield,p:'Audit Trail',l:'Audit'}];
   return <aside className="w-[72px] flex flex-col items-center py-4 gap-1.5" style={{background:'linear-gradient(180deg,#0B1426,#0D1729)',animation:'sidebarSlide .5s var(--smooth) .1s both'}}>
     {its.map((t,i)=>{const a=pg===t.p||(i===0&&pg==='Overview');return <button key={i} onClick={()=>go(t.p)} className={`sb2 w-14 h-14 rounded-xl flex flex-col items-center justify-center gap-0.5 ${a?'act3':''}`} style={{animation:`fadeUp .4s var(--smooth) ${.2+i*.06}s both`}}>
       <t.ic c={a?'#60A5FA':'#94A3B8'} s={24}/><span className={`text-[9px] font-black uppercase tracking-wider ${a?'text-blue-400':'text-slate-500'}`}>{t.l}</span>
     </button>})}
-    <div className="flex-1"/><button className="sb2 w-14 h-14 rounded-xl flex flex-col items-center justify-center gap-0.5" style={{animation:'fadeUp .4s var(--smooth) .5s both'}}><I.Gear c="#94A3B8" s={24}/><span className="text-[9px] font-black uppercase tracking-wider text-slate-500">Settings</span></button>
+    <div className="flex-1"/><button onClick={()=>go('Administration')} className={`sb2 w-14 h-14 rounded-xl flex flex-col items-center justify-center gap-0.5 ${pg==='Administration'?'act3':''}`} style={{animation:'fadeUp .4s var(--smooth) .5s both'}}><I.Gear c={pg==='Administration'?'#60A5FA':'#94A3B8'} s={24}/><span className={`text-[9px] font-black uppercase tracking-wider ${pg==='Administration'?'text-blue-400':'text-slate-500'}`}>Admin</span></button>
   </aside>
 }
 
@@ -1597,6 +1625,190 @@ function ModsListPage(){
   </div>
 }
 
+// ═══ FR-004: CONTRACT COST TRACKING ═══
+function CostTrackingPage(){
+  const{cons,orgF,toast}=useApp();const fCons=orgF==='all'?cons:cons.filter(c=>c.org?.id===orgF);
+  const[selCon,setSelCon]=useState(null);const[addPay,setAddPay]=useState(false);
+  const payments=[
+    {id:'PAY-001',con:'FA-00127',date:'2025-12-15',amount:125000,type:'Monthly Invoice',st:'Paid',cat:'Labor',by:'M. Garcia'},
+    {id:'PAY-002',con:'FA-00127',date:'2026-01-15',amount:125000,type:'Monthly Invoice',st:'Pending',cat:'Labor',by:'—'},
+    {id:'PAY-003',con:'FA-00134',date:'2025-12-31',amount:425000,type:'Quarterly Invoice',st:'Paid',cat:'Operations',by:'S. Patel'},
+    {id:'PAY-004',con:'FA-00131',date:'2025-12-20',amount:95000,type:'Monthly Invoice',st:'Paid',cat:'Grounds',by:'D. Rivera'},
+    {id:'PAY-005',con:'FA-00142',date:'2026-01-01',amount:75000,type:'Monthly Invoice',st:'Overdue',cat:'Maintenance',by:'—'},
+    {id:'PAY-006',con:'FA-00148',date:'2025-11-30',amount:112500,type:'Monthly Invoice',st:'Paid',cat:'Labor',by:'J. Thomas'},
+    {id:'PAY-007',con:'FA-00151',date:'2026-01-15',amount:85000,type:'Monthly Invoice',st:'Scheduled',cat:'Medical',by:'—'},
+    {id:'PAY-008',con:'FA-00134',date:'2026-03-31',amount:425000,type:'Quarterly',st:'Scheduled',cat:'Operations',by:'—'},
+  ];
+  const fPay=selCon?payments.filter(p=>p.con===selCon):payments;
+  const totalPaid=payments.filter(p=>p.st==='Paid').reduce((s,p)=>s+p.amount,0);
+  const totalPend=payments.filter(p=>p.st!=='Paid').reduce((s,p)=>s+p.amount,0);
+  const totalOD=payments.filter(p=>p.st==='Overdue').reduce((s,p)=>s+p.amount,0);
+  const stC={Paid:'bg-emerald-100 text-emerald-700',Pending:'bg-amber-100 text-amber-700',Scheduled:'bg-blue-100 text-blue-700',Overdue:'bg-red-100 text-red-700'};
+  return <div style={{animation:'fadeUp .5s var(--smooth) both'}}>
+    <div className="mb-5 fu"><h1 className="text-[36px] font-black text-slate-900 tracking-tight leading-none">Cost Tracking</h1><p className="text-[15px] text-slate-500 font-semibold mt-1">Payment schedules, cost breakdowns, and contract costs <span className="ml-2 px-2 py-0.5 rounded-lg bg-blue-100 text-blue-700 text-[11px] font-black">FR-004</span></p></div>
+    <div className="grid grid-cols-4 gap-4 mb-6">{[{l:'Total Paid',v:fmt(totalPaid),c:'#10B981',ic:I.Check},{l:'Pending / Scheduled',v:fmt(totalPend),c:'#F59E0B',ic:I.Clk},{l:'Overdue',v:fmt(totalOD),c:'#EF4444',ic:I.Alert},{l:'Contracts',v:fCons.length,c:'#2563EB',ic:I.Brief}].map((m,i)=><div key={i} className="card-3d bg-white rounded-2xl p-5 shadow-sm border border-slate-100 fu" style={{animationDelay:`${i*.05}s`}}><div className="flex items-center justify-between mb-2"><span className="text-[12px] font-black text-slate-500 uppercase tracking-widest">{m.l}</span><div className="w-10 h-10 rounded-xl flex items-center justify-center" style={{background:m.c+'15'}}><m.ic c={m.c} s={20}/></div></div><div className="text-[32px] font-black" style={{color:m.c}}>{m.v}</div></div>)}</div>
+    <div className="flex items-center gap-3 mb-4 fu" style={{animationDelay:'.15s'}}><select className="field-fancy" value={selCon||''} onChange={e=>setSelCon(e.target.value||null)}><option value="">All Contracts</option>{fCons.map(c=><option key={c.id} value={c.id}>{c.id} — {c.title}</option>)}</select>
+      <button onClick={()=>setAddPay(true)} className="bg-gradient-to-r from-royal-500 to-royal-600 text-white px-4 py-2.5 rounded-xl text-[13px] font-black flex items-center gap-1.5 btn-spring shadow-lg shadow-blue-500/20 ml-auto"><I.Plus s={14}/>Record Payment</button></div>
+    <div className="bg-white rounded-2xl shadow-sm border border-slate-100 overflow-hidden fu" style={{animationDelay:'.2s'}}><table className="w-full"><thead><tr className="border-b border-slate-100 bg-slate-50/50">{['ID','Contract','Date','Category','Type','Amount','Status','By'].map(h=><th key={h} className="px-3 py-2.5 text-[10px] font-black text-slate-500 uppercase tracking-widest text-left">{h}</th>)}</tr></thead>
+      <tbody>{fPay.map((p,i)=><tr key={p.id} className="row-spring border-b border-slate-50" style={{animation:`fadeUp .3s var(--smooth) ${.2+i*.03}s both`}}>
+        <td className="px-3 py-2.5 text-[13px] font-black text-royal-500">{p.id}</td><td className="px-3 py-2.5 text-[13px] font-black text-slate-700">{p.con}</td><td className="px-3 py-2.5 text-[13px] font-semibold text-slate-600">{fD(p.date)}</td>
+        <td className="px-3 py-2.5"><span className="px-2 py-0.5 rounded-lg text-[11px] font-bold bg-slate-100 text-slate-600">{p.cat}</span></td><td className="px-3 py-2.5 text-[13px] font-semibold text-slate-600">{p.type}</td><td className="px-3 py-2.5 text-[14px] font-black text-slate-800">{fF(p.amount)}</td>
+        <td className="px-3 py-2.5"><span className={`px-2.5 py-0.5 rounded-lg text-[11px] font-black ${stC[p.st]}`}>{p.st}</span></td><td className="px-3 py-2.5 text-[12px] font-semibold text-slate-500">{p.by}</td>
+      </tr>)}</tbody></table></div>
+    <div className="grid grid-cols-2 gap-4 mt-5">
+      <div className="bg-white rounded-2xl p-5 shadow-sm border border-slate-100 fu" style={{animationDelay:'.25s'}}><h3 className="text-[17px] font-black text-slate-800 mb-4">Cost by Category</h3>
+        {[{n:'Labor',v:362500,c:'#2563EB'},{n:'Operations',v:850000,c:'#10B981'},{n:'Grounds',v:95000,c:'#8B5CF6'},{n:'Maintenance',v:75000,c:'#F59E0B'},{n:'Medical',v:85000,c:'#EF4444'}].map((cat,i)=>{const pct=Math.round(cat.v/1467500*100);return <div key={i} className="mb-3 fu" style={{animationDelay:`${.3+i*.04}s`}}><div className="flex justify-between text-[13px] mb-1"><span className="font-bold text-slate-700">{cat.n}</span><span className="font-black text-slate-800">{fmt(cat.v)} ({pct}%)</span></div><div className="h-2.5 bg-slate-100 rounded-full overflow-hidden"><div className="h-full rounded-full prog" style={{width:`${pct}%`,background:cat.c}}></div></div></div>})}</div>
+      <div className="bg-white rounded-2xl p-5 shadow-sm border border-slate-100 fu" style={{animationDelay:'.3s'}}><h3 className="text-[17px] font-black text-slate-800 mb-4">Upcoming Payments</h3>
+        <div className="space-y-2">{payments.filter(p=>p.st!=='Paid').sort((a,b)=>new Date(a.date)-new Date(b.date)).map((p,i)=><div key={i} className="flex items-center gap-3 p-3 rounded-xl border border-slate-100 hover:shadow-md transition-all fu" style={{animationDelay:`${.35+i*.04}s`}}>
+          <div className={`w-10 h-10 rounded-xl flex items-center justify-center ${p.st==='Overdue'?'bg-red-100':'bg-amber-100'}`}><I.Cal c={p.st==='Overdue'?'#EF4444':'#F59E0B'} s={18}/></div>
+          <div className="flex-1"><p className="text-[13px] font-black text-slate-800">{p.con} — {p.type}</p><p className="text-[11px] text-slate-500 font-semibold">{fD(p.date)}</p></div>
+          <span className="text-[14px] font-black text-slate-800">{fF(p.amount)}</span></div>)}</div></div>
+    </div>
+    <Modal open={addPay} onClose={()=>setAddPay(false)} title="Record Payment">{(()=>{const[pC,sPC]=useState('');const[pA,sPA]=useState('');const[pCat,sPCat]=useState('Labor');
+      return <div className="space-y-4"><div><label className="text-[11px] font-black text-slate-400 uppercase tracking-widest block mb-1.5">Contract</label><select className="field-fancy" value={pC} onChange={e=>sPC(e.target.value)}><option value="">Select...</option>{fCons.map(c=><option key={c.id} value={c.id}>{c.id}</option>)}</select></div>
+      <div className="grid grid-cols-2 gap-3"><div><label className="text-[11px] font-black text-slate-400 uppercase tracking-widest block mb-1.5">Amount</label><input className="field-fancy" type="number" placeholder="0.00" value={pA} onChange={e=>sPA(e.target.value)}/></div>
+      <div><label className="text-[11px] font-black text-slate-400 uppercase tracking-widest block mb-1.5">Category</label><select className="field-fancy" value={pCat} onChange={e=>sPCat(e.target.value)}>{['Labor','Operations','Grounds','Maintenance','Medical','Equipment','Travel','Subcontract'].map(c=><option key={c}>{c}</option>)}</select></div></div>
+      <button onClick={()=>{if(pC&&pA){toast('success','Recorded',`${fF(Number(pA))} for ${pC}`);setAddPay(false)}else toast('error','Required','Select contract and amount')}} className="w-full bg-gradient-to-r from-royal-500 to-royal-600 text-white text-[14px] font-black py-3 rounded-xl btn-spring shadow-lg shadow-blue-500/20">Record Payment</button></div>})()}</Modal>
+  </div>
+}
+
+// ═══ FR-006: AUDIT TRAIL ═══
+function AuditTrailPage(){
+  const{toast}=useApp();const[filter,setFilter]=useState('all');const[search,setSearch]=useState('');
+  const log=[
+    {id:1,time:'2026-01-15 14:32',ent:'FA-00127',type:'contract',act:'Modification Added',field:'MOD-004',old:'—',nw:'Proposed',user:'Kim Brady',role:'Admin',org:'Relief Enterprise'},
+    {id:2,time:'2026-01-15 14:28',ent:'FA-00127',type:'contract',act:'Funding Updated',field:'Funded Amount',old:'$1,350,000',nw:'$1,530,000',user:'Maria Garcia',role:'CO',org:'Relief Enterprise'},
+    {id:3,time:'2026-01-14 09:15',ent:'OP-026431',type:'opportunity',act:'Stage Changed',field:'Stage',old:'Qualification',nw:'Pursuit',user:'James Thomas',role:'PM',org:'Relief Enterprise'},
+    {id:4,time:'2026-01-13 16:45',ent:'FA-00134',type:'contract',act:'Status Changed',field:'Status',old:'Active',nw:'Renewal Review',user:'S. Patel',role:'PM',org:'Relief Enterprise'},
+    {id:5,time:'2026-01-13 11:20',ent:'TSK-002',type:'task',act:'Status Changed',field:'Status',old:'To Do',nw:'In Progress',user:'James Thomas',role:'PM',org:'Relief Enterprise'},
+    {id:6,time:'2026-01-12 15:00',ent:'FA-00131',type:'contract',act:'Document Uploaded',field:'Insurance Certificate',old:'—',nw:'v1.0',user:'J. Davis',role:'Compliance',org:'Relief Enterprise'},
+    {id:7,time:'2026-01-12 10:30',ent:'OP-026523',type:'opportunity',act:'Bid Decision',field:'Decision',old:'—',nw:'Approved',user:'Kim Brady',role:'Admin',org:'Relief Enterprise'},
+    {id:8,time:'2026-01-11 14:00',ent:'FA-00151',type:'contract',act:'Cost Recorded',field:'Monthly Invoice',old:'—',nw:'$85,000',user:'S. Patel',role:'PM',org:'Zlynx Enterprise'},
+    {id:9,time:'2026-01-11 09:45',ent:'FA-00139',type:'contract',act:'Renewal Initiated',field:'Status',old:'Active',nw:'Renewal Review',user:'R. Lawson',role:'Contracts',org:'Zlynx Enterprise'},
+    {id:10,time:'2026-01-10 16:30',ent:'OP-026569',type:'opportunity',act:'Created',field:'—',old:'—',nw:'Draft',user:'James Thomas',role:'PM',org:'Relief Texas'},
+    {id:11,time:'2026-01-10 11:15',ent:'FA-00127',type:'contract',act:'E-Signature Sent',field:'MOD-003',old:'—',nw:'Pending',user:'Kim Brady',role:'Admin',org:'Relief Enterprise'},
+    {id:12,time:'2026-01-09 14:20',ent:'FA-00142',type:'contract',act:'Payment Overdue',field:'Invoice',old:'Due Jan 1',nw:'Overdue',user:'System',role:'Auto',org:'Relief Enterprise'},
+  ];
+  const tC={contract:'bg-emerald-100 text-emerald-700',opportunity:'bg-blue-100 text-blue-700',task:'bg-purple-100 text-purple-700'};
+  let fl=filter==='all'?log:log.filter(a=>a.type===filter);
+  if(search)fl=fl.filter(a=>(a.ent+a.act+a.user).toLowerCase().includes(search.toLowerCase()));
+  return <div style={{animation:'fadeUp .5s var(--smooth) both'}}>
+    <div className="mb-5 fu"><h1 className="text-[36px] font-black text-slate-900 tracking-tight leading-none">Audit Trail</h1><p className="text-[15px] text-slate-500 font-semibold mt-1">Complete change history — who, when, what <span className="ml-2 px-2 py-0.5 rounded-lg bg-purple-100 text-purple-700 text-[11px] font-black">FR-006</span></p></div>
+    <div className="grid grid-cols-3 gap-4 mb-5">{[{l:'Total Events',v:log.length,c:'#1E293B'},{l:'Contract Changes',v:log.filter(a=>a.type==='contract').length,c:'#10B981'},{l:'Users Active',v:[...new Set(log.map(a=>a.user))].length,c:'#2563EB'}].map((m,i)=><div key={i} className="card-3d bg-white rounded-xl p-4 shadow-sm border border-slate-100 text-center fu" style={{animationDelay:`${i*.04}s`}}><div className="text-[28px] font-black" style={{color:m.c}}>{m.v}</div><div className="text-[11px] font-bold text-slate-500 uppercase">{m.l}</div></div>)}</div>
+    <div className="flex items-center gap-3 mb-4 fu" style={{animationDelay:'.1s'}}>
+      <div className="flex bg-slate-100 rounded-xl p-0.5">{[['all','All'],['contract','Contracts'],['opportunity','Opps'],['task','Tasks']].map(([v,l])=><button key={v} onClick={()=>setFilter(v)} className={`px-3.5 py-1.5 rounded-lg text-[12px] font-black transition-all ${filter===v?'bg-white text-slate-800 shadow-sm':'text-slate-500'}`}>{l}</button>)}</div>
+      <input className="field-fancy flex-1" placeholder="Search entity, action, or user..." value={search} onChange={e=>setSearch(e.target.value)}/>
+      <button onClick={()=>toast('success','Exported','Audit log exported to CSV')} className="px-4 py-2.5 rounded-xl text-[13px] font-black border border-slate-200 bg-white text-slate-700 hover:bg-slate-50 flex items-center gap-1.5"><I.Down s={14}/>Export</button></div>
+    <div className="bg-white rounded-2xl shadow-sm border border-slate-100 overflow-hidden fu" style={{animationDelay:'.15s'}}>
+      <div className="divide-y divide-slate-50">{fl.map((a,i)=><div key={a.id} className="flex items-start gap-4 px-5 py-4 hover:bg-slate-50/50 transition-colors fu" style={{animationDelay:`${.15+i*.025}s`}}>
+        <div className="w-10 h-10 rounded-xl bg-slate-100 flex items-center justify-center shrink-0"><span className="text-[10px] font-black text-slate-500">{a.user.split(' ').map(w=>w[0]).join('')}</span></div>
+        <div className="flex-1 min-w-0"><div className="flex items-center gap-2 mb-1 flex-wrap"><span className="text-[14px] font-black text-slate-700">{a.act}</span><span className={`px-2 py-0.5 rounded-lg text-[10px] font-black ${tC[a.type]}`}>{a.type}</span><span className="text-[13px] font-black text-royal-500">{a.ent}</span></div>
+          {a.field!=='—'&&<div className="flex items-center gap-2 text-[13px]"><span className="font-semibold text-slate-500">{a.field}:</span>{a.old!=='—'&&<><span className="line-through text-red-400 font-semibold">{a.old}</span><span className="text-slate-400">→</span></>}<span className="font-bold text-emerald-600">{a.nw}</span></div>}
+          <div className="flex items-center gap-2 mt-1 text-[12px] text-slate-400 font-semibold"><span>{a.user}</span><span>·</span><span>{a.role}</span><span>·</span><span>{a.org}</span></div></div>
+        <span className="text-[12px] font-semibold text-slate-400 shrink-0">{a.time}</span></div>)}</div></div>
+  </div>
+}
+
+// ═══ ADMINISTRATION: FR-005 + FR-007 + BR-004/005/012 + NFR-001 ═══
+function AdminPage(){
+  const{toast,user}=useApp();const[tab,setTab]=useState('fields');
+  const tabs=[{k:'fields',l:'Custom Fields',ic:I.Gear},{k:'workflows',l:'Workflows',ic:I.ArrR},{k:'api',l:'API & Integrations',ic:I.Link},{k:'notif',l:'Notifications',ic:I.Bell},{k:'esign',l:'E-Signatures',ic:I.File},{k:'security',l:'Security',ic:I.Shield},{k:'users',l:'Users',ic:I.Users}];
+  return <div style={{animation:'fadeUp .5s var(--smooth) both'}}>
+    <div className="mb-5 fu"><h1 className="text-[36px] font-black text-slate-900 tracking-tight leading-none">Administration</h1><p className="text-[15px] text-slate-500 font-semibold mt-1">System configuration, integrations, and customization</p></div>
+    <div className="flex gap-2 mb-5 overflow-x-auto fu" style={{animationDelay:'.04s'}}>{tabs.map(t=><button key={t.k} onClick={()=>setTab(t.k)} className={`px-4 py-2.5 rounded-xl text-[13px] font-black whitespace-nowrap flex items-center gap-1.5 transition-all ${tab===t.k?'bg-royal-500 text-white shadow-lg shadow-blue-500/20':'bg-white text-slate-600 border border-slate-200 hover:bg-slate-50'}`}><t.ic s={14} c={tab===t.k?'white':'#64748B'}/>{t.l}</button>)}</div>
+
+    {/* FR-005: Custom Fields */}
+    {tab==='fields'&&<div className="space-y-5 fu" style={{animationDelay:'.08s'}}>
+      <div className="bg-white rounded-2xl p-5 shadow-sm border border-slate-100">
+        <div className="flex items-center justify-between mb-4"><h3 className="text-[17px] font-black text-slate-800">Custom Data Fields <span className="ml-2 px-2 py-0.5 rounded-lg bg-blue-100 text-blue-700 text-[11px] font-black">FR-005</span></h3><button onClick={()=>toast('success','Added','Custom field created')} className="bg-gradient-to-r from-royal-500 to-royal-600 text-white px-4 py-2 rounded-xl text-[13px] font-black flex items-center gap-1.5 btn-spring"><I.Plus s={14}/>Add Field</button></div>
+        <div className="space-y-2">{[{n:'CAGE Code',t:'Text',e:'Contracts',req:true},{n:'Set-Aside Type',t:'Dropdown',e:'Opportunities',req:true},{n:'Labor Category',t:'Dropdown',e:'Contracts',req:false},{n:'Performance Rating',t:'Number',e:'Contracts',req:false},{n:'Clearance Required',t:'Checkbox',e:'Opportunities',req:false},{n:'Award Notice Date',t:'Date',e:'Opportunities',req:false},{n:'Subcontract %',t:'Number',e:'Contracts',req:false}].map((f,i)=><div key={i} className="flex items-center gap-3 p-3 rounded-xl border border-slate-100 hover:bg-slate-50 transition-all fu" style={{animationDelay:`${.1+i*.03}s`}}>
+          <span className={`px-2 py-0.5 rounded-lg text-[10px] font-black ${f.t==='Text'?'bg-blue-100 text-blue-700':f.t==='Dropdown'?'bg-purple-100 text-purple-700':f.t==='Number'?'bg-emerald-100 text-emerald-700':f.t==='Date'?'bg-amber-100 text-amber-700':'bg-slate-100 text-slate-700'}`}>{f.t}</span>
+          <span className="text-[14px] font-black text-slate-800 flex-1">{f.n}</span><span className="text-[12px] font-semibold text-slate-500">{f.e}</span>
+          {f.req&&<span className="text-[10px] font-black text-red-500 bg-red-50 px-1.5 py-0.5 rounded">Required</span>}
+          <button className="text-[11px] font-black text-slate-400 hover:text-slate-600">Edit</button></div>)}</div></div>
+      <div className="bg-white rounded-2xl p-5 shadow-sm border border-slate-100"><h3 className="text-[17px] font-black text-slate-800 mb-4">Saved Reports</h3>
+        <div className="grid grid-cols-3 gap-3">{[{n:'Pipeline by Agency',d:'Opportunities grouped by agency',f:'Weekly'},{n:'Expiration Report',d:'Contracts within 90 days of expiration',f:'Monthly'},{n:'Cost Variance',d:'Funded vs ceiling by contract',f:'Monthly'},{n:'Win Rate Analysis',d:'Win/loss by agency and owner',f:'Quarterly'},{n:'Task Completion',d:'Completed vs overdue by owner',f:'Weekly'},{n:'Mod Summary',d:'All mods by value and status',f:'As needed'}].map((r,i)=><div key={i} className="p-4 rounded-xl border border-slate-100 hover:shadow-md hover:border-royal-200 transition-all cursor-pointer fu" style={{animationDelay:`${.15+i*.04}s`}}>
+          <p className="text-[14px] font-black text-slate-800 mb-1">{r.n}</p><p className="text-[12px] text-slate-500 font-semibold mb-2">{r.d}</p>
+          <div className="flex items-center justify-between"><span className="text-[11px] font-bold text-slate-400">{r.f}</span><button onClick={()=>toast('success','Generated',r.n)} className="text-[11px] font-black text-royal-500">Run →</button></div></div>)}</div></div>
+    </div>}
+
+    {/* BR-005: Workflow Rules */}
+    {tab==='workflows'&&<div className="bg-white rounded-2xl p-5 shadow-sm border border-slate-100 fu" style={{animationDelay:'.08s'}}>
+      <div className="flex items-center justify-between mb-4"><h3 className="text-[17px] font-black text-slate-800">Workflow Rules <span className="ml-2 px-2 py-0.5 rounded-lg bg-purple-100 text-purple-700 text-[11px] font-black">BR-005</span></h3><button onClick={()=>toast('success','Created','Workflow rule added')} className="bg-gradient-to-r from-royal-500 to-royal-600 text-white px-4 py-2 rounded-xl text-[13px] font-black flex items-center gap-1.5 btn-spring"><I.Plus s={14}/>Add Rule</button></div>
+      <div className="space-y-3">{[{n:'Auto-assign on creation',trig:'Contract Created',act:'Assign to org default PM',st:true},{n:'Approval required > $500K',trig:'Value exceeds $500K',act:'Route to Director',st:true},{n:'Notify on stage change',trig:'Opp stage changed',act:'Email owner + dashboard',st:true},{n:'Renewal alert 90 days',trig:'Contract within 90 days',act:'Notify owner + create task',st:true},{n:'Escalate overdue tasks',trig:'Task overdue > 7 days',act:'Notify manager',st:false},{n:'Signature completion',trig:'All signatures collected',act:'Move to Active',st:true},{n:'Budget alert 85%',trig:'Funded > 85% ceiling',act:'Alert finance',st:true}].map((r,i)=><div key={i} className="flex items-center gap-4 p-4 rounded-xl border border-slate-100 fu" style={{animationDelay:`${.1+i*.04}s`}}>
+        <div className={`w-3 h-3 rounded-full ${r.st?'bg-emerald-500':'bg-slate-300'}`}></div>
+        <div className="flex-1"><p className="text-[14px] font-black text-slate-800">{r.n}</p><div className="flex items-center gap-2 mt-0.5"><span className="text-[12px] font-semibold text-slate-500">When: {r.trig}</span><span className="text-slate-300">→</span><span className="text-[12px] font-bold text-emerald-600">{r.act}</span></div></div>
+        <label className="relative inline-flex items-center cursor-pointer"><input type="checkbox" className="sr-only peer" defaultChecked={r.st}/><div className="w-9 h-5 bg-slate-200 peer-checked:bg-emerald-500 rounded-full after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:rounded-full after:h-4 after:w-4 after:transition-all peer-checked:after:translate-x-full"></div></label>
+      </div>)}</div></div>}
+
+    {/* FR-007: API & Integrations */}
+    {tab==='api'&&<div className="space-y-5 fu" style={{animationDelay:'.08s'}}>
+      <div className="bg-white rounded-2xl p-5 shadow-sm border border-slate-100"><h3 className="text-[17px] font-black text-slate-800 mb-1">REST API <span className="ml-2 px-2 py-0.5 rounded-lg bg-emerald-100 text-emerald-700 text-[11px] font-black">FR-007</span></h3><p className="text-[13px] text-slate-500 font-semibold mb-4">21 documented endpoints for enterprise integration.</p>
+        <div className="space-y-1.5">{[{m:'GET',p:'/api/health',d:'Health check'},{m:'GET',p:'/api/organizations',d:'List organizations'},{m:'GET',p:'/api/opportunities',d:'List opportunities'},{m:'POST',p:'/api/opportunities',d:'Create opportunity'},{m:'PATCH',p:'/api/opportunities/:id',d:'Update opportunity'},{m:'DELETE',p:'/api/opportunities/:id',d:'Delete'},{m:'GET',p:'/api/contracts',d:'List contracts'},{m:'POST',p:'/api/contracts',d:'Create contract'},{m:'PATCH',p:'/api/contracts/:id',d:'Update contract'},{m:'GET',p:'/api/tasks',d:'List tasks'},{m:'POST',p:'/api/tasks',d:'Create task'},{m:'PATCH',p:'/api/tasks/:id',d:'Update task'},{m:'GET',p:'/api/documents',d:'List documents'},{m:'POST',p:'/api/documents/upload',d:'Upload (multipart)'},{m:'GET',p:'/api/approvals',d:'Approvals'},{m:'PATCH',p:'/api/approvals/:id',d:'Update approval'},{m:'GET',p:'/api/obligations',d:'Obligations'},{m:'GET',p:'/api/modifications',d:'Modifications'},{m:'GET',p:'/api/dashboard',d:'Dashboard stats'},{m:'GET',p:'/api/audit',d:'Audit trail'},{m:'POST',p:'/api/auth/login',d:'Authenticate'}].map((e,i)=><div key={i} className="flex items-center gap-3 px-3 py-2 rounded-lg hover:bg-slate-50 transition-colors fu" style={{animationDelay:`${.1+i*.015}s`}}>
+          <span className={`px-2 py-0.5 rounded text-[10px] font-black w-14 text-center ${e.m==='GET'?'bg-emerald-100 text-emerald-700':e.m==='POST'?'bg-blue-100 text-blue-700':e.m==='PATCH'?'bg-amber-100 text-amber-700':'bg-red-100 text-red-700'}`}>{e.m}</span>
+          <code className="text-[13px] font-bold text-slate-800 flex-1" style={{fontFamily:'monospace'}}>{e.p}</code><span className="text-[12px] text-slate-500 font-semibold">{e.d}</span>
+          <button onClick={()=>toast('info','Try It',`${e.m} ${e.p} → 200 OK`)} className="text-[11px] font-black text-royal-500 px-2 py-1 rounded-lg bg-royal-50 hover:bg-royal-100">Try</button></div>)}</div></div>
+      <div className="bg-white rounded-2xl p-5 shadow-sm border border-slate-100"><h3 className="text-[17px] font-black text-slate-800 mb-4">Integrations</h3>
+        <div className="space-y-2">{[{n:'SAM.gov Sync',st:'Connected',d:'Auto-import solicitations'},{n:'GovWin IQ',st:'Available',d:'Opportunity sync'},{n:'Microsoft 365',st:'Available',d:'Calendar, Teams, SharePoint'},{n:'DocuSign',st:'Available',d:'E-signature provider'},{n:'Slack',st:'Available',d:'Contract alerts to channels'},{n:'QuickBooks',st:'Available',d:'Financial data sync'}].map((w,i)=><div key={i} className="flex items-center gap-3 p-3 rounded-xl border border-slate-100 fu" style={{animationDelay:`${.15+i*.04}s`}}>
+          <div className={`w-3 h-3 rounded-full ${w.st==='Connected'?'bg-emerald-500':'bg-slate-300'}`}></div>
+          <div className="flex-1"><p className="text-[14px] font-black text-slate-800">{w.n}</p><p className="text-[12px] text-slate-500 font-semibold">{w.d}</p></div>
+          <button className={`px-3 py-1.5 rounded-xl text-[12px] font-black ${w.st==='Connected'?'bg-emerald-100 text-emerald-700':'bg-slate-100 text-slate-600 hover:bg-slate-200'}`}>{w.st==='Connected'?'✓ Connected':'Connect'}</button></div>)}</div></div>
+    </div>}
+
+    {/* BR-004: Notifications */}
+    {tab==='notif'&&<div className="space-y-5 fu" style={{animationDelay:'.08s'}}>
+      <div className="bg-white rounded-2xl p-5 shadow-sm border border-slate-100">
+        <h3 className="text-[17px] font-black text-slate-800 mb-4">Notification Preferences <span className="ml-2 px-2 py-0.5 rounded-lg bg-amber-100 text-amber-700 text-[11px] font-black">BR-004</span></h3>
+        <div className="space-y-2">{['Contract Expiry (90 days)','Contract Expiry (30 days)','Contract Expiry (7 days)','Approval Required','Status Change','Modification Proposed','Task Assigned','Task Overdue','Payment Due','Document Uploaded','E-Signature Required','Bid Deadline (7 days)'].map((n,i)=><div key={i} className="flex items-center gap-4 py-3 border-b border-slate-50 fu" style={{animationDelay:`${.1+i*.025}s`}}>
+          <span className="text-[14px] font-bold text-slate-700 flex-1">{n}</span>
+          <label className="flex items-center gap-2"><input type="checkbox" defaultChecked={i<3||i===3||i===5||i===7||i===8||i===10||i===11} className="w-4 h-4 rounded border-slate-300 text-blue-600"/><span className="text-[12px] font-bold text-slate-500">Email</span></label>
+          <label className="flex items-center gap-2"><input type="checkbox" defaultChecked className="w-4 h-4 rounded border-slate-300 text-blue-600"/><span className="text-[12px] font-bold text-slate-500">Dashboard</span></label></div>)}</div>
+        <button onClick={()=>toast('success','Saved','Preferences updated')} className="mt-4 bg-gradient-to-r from-royal-500 to-royal-600 text-white px-6 py-2.5 rounded-xl text-[14px] font-black btn-spring">Save</button></div>
+      <div className="bg-white rounded-2xl p-5 shadow-sm border border-slate-100"><h3 className="text-[17px] font-black text-slate-800 mb-4">Active Renewal Alerts <span className="ml-2 px-2 py-0.5 rounded-lg bg-red-100 text-red-700 text-[11px] font-black">FR-002</span></h3>
+        <div className="space-y-2">{[{con:'FA-00139',t:'Janitorial & Facility',d:166,al:'90-day sent'},{con:'FA-00157',t:'Exterior Maint.',d:105,al:'90-day sent'},{con:'FA-00145',t:'Building Custodial',d:258,al:'Scheduled'},{con:'FA-00127',t:'Federal Janitorial',d:380,al:'Scheduled'}].map((a,i)=><div key={i} className="flex items-center gap-3 p-3.5 rounded-xl border fu" style={{borderColor:a.d<=120?'#FCA5A540':'#E2E8F040',animationDelay:`${.1+i*.04}s`}}>
+          <div className={`w-10 h-10 rounded-xl flex items-center justify-center ${a.d<=120?'bg-red-100':'bg-slate-100'}`}><I.Clk c={a.d<=120?'#EF4444':'#94A3B8'} s={18}/></div>
+          <div className="flex-1"><p className="text-[14px] font-black text-slate-800">{a.con} — {a.t}</p><p className="text-[12px] text-slate-500 font-semibold">{a.d} days remaining</p></div>
+          <span className={`px-2.5 py-1 rounded-lg text-[11px] font-black ${a.al==='Scheduled'?'bg-slate-100 text-slate-600':'bg-amber-100 text-amber-700'}`}>{a.al}</span></div>)}</div></div>
+    </div>}
+
+    {/* BR-012: E-Signatures */}
+    {tab==='esign'&&<div className="space-y-5 fu" style={{animationDelay:'.08s'}}>
+      <div className="bg-white rounded-2xl p-5 shadow-sm border border-slate-100">
+        <h3 className="text-[17px] font-black text-slate-800 mb-4">E-Signature Requests <span className="ml-2 px-2 py-0.5 rounded-lg bg-violet-100 text-violet-700 text-[11px] font-black">BR-012</span></h3>
+        <div className="space-y-3">{[
+          {id:'SIG-001',doc:'MOD-004_Option.pdf',con:'FA-00127',signers:[{n:'Kim Brady',st:'Signed',d:'Jan 15'},{n:'John Henderson',st:'Pending',d:'—'}],st:'In Progress'},
+          {id:'SIG-002',doc:'Teaming Agreement.pdf',con:'OP-026523',signers:[{n:'Maria Garcia',st:'Signed',d:'Dec 20'},{n:'Robert Wilson',st:'Signed',d:'Dec 21'}],st:'Completed'},
+          {id:'SIG-003',doc:'Grounds Contract.pdf',con:'FA-00131',signers:[{n:'Kim Brady',st:'Pending',d:'—'},{n:'David Rivera',st:'Pending',d:'—'},{n:'CO Region 4',st:'Pending',d:'—'}],st:'Awaiting'},
+        ].map((s,i)=><div key={i} className="p-4 rounded-xl border border-slate-100 fu" style={{animationDelay:`${.1+i*.05}s`}}>
+          <div className="flex items-center justify-between mb-3"><div className="flex items-center gap-2"><span className="text-[14px] font-black text-slate-800">{s.id}</span><span className={`px-2 py-0.5 rounded-lg text-[11px] font-black ${s.st==='Completed'?'bg-emerald-100 text-emerald-700':s.st==='In Progress'?'bg-blue-100 text-blue-700':'bg-amber-100 text-amber-700'}`}>{s.st}</span></div><span className="text-[12px] font-bold text-royal-500">{s.con}</span></div>
+          <p className="text-[13px] font-bold text-slate-600 mb-3">{s.doc}</p>
+          <div className="space-y-1.5">{s.signers.map((sg,si)=><div key={si} className="flex items-center gap-2"><div className={`w-6 h-6 rounded-full flex items-center justify-center ${sg.st==='Signed'?'bg-emerald-500':'bg-slate-200'}`}>{sg.st==='Signed'?<I.Check s={12} c="white"/>:<span className="text-[8px] font-black text-slate-500">{si+1}</span>}</div>
+            <span className="text-[13px] font-bold text-slate-700 flex-1">{sg.n}</span><span className={`text-[12px] font-bold ${sg.st==='Signed'?'text-emerald-600':'text-slate-400'}`}>{sg.st==='Signed'?`Signed ${sg.d}`:'Pending'}</span></div>)}</div>
+          {s.st!=='Completed'&&<button onClick={()=>toast('info','Sent','Reminder sent')} className="mt-3 text-[12px] font-black text-royal-500 flex items-center gap-1">Send Reminder <I.ArrR s={12}/></button>}
+        </div>)}</div></div>
+      <div className="bg-white rounded-2xl p-5 shadow-sm border border-slate-100"><h3 className="text-[17px] font-black text-slate-800 mb-3">Compliance</h3>
+        <div className="grid grid-cols-3 gap-3">{[{n:'ESIGN Act',st:'Compliant',c:'#10B981'},{n:'UETA',st:'Compliant',c:'#10B981'},{n:'21 CFR Part 11',st:'Ready',c:'#F59E0B'}].map((c,i)=><div key={i} className="p-3 rounded-xl border border-slate-100 text-center fu" style={{animationDelay:`${.2+i*.04}s`}}><div className="w-10 h-10 rounded-full mx-auto mb-2 flex items-center justify-center" style={{background:c.c+'20'}}><I.Shield c={c.c} s={20}/></div><p className="text-[14px] font-black text-slate-800">{c.n}</p><p className="text-[12px] font-bold" style={{color:c.c}}>{c.st}</p></div>)}</div></div>
+    </div>}
+
+    {/* NFR-001: Security */}
+    {tab==='security'&&<div className="bg-white rounded-2xl p-5 shadow-sm border border-slate-100 fu" style={{animationDelay:'.08s'}}>
+      <h3 className="text-[17px] font-black text-slate-800 mb-4">Security Settings <span className="ml-2 px-2 py-0.5 rounded-lg bg-red-100 text-red-700 text-[11px] font-black">NFR-001</span></h3>
+      <div className="space-y-3">{[{n:'Encryption at Rest',st:true,d:'AES-256 for stored data'},{n:'Encryption in Transit',st:true,d:'TLS 1.3 for API'},{n:'Role-Based Access',st:true,d:'Admin, PM, CO, Viewer'},{n:'Session Timeout',st:true,d:'30 min inactivity auto-logout'},{n:'Password Policy',st:true,d:'8+ chars, complexity enforced'},{n:'Audit Logging',st:true,d:'All actions recorded'},{n:'Two-Factor Auth',st:false,d:'Optional enhanced security'},{n:'IP Whitelisting',st:false,d:'Restrict to approved IPs'}].map((s,i)=><div key={i} className="flex items-center gap-4 p-3 rounded-xl border border-slate-100 fu" style={{animationDelay:`${.1+i*.03}s`}}>
+        <div className={`w-8 h-8 rounded-lg flex items-center justify-center ${s.st?'bg-emerald-100':'bg-slate-100'}`}><I.Shield c={s.st?'#10B981':'#94A3B8'} s={16}/></div>
+        <div className="flex-1"><p className="text-[14px] font-black text-slate-800">{s.n}</p><p className="text-[12px] text-slate-500 font-semibold">{s.d}</p></div>
+        <span className={`px-2.5 py-1 rounded-lg text-[11px] font-black ${s.st?'bg-emerald-100 text-emerald-700':'bg-slate-100 text-slate-500'}`}>{s.st?'Enabled':'Disabled'}</span></div>)}</div></div>}
+
+    {/* Users */}
+    {tab==='users'&&<div className="bg-white rounded-2xl p-5 shadow-sm border border-slate-100 fu" style={{animationDelay:'.08s'}}>
+      <div className="flex items-center justify-between mb-4"><h3 className="text-[17px] font-black text-slate-800">User Management</h3><button onClick={()=>toast('success','Invited','Invitation sent')} className="bg-gradient-to-r from-royal-500 to-royal-600 text-white px-4 py-2 rounded-xl text-[13px] font-black flex items-center gap-1.5 btn-spring"><I.Plus s={14}/>Invite User</button></div>
+      <div className="space-y-2">{[{n:'Kim Brady',u:'admin',r:'Administrator',o:'Relief Enterprise',last:'Today'},{n:'James Thomas',u:'jthomas',r:'Program Manager',o:'Relief Enterprise',last:'Today'},{n:'Maria Garcia',u:'mgarcia',r:'Contracts Officer',o:'Relief Enterprise',last:'Yesterday'},{n:'Robert Wilson',u:'rwilson',r:'Project Manager',o:'Relief Texas',last:'2 days ago'},{n:'Demo User',u:'demo',r:'Viewer',o:'Relief Enterprise',last:'Never'}].map((u,i)=><div key={i} className="flex items-center gap-3 p-3 rounded-xl border border-slate-100 hover:bg-slate-50 transition-all fu" style={{animationDelay:`${.1+i*.04}s`}}>
+        <div className="w-10 h-10 rounded-full bg-gradient-to-br from-royal-400 to-royal-600 flex items-center justify-center text-white text-[12px] font-black">{u.n.split(' ').map(w=>w[0]).join('')}</div>
+        <div className="flex-1"><p className="text-[14px] font-black text-slate-800">{u.n}</p><p className="text-[12px] text-slate-500 font-semibold">@{u.u} · {u.o}</p></div>
+        <span className="px-2 py-0.5 rounded-lg text-[11px] font-black bg-slate-100 text-slate-600">{u.r}</span>
+        <span className="text-[12px] text-slate-400 font-semibold w-20 text-right">{u.last}</span></div>)}</div></div>}
+  </div>
+}
+
 function Placeholder({t}){return <div style={{animation:'fadeUp .5s var(--smooth) both'}} className="flex items-center justify-center h-full"><div className="text-center"><h1 className="text-[32px] font-black text-slate-800">{t}</h1><p className="text-[15px] text-slate-500 font-semibold mt-2">Coming soon</p></div></div>}
 
 // ═══ APP ═══
@@ -1732,6 +1944,8 @@ function App(){
 }
 
 function AppMain({user,onLogout}){
+  const[dark,setDark]=useState(()=>localStorage.getItem('r360_dark')==='true');
+  useEffect(()=>{document.documentElement.className=dark?'dark':'light';localStorage.setItem('r360_dark',dark)},[dark]);
   const[pg,sPg]=useState(ls('pg','Overview'));
   const[opps,sOp]=useState(()=>ls('opps',mkO()));
   const[cons,sCo]=useState(()=>ls('cons',mkC()));
@@ -1760,7 +1974,7 @@ function AppMain({user,onLogout}){
   const addTask=useCallback(t=>{sTk(p=>[t,...p]);api.post('/tasks',{id:t.id,title:t.title,description:t.desc,priority:t.pri,status:t.st,category:t.cat,owner_initials:t.owner?.i,owner_name:t.owner?.n,org_id:t.org?.id,due_date:t.due,related_ref:t.ref,related_type:t.refType})},[]);
   const updTask=useCallback((id,u)=>{sTk(p=>p.map(t=>t.id===id?{...t,...u}:t));const apiU={};if(u.st)apiU.status=u.st;if(u.pri)apiU.priority=u.pri;if(u.title)apiU.title=u.title;api.patch(`/tasks/${id}`,apiU)},[]);
 
-  const ctx={pg,go,opps,cons,tasks,orgF,setOrgF:sOrgF,pan,setPan:sPan,toast,addOpp,addCon,updOpp,updCon,addTask,updTask,user,onLogout};
+  const ctx={pg,go,opps,cons,tasks,orgF,setOrgF:sOrgF,pan,setPan:sPan,toast,addOpp,addCon,updOpp,updCon,addTask,updTask,user,onLogout,dark,setDark};
   const showI=['Overview','Contracts','Bid Opportunities','Tasks','Approvals','Funding','Deliverables','Renewals','Modifications'].includes(pg);
 
   const render=()=>{switch(pg){
@@ -1770,6 +1984,9 @@ function AppMain({user,onLogout}){
     case 'Approvals':return <ApprovalsPage key={pk}/>;case 'Funding':return <FundingPage key={pk}/>;
     case 'Deliverables':return <DeliverablesPage key={pk}/>;case 'Renewals':return <RenewalsPage key={pk}/>;
     case 'Modifications':return <ModsListPage key={pk}/>;
+    case 'Cost Tracking':return <CostTrackingPage key={pk}/>;
+    case 'Audit Trail':return <AuditTrailPage key={pk}/>;
+    case 'Administration':return <AdminPage key={pk}/>;
     default:return <Placeholder t={pg} key={pk}/>;
   }};
 
