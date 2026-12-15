@@ -149,6 +149,31 @@ CREATE TABLE IF NOT EXISTS users (
   active INTEGER DEFAULT 1,
   created_at DATETIME DEFAULT CURRENT_TIMESTAMP
 );
+
+CREATE TABLE IF NOT EXISTS payments (
+  id TEXT PRIMARY KEY,
+  contract_id TEXT REFERENCES contracts(id),
+  amount REAL NOT NULL,
+  payment_date TEXT,
+  category TEXT,
+  payment_type TEXT,
+  status TEXT DEFAULT 'Pending',
+  recorded_by TEXT,
+  created_at DATETIME DEFAULT CURRENT_TIMESTAMP
+);
+
+CREATE TABLE IF NOT EXISTS deliverables (
+  id TEXT PRIMARY KEY,
+  title TEXT NOT NULL,
+  contract_id TEXT REFERENCES contracts(id),
+  due_date TEXT,
+  recurrence TEXT,
+  status TEXT DEFAULT 'Upcoming',
+  owner_initials TEXT,
+  owner_name TEXT,
+  cdrl TEXT,
+  created_at DATETIME DEFAULT CURRENT_TIMESTAMP
+);
 `);
 
 // ═══ SEED USERS ═══
@@ -160,7 +185,7 @@ function seedUsers() {
     ['jthomas','pass123','James Thomas','Program Manager','o1','jthomas@reliefenterprise.com','JT'],
     ['mgarcia','pass123','Maria Garcia','Contracts Officer','o1','mgarcia@reliefenterprise.com','MG'],
     ['rwilson','pass123','Robert Wilson','Project Manager','o2','rwilson@relieftexas.com','RW'],
-    ['demo','demo','Demo User','Viewer','o1','demo@reliefenterprise.com','DU'],
+    ['spatel','pass123','Sandra Patel','Project Manager','o3','spatel@zlynxenterprise.com','SP'],
   ];
   const ins = db.prepare('INSERT INTO users (username,password,full_name,role,org_id,email,avatar_initials) VALUES (?,?,?,?,?,?,?)');
   users.forEach(u => ins.run(...u));
@@ -260,8 +285,36 @@ function seedIfEmpty() {
     ['OBL-005','Renewal Decision Notice','FA-00139','2026-03-31','One-time','Overdue','R. Lawson'],
   ].forEach(o => insObl.run(...o));
 
+  // Payments
+  const insPay = db.prepare('INSERT INTO payments (id,contract_id,amount,payment_date,category,payment_type,status,recorded_by) VALUES (?,?,?,?,?,?,?,?)');
+  [
+    ['PAY-001','FA-00127',125000,'2025-12-15','Labor','Monthly Invoice','Paid','M. Garcia'],
+    ['PAY-002','FA-00127',125000,'2026-01-15','Labor','Monthly Invoice','Pending',''],
+    ['PAY-003','FA-00134',425000,'2025-12-31','Operations','Quarterly Invoice','Paid','S. Patel'],
+    ['PAY-004','FA-00131',95000,'2025-12-20','Grounds','Monthly Invoice','Paid','D. Rivera'],
+    ['PAY-005','FA-00142',75000,'2026-01-01','Maintenance','Monthly Invoice','Overdue',''],
+    ['PAY-006','FA-00148',112500,'2025-11-30','Labor','Monthly Invoice','Paid','J. Thomas'],
+    ['PAY-007','FA-00151',85000,'2026-01-15','Medical','Monthly Invoice','Scheduled',''],
+    ['PAY-008','FA-00134',425000,'2026-03-31','Operations','Quarterly Invoice','Scheduled',''],
+  ].forEach(p => insPay.run(...p));
+
+  // Deliverables
+  const insDel = db.prepare('INSERT INTO deliverables (id,title,contract_id,due_date,recurrence,status,owner_initials,owner_name,cdrl) VALUES (?,?,?,?,?,?,?,?,?)');
+  [
+    ['DEL-001','Monthly Performance Report','FA-00127','2026-01-31','Monthly','Upcoming','KB','Kim Brady','CDRL-A001'],
+    ['DEL-002','Quality Control Plan','FA-00134','2025-02-10','One-time','Delivered','SP','S. Patel','CDRL-B001'],
+    ['DEL-003','Staffing Plan Update','FA-00151','2026-01-31','Quarterly','In Progress','SP','S. Patel','CDRL-C001'],
+    ['DEL-004','Annual Insurance Certificate','FA-00127','2026-03-01','Annual','Upcoming','JD','J. Davis','CDRL-A002'],
+    ['DEL-005','Safety Incident Report','FA-00142','2026-01-15','As needed','Not Required','AL','A. Lopez',''],
+    ['DEL-006','Q1 Financial Summary','FA-00134','2026-04-15','Quarterly','Upcoming','SP','S. Patel','CDRL-B002'],
+    ['DEL-007','Transition Plan','FA-00157','2026-02-28','One-time','In Progress','AL','A. Lopez','CDRL-D001'],
+    ['DEL-008','Monthly Invoice – Dec','FA-00134','2025-12-31','Monthly','Delivered','SP','S. Patel',''],
+    ['DEL-009','Phase-In Completion Report','FA-00145','2025-07-31','One-time','Delivered','KB','Kim Brady','CDRL-E001'],
+    ['DEL-010','Environmental Compliance Cert.','FA-00127','2026-06-01','Annual','Upcoming','JD','J. Davis','CDRL-A003'],
+  ].forEach(d => insDel.run(...d));
+
   // Audit log entry
-  db.prepare('INSERT INTO audit_log (entity_type, entity_id, action, user_name) VALUES (?,?,?,?)').run('system','seed','Database seeded with demo data','System');
+  db.prepare('INSERT INTO audit_log (entity_type, entity_id, action, user_name) VALUES (?,?,?,?)').run('system','seed','Database initialized with production seed data','System');
 
   console.log('  ✦ Database seeded successfully');
   seedUsers();

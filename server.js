@@ -250,6 +250,39 @@ const server = http.createServer(async (req, res) => {
       return json(res, cid ? db.prepare('SELECT * FROM obligations WHERE contract_id=?').all(cid) : db.prepare('SELECT * FROM obligations').all());
     }
 
+    // ── PAYMENTS ──
+    if (p === '/api/payments' && method === 'GET') {
+      const cid = url.searchParams.get('contract_id');
+      return json(res, cid ? db.prepare('SELECT * FROM payments WHERE contract_id=? ORDER BY payment_date DESC').all(cid) : db.prepare('SELECT * FROM payments ORDER BY payment_date DESC').all());
+    }
+    if (p === '/api/payments' && method === 'POST') {
+      const b = await parseBody(req);
+      const id = 'PAY-' + String(Date.now()).slice(-6);
+      db.prepare('INSERT INTO payments (id,contract_id,amount,payment_date,category,payment_type,status,recorded_by) VALUES (?,?,?,?,?,?,?,?)').run(id,b.contract_id,b.amount,b.payment_date||new Date().toISOString().split('T')[0],b.category||'Labor',b.payment_type||'Invoice',b.status||'Pending',b.recorded_by||'');
+      audit('payment',id,'created',b);
+      return json(res, {id, success:true}, 201);
+    }
+
+    // ── DELIVERABLES ──
+    if (p === '/api/deliverables' && method === 'GET') {
+      const cid = url.searchParams.get('contract_id');
+      return json(res, cid ? db.prepare('SELECT * FROM deliverables WHERE contract_id=? ORDER BY due_date').all(cid) : db.prepare('SELECT * FROM deliverables ORDER BY due_date').all());
+    }
+    if (p === '/api/deliverables' && method === 'POST') {
+      const b = await parseBody(req);
+      const id = 'DEL-' + String(Date.now()).slice(-6);
+      db.prepare('INSERT INTO deliverables (id,title,contract_id,due_date,recurrence,status,owner_initials,owner_name,cdrl) VALUES (?,?,?,?,?,?,?,?,?)').run(id,b.title,b.contract_id,b.due_date,b.recurrence||'One-time',b.status||'Upcoming',b.owner_initials||'',b.owner_name||'',b.cdrl||'');
+      audit('deliverable',id,'created',b);
+      return json(res, {id, success:true}, 201);
+    }
+    const delMatch = p.match(/^\/api\/deliverables\/(.+)$/);
+    if (delMatch && method === 'PATCH') {
+      const b = await parseBody(req); const id = delMatch[1];
+      if (b.status) db.prepare('UPDATE deliverables SET status=? WHERE id=?').run(b.status, id);
+      audit('deliverable',id,'updated',b);
+      return json(res, {id, success:true});
+    }
+
     // ── AUDIT LOG ──
     if (p === '/api/audit' && method === 'GET') {
       const entity = url.searchParams.get('entity_id');
