@@ -501,29 +501,46 @@ function Intel(){
       let answer='';
       const ql=question.toLowerCase();
       if(ql.includes('attention')||ql.includes('critical')||ql.includes('overdue')){
-        const items=[...overdue.map(t=>`⚠️ Overdue: ${t.title} (${t.id})`),...urgent.map(t=>`🔴 Critical: ${t.title}`),...renewals.map(c=>`🔄 Renewal: ${c.id} – ${c.title}`)];
+        const items=[...overdue.map(t=>`⚠️ ${t.id}: ${t.title} — due ${fD(t.due)}`),...urgent.map(t=>`🔴 ${t.id}: ${t.title} [${t.pri}]`),...renewals.map(c=>`🔄 ${c.id}: ${c.title} — ends ${fD(c.end)}`)];
         answer=items.length>0?`Here's what needs attention:\n\n${items.join('\n')}\n\nTotal: ${items.length} items requiring action.`:'Everything looks on track — no overdue or critical items right now.';
       } else if(ql.includes('bid')||ql.includes('opportunit')||ql.includes('pipeline')){
         const ao=opps.filter(o=>STG.includes(o.stage));const pv=ao.reduce((s,o)=>s+o.value,0);
-        answer=`Pipeline: ${fmt(pv)} across ${ao.length} active bids.\n\n${STG.map(s=>{const c=ao.filter(o=>o.stage===s);return`• ${s}: ${c.length} opps (${fmt(c.reduce((sm,o)=>sm+o.value,0))})`}).join('\n')}\n\n${dueThisWeek.length} due this week. ${highRisk.length} flagged high risk.`;
+        const topBids=ao.sort((a,b)=>b.value-a.value).slice(0,3);
+        answer=`Pipeline: ${fmt(pv)} across ${ao.length} active bids.\n\n${STG.map(s=>{const c=ao.filter(o=>o.stage===s);return`• ${s}: ${c.length} opps (${fmt(c.reduce((sm,o)=>sm+o.value,0))})`}).join('\n')}\n\nTop bids:\n${topBids.map(o=>`  ${o.id}: ${o.title} — ${fF(o.value)}`).join('\n')}\n\n${dueThisWeek.length} due this week. ${highRisk.length} flagged high risk.`;
       } else if(ql.includes('contract')||ql.includes('renewal')||ql.includes('approval')){
-        answer=`Contracts: ${cons.length} total\n• Active: ${cons.filter(c=>c.st==='Active').length}\n• Pending Approval: ${pendApp.length}\n• Renewal Review: ${renewals.length}\n\nTotal ceiling: ${fmt(cons.reduce((s,c)=>s+c.ceil,0))}\nFunded: ${fmt(cons.reduce((s,c)=>s+c.fund,0))}`;
+        const topCons=cons.sort((a,b)=>b.ceil-a.ceil).slice(0,3);
+        answer=`Contracts: ${cons.length} total\n• Active: ${cons.filter(c=>c.st==='Active').length}\n• Pending Approval: ${pendApp.length}\n• Renewal Review: ${renewals.length}\n\nTotal ceiling: ${fmt(cons.reduce((s,c)=>s+c.ceil,0))}\nFunded: ${fmt(cons.reduce((s,c)=>s+c.fund,0))}\n\nLargest contracts:\n${topCons.map(c=>`  ${c.id}: ${c.title} — ${fF(c.ceil)}`).join('\n')}`;
       } else if(ql.includes('fund')){
         const tc=cons.reduce((s,c)=>s+c.ceil,0);const tf=cons.reduce((s,c)=>s+c.fund,0);
-        answer=`Funding overview:\n• Total ceiling: ${fF(tc)}\n• Total funded: ${fF(tf)} (${Math.round(tf/tc*100)}%)\n• Remaining: ${fF(tc-tf)}\n\nMOD-004 proposes a $180K increase for FA-00127.`;
+        const atRisk=cons.filter(c=>c.ceil>0&&c.fund/c.ceil>=.85);
+        answer=`Funding overview:\n• Total ceiling: ${fF(tc)}\n• Total funded: ${fF(tf)} (${Math.round(tf/tc*100)}%)\n• Remaining: ${fF(tc-tf)}\n\n${atRisk.length>0?`⚠️ At risk (>85% funded):\n${atRisk.map(c=>`  ${c.id}: ${c.title} — ${Math.round(c.fund/c.ceil*100)}%`).join('\n')}\n\n`:''}MOD-004 proposes a $180K increase for FA-00127.`;
       } else if(ql.includes('deadline')||ql.includes('due')||ql.includes('upcoming')){
-        const upcoming=[...opps.filter(o=>STG.includes(o.stage)).sort((a,b)=>new Date(a.due)-new Date(b.due)).slice(0,5).map(o=>({d:o.due,t:`Bid: ${o.title} (${o.id})`})),...tasks.filter(t=>t.st!=='Complete').sort((a,b)=>new Date(a.due)-new Date(b.due)).slice(0,3).map(t=>({d:t.due,t:`Task: ${t.title}`}))].sort((a,b)=>new Date(a.d)-new Date(b.d)).slice(0,8);
+        const upcoming=[...opps.filter(o=>STG.includes(o.stage)).sort((a,b)=>new Date(a.due)-new Date(b.due)).slice(0,5).map(o=>({d:o.due,t:`Bid ${o.id}: ${o.title}`})),...tasks.filter(t=>t.st!=='Complete').sort((a,b)=>new Date(a.due)-new Date(b.due)).slice(0,3).map(t=>({d:t.due,t:`Task ${t.id}: ${t.title}`}))].sort((a,b)=>new Date(a.d)-new Date(b.d)).slice(0,8);
         answer=`Upcoming deadlines:\n\n${upcoming.map(u=>`📅 ${fD(u.d)} — ${u.t}`).join('\n')}`;
       } else if(ql.includes('status')||ql.includes('overview')||ql.includes('summary')){
         const ao=opps.filter(o=>STG.includes(o.stage));
-        answer=`Relief360 Status Overview:\n\n📊 Pipeline: ${fmt(ao.reduce((s,o)=>s+o.value,0))} (${ao.length} active bids)\n📋 Contracts: ${cons.length} total, ${cons.filter(c=>c.st==='Active').length} active\n✅ Tasks: ${tasks.filter(t=>t.st!=='Complete').length} open, ${overdue.length} overdue\n⚠️ ${urgent.length} critical items need attention\n🔄 ${renewals.length} contracts in renewal review`;
+        answer=`Relief360 Status Overview:\n\n📊 Pipeline: ${fmt(ao.reduce((s,o)=>s+o.value,0))} (${ao.length} active bids)\n📋 Contracts: ${cons.length} total, ${cons.filter(c=>c.st==='Active').length} active\n✅ Tasks: ${tasks.filter(t=>t.st!=='Complete').length} open, ${overdue.length} overdue\n⚠️ ${urgent.length} critical items need attention\n🔄 ${renewals.length} contracts in renewal review\n💰 Funding: ${fmt(cons.reduce((s,c)=>s+c.fund,0))} of ${fmt(cons.reduce((s,c)=>s+c.ceil,0))}`;
       } else if(ql.includes('workload')||ql.includes('my')){
-        const myTasks=tasks.filter(t=>t.owner.i==='MC'&&t.st!=='Complete');
-        answer=`Your workload (M. Carter):\n\n${myTasks.length} open tasks:\n${myTasks.map(t=>`• [${t.pri}] ${t.title} — due ${fD(t.due)}`).join('\n')}\n\n${myTasks.filter(t=>t.pri==='Critical').length} critical, ${myTasks.filter(t=>new Date(t.due)<new Date()).length} overdue.`;
+        const myTasks=tasks.filter(t=>t.st!=='Complete');
+        answer=`Open workload: ${myTasks.length} tasks\n\n${myTasks.slice(0,6).map(t=>`• ${t.id}: [${t.pri}] ${t.title} — due ${fD(t.due)}`).join('\n')}\n\n${myTasks.filter(t=>t.pri==='Critical').length} critical, ${myTasks.filter(t=>new Date(t.due)<new Date()).length} overdue.`;
       } else {
-        answer=`Based on current data:\n\n• ${opps.filter(o=>STG.includes(o.stage)).length} active opportunities in pipeline\n• ${cons.length} contracts under management\n• ${tasks.filter(t=>t.st!=='Complete').length} open tasks\n• ${overdue.length} overdue items\n\nTry asking about specific areas: bids, contracts, tasks, deadlines, or funding.`;
+        answer=`Based on current data:\n\n• ${opps.filter(o=>STG.includes(o.stage)).length} active opportunities in pipeline\n• ${cons.length} contracts under management\n• ${tasks.filter(t=>t.st!=='Complete').length} open tasks\n• ${overdue.length} overdue items\n\nAsk me about: bids, contracts, tasks, deadlines, funding, or status overview.`;
       }
-      setCH(h=>[...h,{role:'ai',text:answer,time:new Date().toLocaleTimeString([],{hour:'numeric',minute:'2-digit'})}]);
+      // Build links from referenced data
+      const links=[];
+      const addedIds=new Set();
+      const addLink=(id,title,page)=>{if(!addedIds.has(id)){addedIds.add(id);links.push({id,title,page})}};
+      // Scan for referenced IDs
+      opps.forEach(o=>{if(answer.includes(o.id)||answer.includes(o.title))addLink(o.id,o.title,'Bid Opportunities')});
+      cons.forEach(c=>{if(answer.includes(c.id)||answer.includes(c.title))addLink(c.id,c.title,'Contracts')});
+      tasks.forEach(t=>{if(answer.includes(t.id)||answer.includes(t.title))addLink(t.id,t.title,'Tasks')});
+      // Add contextual links based on topic
+      if(ql.includes('bid')||ql.includes('pipeline')||ql.includes('opportunit'))addLink('→','View Bid Pipeline','Bid Opportunities');
+      if(ql.includes('contract')||ql.includes('renewal'))addLink('→','View Contracts','Contracts');
+      if(ql.includes('task')||ql.includes('overdue')||ql.includes('workload'))addLink('→','View Tasks','Tasks');
+      if(ql.includes('fund'))addLink('→','View Funding','Funding');
+      if(ql.includes('deadline')||ql.includes('due'))addLink('→','View Calendar','Calendar');
+      setCH(h=>[...h,{role:'ai',text:answer,links,time:new Date().toLocaleTimeString([],{hour:'numeric',minute:'2-digit'})}]);
       setThinking(false);
     },800+Math.random()*600);
   };
@@ -547,6 +564,11 @@ function Intel(){
         {chatHist.map((m,i)=><div key={i} className={`fu ${m.role==='user'?'flex justify-end':'flex justify-start'}`} style={{animationDelay:`${i*.03}s`}}>
           <div className={`max-w-[90%] rounded-2xl px-3.5 py-2.5 ${m.role==='user'?'bg-royal-500 text-white':'bg-slate-100 text-slate-800'}`}>
             <p className="text-[13px] font-semibold whitespace-pre-line leading-relaxed">{m.text}</p>
+            {m.links&&m.links.length>0&&<div className="mt-2 pt-2 border-t flex flex-wrap gap-1.5" style={{borderColor:m.role==='user'?'rgba(255,255,255,.2)':'rgba(0,0,0,.08)'}}>
+              {m.links.map((lk,li)=><button key={li} onClick={()=>go(lk.page)} className={`px-2 py-1 rounded-lg text-[11px] font-black flex items-center gap-1 transition-all ${m.role==='user'?'bg-white/20 text-white hover:bg-white/30':'bg-white text-royal-600 hover:bg-royal-50 shadow-sm border border-slate-200'}`}>
+                {lk.id!=='→'&&<span className="opacity-70">{lk.id}</span>}{lk.id==='→'?lk.title:lk.title.length>25?lk.title.slice(0,25)+'…':''} <I.ArrR s={10}/>
+              </button>)}
+            </div>}
             <p className={`text-[10px] mt-1 ${m.role==='user'?'text-blue-200':'text-slate-400'} font-semibold`}>{m.time}</p>
           </div>
         </div>)}
