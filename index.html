@@ -239,8 +239,8 @@ function mkTasks(){return[
   {id:'TSK-011',title:'Proposal outline – Region 2',desc:'Create proposal outline and section assignments for Facilities Ops Region 2.',pri:'Medium',st:'In Progress',cat:'Proposal',owner:OW[1],org:ORGS[1],due:'2026-01-20',ref:'OP-026569',refType:'opp',created:'2025-12-28'},
   {id:'TSK-012',title:'Background check – new hire',desc:'Submit background check paperwork for new custodial team lead.',pri:'Low',st:'To Do',cat:'Administrative',owner:OW[3],org:ORGS[1],due:'2026-02-01',ref:null,refType:null,created:'2026-01-02'},
   {id:'TSK-013',title:'Bid decision – Southwest',desc:'Complete bid/no-bid assessment for Southwest Region opportunity.',pri:'High',st:'To Do',cat:'Review',owner:OW[0],org:ORGS[0],due:'2026-01-15',ref:'OP-026661',refType:'opp',created:'2026-01-05'},
-  {id:'TSK-014',title:'Compliance training records',desc:'Collect and file compliance training completion records for all site managers.',pri:'Low',st:'Complete',cat:'Compliance',owner:OW[6],org:ORGS[3],due:'2025-12-20',ref:null,refType:null,created:'2025-12-01'},
-  {id:'TSK-015',title:'Transition plan – FA-00157',desc:'Draft transition plan for expiring complex maintenance contract.',pri:'Critical',st:'In Progress',cat:'Contract',owner:OW[6],org:ORGS[3],due:'2026-02-28',ref:'FA-00157',refType:'con',created:'2026-01-02'},
+  {id:'TSK-014',title:'Compliance training records',desc:'Collect and file compliance training completion records for all site managers.',pri:'Low',st:'Complete',cat:'Compliance',owner:OW[6],org:ORGS[2],due:'2025-12-20',ref:null,refType:null,created:'2025-12-01'},
+  {id:'TSK-015',title:'Transition plan – FA-00157',desc:'Draft transition plan for expiring complex maintenance contract.',pri:'Critical',st:'In Progress',cat:'Contract',owner:OW[6],org:ORGS[2],due:'2026-02-28',ref:'FA-00157',refType:'con',created:'2026-01-02'},
 ]}
 const OBLIGS_DB={
   'FA-00127':[{id:'OBL-001',title:'Monthly Performance Report',due:'2026-01-31',rec:'Monthly',st:'Complete',owner:'M. Carter'},{id:'OBL-002',title:'Quality Control Inspection',due:'2026-02-15',rec:'Quarterly',st:'Upcoming',owner:'M. Carter'},{id:'OBL-003',title:'Annual Insurance Certificate',due:'2026-03-01',rec:'Annual',st:'Upcoming',owner:'J. Davis'}],
@@ -1104,10 +1104,10 @@ function DocsPage(){
     {id:'DOC-008',name:'Teaming Agreement – USACE.pdf',type:'Agreement',cat:'Executed',size:'540 KB',owner:OW[2],org:ORGS[0],ref:'OP-026523',uploaded:'2025-12-20',version:'1.0',status:'Final'},
     {id:'DOC-009',name:'Quality Control Plan.pdf',type:'Deliverable',cat:'Active',size:'960 KB',owner:OW[4],org:ORGS[0],ref:'FA-00134',uploaded:'2025-02-10',version:'1.2',status:'Current'},
     {id:'DOC-010',name:'Staffing Plan FA-00151.pdf',type:'Deliverable',cat:'Active',size:'780 KB',owner:OW[4],org:ORGS[2],ref:'FA-00151',uploaded:'2025-01-15',version:'1.0',status:'Current'},
-    {id:'DOC-011',name:'Transition Plan Draft.docx',type:'Contract',cat:'Active',size:'1.4 MB',owner:OW[6],org:ORGS[3],ref:'FA-00157',uploaded:'2026-01-05',version:'0.1',status:'Draft'},
+    {id:'DOC-011',name:'Transition Plan Draft.docx',type:'Contract',cat:'Active',size:'1.4 MB',owner:OW[6],org:ORGS[2],ref:'FA-00157',uploaded:'2026-01-05',version:'0.1',status:'Draft'},
     {id:'DOC-012',name:'Monthly Report – Dec 2025.pdf',type:'Deliverable',cat:'Submitted',size:'2.1 MB',owner:OW[0],org:ORGS[0],ref:'FA-00127',uploaded:'2025-12-31',version:'1.0',status:'Submitted'},
     {id:'DOC-013',name:'Renewal Package FA-00139.pdf',type:'Contract',cat:'Active',size:'1.6 MB',owner:OW[5],org:ORGS[2],ref:'FA-00139',uploaded:'2026-01-02',version:'0.2',status:'Draft'},
-    {id:'DOC-014',name:'Compliance Training Records.xlsx',type:'Compliance',cat:'Filed',size:'340 KB',owner:OW[6],org:ORGS[3],ref:null,uploaded:'2025-12-18',version:'1.0',status:'Final'},
+    {id:'DOC-014',name:'Compliance Training Records.xlsx',type:'Compliance',cat:'Filed',size:'340 KB',owner:OW[6],org:ORGS[2],ref:null,uploaded:'2025-12-18',version:'1.0',status:'Final'},
     {id:'DOC-015',name:'RFP Response Outline – Region 2.docx',type:'Proposal',cat:'Active',size:'280 KB',owner:OW[1],org:ORGS[1],ref:'OP-026569',uploaded:'2025-12-30',version:'1.0',status:'Draft'},
   ];
   const types=[...new Set(docs.map(d=>d.type))];
