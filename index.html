@@ -2407,6 +2407,16 @@ function LoginPage({onLogin}){
   </div>
 }
 
+class ErrorBoundary extends React.Component{
+  constructor(p){super(p);this.state={err:null,info:null}}
+  static getDerivedStateFromError(e){return{err:e}}
+  componentDidCatch(e,i){this.setState({info:i});console.error('Relief360 Error:',e,i)}
+  render(){if(this.state.err)return React.createElement('div',{style:{padding:'40px',textAlign:'center',color:'#EF4444',background:'#FEF2F2',margin:'20px',borderRadius:'16px',border:'2px solid #FECACA'}},
+    React.createElement('h2',{style:{fontSize:'22px',fontWeight:900,marginBottom:'12px'}},'Something went wrong'),
+    React.createElement('p',{style:{fontSize:'14px',color:'#64748B',marginBottom:'16px'}},String(this.state.err)),
+    React.createElement('button',{onClick:()=>this.setState({err:null,info:null}),style:{padding:'10px 24px',background:'#2563EB',color:'white',borderRadius:'12px',border:'none',fontWeight:700,cursor:'pointer'}},'Try Again'));
+    return this.props.children}
+}
 function App(){
   const[authUser,setAuthUser]=useState(()=>{try{return JSON.parse(localStorage.getItem('r360_user'))}catch{return null}});
   const logout=()=>{localStorage.removeItem('r360_user');setAuthUser(null)};
@@ -2471,7 +2481,7 @@ function AppMain({user,onLogout}){
     default:return <Placeholder t={pg} key={pk}/>;
   }};
 
-  return <Ctx.Provider value={ctx}><div className="h-screen flex flex-col"><Header/><div className="flex flex-1 min-h-0"><Sidebar/><main className="flex-1 overflow-auto p-5 relative" style={{background:'#F1F5F9'}}>{render()}</main>{showI&&<Intel/>}</div><Toasts ts={ts} rm={id=>sTs(t=>t.filter(x=>x.id!==id))}/>
+  return <Ctx.Provider value={ctx}><div className="h-screen flex flex-col"><Header/><div className="flex flex-1 min-h-0"><Sidebar/><main className="flex-1 overflow-auto p-5 relative" style={{background:'#F1F5F9'}}><ErrorBoundary key={pg}>{render()}</ErrorBoundary></main>{showI&&<Intel/>}</div><Toasts ts={ts} rm={id=>sTs(t=>t.filter(x=>x.id!==id))}/>
     {/* Welcome Modal */}
     {welcome&&<div className="fixed inset-0 z-[100] flex items-center justify-center" style={{background:'rgba(0,0,0,.5)',backdropFilter:'blur(8px)',animation:'backdropIn .3s ease both'}}>
       <div className="bg-white rounded-3xl shadow-2xl w-[520px] max-w-[90vw] overflow-hidden" style={{animation:'fadeUp .5s var(--spring) both'}}>
