@@ -135,12 +135,41 @@ CREATE TABLE IF NOT EXISTS audit_log (
   user_name TEXT DEFAULT 'System',
   created_at DATETIME DEFAULT CURRENT_TIMESTAMP
 );
+
+CREATE TABLE IF NOT EXISTS users (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  username TEXT UNIQUE NOT NULL,
+  password TEXT NOT NULL,
+  full_name TEXT NOT NULL,
+  role TEXT DEFAULT 'User',
+  org_id TEXT REFERENCES organizations(id),
+  email TEXT,
+  avatar_initials TEXT,
+  last_login DATETIME,
+  active INTEGER DEFAULT 1,
+  created_at DATETIME DEFAULT CURRENT_TIMESTAMP
+);
 `);
+
+// ═══ SEED USERS ═══
+function seedUsers() {
+  const count = db.prepare('SELECT COUNT(*) as c FROM users').get().c;
+  if (count > 0) return;
+  const users = [
+    ['admin','admin','Kim Brady','Administrator','o1','kbrady@reliefenterprise.com','KB'],
+    ['jthomas','pass123','James Thomas','Program Manager','o1','jthomas@reliefenterprise.com','JT'],
+    ['mgarcia','pass123','Maria Garcia','Contracts Officer','o1','mgarcia@reliefenterprise.com','MG'],
+    ['rwilson','pass123','Robert Wilson','Project Manager','o2','rwilson@relieftexas.com','RW'],
+    ['demo','demo','Demo User','Viewer','o1','demo@reliefenterprise.com','DU'],
+  ];
+  const ins = db.prepare('INSERT INTO users (username,password,full_name,role,org_id,email,avatar_initials) VALUES (?,?,?,?,?,?,?)');
+  users.forEach(u => ins.run(...u));
+}
 
 // ═══ SEED DATA ═══
 function seedIfEmpty() {
   const count = db.prepare('SELECT COUNT(*) as c FROM organizations').get().c;
-  if (count > 0) return;
+  if (count > 0) { seedUsers(); return; }
 
   console.log('  ✦ Seeding database...');
 
@@ -235,6 +264,7 @@ function seedIfEmpty() {
   db.prepare('INSERT INTO audit_log (entity_type, entity_id, action, user_name) VALUES (?,?,?,?)').run('system','seed','Database seeded with demo data','System');
 
   console.log('  ✦ Database seeded successfully');
+  seedUsers();
 }
 
 seedIfEmpty();

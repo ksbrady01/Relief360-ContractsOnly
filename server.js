@@ -42,6 +42,27 @@ const server = http.createServer(async (req, res) => {
     // Health
     if (p === '/api/health') return json(res, {status:'ok',app:'Relief360',uptime:process.uptime(),db:'connected',tables:db.prepare("SELECT COUNT(*) as c FROM sqlite_master WHERE type='table'").get().c});
 
+    // ── AUTHENTICATION ──
+    if (p === '/api/auth/login' && method === 'POST') {
+      const b = await parseBody(req);
+      if (!b.username || !b.password) return json(res, {error:'Username and password required'}, 400);
+      const user = db.prepare('SELECT * FROM users WHERE username=? AND password=? AND active=1').get(b.username, b.password);
+      if (!user) return json(res, {error:'Invalid username or password'}, 401);
+      db.prepare('UPDATE users SET last_login=CURRENT_TIMESTAMP WHERE id=?').run(user.id);
+      audit('user', String(user.id), 'login', {username: user.username});
+      return json(res, {success:true, user:{id:user.id, username:user.username, full_name:user.full_name, role:user.role, org_id:user.org_id, email:user.email, initials:user.avatar_initials}});
+    }
+    if (p === '/api/auth/users' && method === 'GET') {
+      return json(res, db.prepare('SELECT id,username,full_name,role,org_id,email,avatar_initials,last_login,active FROM users ORDER BY full_name').all());
+    }
+    if (p === '/api/auth/users' && method === 'POST') {
+      const b = await parseBody(req);
+      try {
+        db.prepare('INSERT INTO users (username,password,full_name,role,org_id,email,avatar_initials) VALUES (?,?,?,?,?,?,?)').run(b.username,b.password||'pass123',b.full_name,b.role||'User',b.org_id||'o1',b.email||'',b.initials||b.full_name?.split(' ').map(w=>w[0]).join('')||'');
+        return json(res, {success:true}, 201);
+      } catch(e) { return json(res, {error:e.message}, 400); }
+    }
+
     // ── ORGANIZATIONS ──
     if (p === '/api/organizations' && method === 'GET') {
       return json(res, db.prepare('SELECT * FROM organizations ORDER BY name').all());
