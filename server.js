@@ -63,6 +63,20 @@ const server = http.createServer(async (req, res) => {
       } catch(e) { return json(res, {error:e.message}, 400); }
     }
 
+    // ── PROFILE UPDATE ──
+    if (p === '/api/auth/profile' && method === 'PATCH') {
+      const b = await parseBody(req);
+      if (b.id) {
+        if (b.full_name) db.prepare('UPDATE users SET full_name=? WHERE id=?').run(b.full_name, b.id);
+        if (b.email) db.prepare('UPDATE users SET email=? WHERE id=?').run(b.email, b.id);
+        if (b.role) db.prepare('UPDATE users SET role=? WHERE id=?').run(b.role, b.id);
+        if (b.full_name) db.prepare('UPDATE users SET avatar_initials=? WHERE id=?').run(b.full_name.split(' ').map(w=>w[0]).join(''), b.id);
+        audit('user', String(b.id), 'profile_updated', b, b.full_name);
+        return json(res, {success: true});
+      }
+      return json(res, {error: 'User ID required'}, 400);
+    }
+
     // ── ORGANIZATIONS ──
     if (p === '/api/organizations' && method === 'GET') {
       return json(res, db.prepare('SELECT * FROM organizations ORDER BY name').all());
