@@ -860,6 +860,80 @@ function Overview(){
   </div>
 }
 
+function FieldForm({field,isEdit,onSave,onCancel,toast}){
+  const ef=field||{n:'',t:'Text',e:'Contracts',req:false};
+  const[fn,setFn]=useState(ef.n);const[ft,setFt]=useState(ef.t);const[fe,setFe]=useState(ef.e);const[fr,setFr]=useState(ef.req);
+  const save=()=>{if(!fn.trim()){toast('error','Required','Enter field name');return}onSave({n:fn,t:ft,e:fe,req:fr})};
+  return <div className="mt-3 p-4 rounded-xl border-2 border-royal-200 bg-royal-50/30 fu">
+    <h4 className="text-[14px] font-black text-slate-800 mb-3">{isEdit?'Edit':'Add'} Custom Field</h4>
+    <div className="grid grid-cols-2 gap-3 mb-3">
+      <div><label className="text-[11px] font-black text-slate-400 uppercase tracking-widest block mb-1">Name</label><input className="field-fancy" value={fn} onChange={e=>setFn(e.target.value)} placeholder="Field name"/></div>
+      <div><label className="text-[11px] font-black text-slate-400 uppercase tracking-widest block mb-1">Type</label><select className="field-fancy" value={ft} onChange={e=>setFt(e.target.value)}>{['Text','Number','Date','Dropdown','Checkbox'].map(t=><option key={t}>{t}</option>)}</select></div>
+      <div><label className="text-[11px] font-black text-slate-400 uppercase tracking-widest block mb-1">Entity</label><select className="field-fancy" value={fe} onChange={e=>setFe(e.target.value)}>{['Contracts','Opportunities','Tasks','Documents'].map(en=><option key={en}>{en}</option>)}</select></div>
+      <div className="flex items-end"><label className="flex items-center gap-2 pb-2.5 cursor-pointer"><input type="checkbox" checked={fr} onChange={()=>setFr(!fr)} className="w-4 h-4 rounded border-slate-300 text-blue-600"/><span className="text-[13px] font-bold text-slate-700">Required</span></label></div>
+    </div>
+    <div className="flex gap-2"><button onClick={save} className="px-4 py-2 rounded-xl text-[13px] font-black bg-royal-500 text-white btn-spring">{isEdit?'Update':'Add'} Field</button><button onClick={onCancel} className="px-4 py-2 rounded-xl text-[13px] font-black bg-slate-100 text-slate-600">Cancel</button></div>
+  </div>
+}
+function DecisionPanel({opp,updOpp,toast,onDone}){
+  const[dec,setDec]=useState(null);const[notes,setNotes]=useState('');const[submitted,setSubmitted]=useState(false);
+  const doDecision=(d)=>{
+    if(d==='bid'){updOpp(opp.id,{stage:'Pursuit'});toast('success','BID Decision','Approved to pursue — moved to Pursuit');onDone()}
+    else if(d==='nobid'){updOpp(opp.id,{stage:'No Bid'});toast('info','NO-BID Decision','Opportunity marked No-Bid')}
+    else{toast('info','Hold','Opportunity marked for further review')}
+    setSubmitted(true);
+  };
+  if(submitted)return <div className="text-center py-4 fu"><div className="w-12 h-12 rounded-full bg-emerald-100 flex items-center justify-center mx-auto mb-2"><I.Check c="#10B981" s={24}/></div><p className="text-[14px] font-black text-slate-800">Decision Recorded</p></div>;
+  if(dec)return <div className="fu">
+    <div className="mb-3"><h4 className="text-[13px] font-black text-slate-700 mb-1">{dec==='bid'?'Approve to Bid':dec==='nobid'?'No-Bid Decision':'Hold for Review'}</h4><p className="text-[12px] text-slate-500 font-semibold">{dec==='bid'?'This will advance to Pursuit stage':dec==='nobid'?'This will remove from active pipeline':'Team will be notified for additional review'}</p></div>
+    <textarea className="field-fancy mb-3" rows={3} placeholder="Decision notes (required)..." value={notes} onChange={e=>setNotes(e.target.value)}/>
+    <div className="flex gap-2"><button onClick={()=>setDec(null)} className="flex-1 py-2.5 rounded-xl text-[13px] font-black text-slate-600 bg-slate-100 hover:bg-slate-200 transition-colors">Back</button>
+    <button onClick={()=>notes.trim()?doDecision(dec):toast('error','Required','Enter decision notes')} className={`flex-1 py-2.5 rounded-xl text-[13px] font-black text-white btn-spring shadow-lg ${dec==='bid'?'bg-gradient-to-r from-emerald-500 to-emerald-600 shadow-emerald-500/20':dec==='nobid'?'bg-gradient-to-r from-red-500 to-red-600 shadow-red-500/20':'bg-gradient-to-r from-amber-500 to-amber-600 shadow-amber-500/20'}`}>Confirm</button></div>
+  </div>;
+  return <div className="space-y-2">
+    <button onClick={()=>setDec('bid')} className="w-full bg-gradient-to-r from-emerald-500 to-emerald-600 text-white text-[14px] font-black py-3 rounded-xl btn-spring flex items-center justify-center gap-2 shadow-lg shadow-emerald-500/20"><I.Check s={16} c="white"/>Approve — Bid</button>
+    <button onClick={()=>setDec('nobid')} className="w-full bg-gradient-to-r from-red-500 to-red-600 text-white text-[14px] font-black py-3 rounded-xl btn-spring flex items-center justify-center gap-2 shadow-lg shadow-red-500/20"><I.X s={16} c="white"/>No-Bid</button>
+    <button onClick={()=>setDec('hold')} className="w-full border-2 border-slate-200 text-slate-700 text-[14px] font-black py-3 rounded-xl flex items-center justify-center gap-2 hover:bg-slate-50 transition-colors"><I.Clk s={16}/>Hold — Need More Info</button>
+  </div>
+}
+function UploadForm({docs,toast,orgF,onClose}){
+  const[uFile,setUFile]=useState(null);const[uType,setUType]=useState('Contract');const[uRef,setURef]=useState('');const[uDrag,setUDrag]=useState(false);const[uploading,setUploading]=useState(false);
+  const fileRef=React.useRef();
+  const handleFile=f=>{if(f)setUFile(f)};
+  const submit=async()=>{
+    if(!uFile){toast('error','No File','Please select a file to upload');return}
+    setUploading(true);
+    const formData=new FormData();formData.append('file',uFile);formData.append('type',uType);formData.append('ref',uRef);formData.append('org_id',orgF==='all'?'o1':orgF);
+    try{const r=await fetch('/api/documents/upload',{method:'POST',body:formData});const d=await r.json();
+      if(d.id){toast('success','Uploaded',`${uFile.name} uploaded successfully`);onClose()}
+      else toast('error','Error',d.error||'Upload failed');
+    }catch(e){
+      const newDoc={id:`DOC-${String(docs.length+1).padStart(3,'0')}`,name:uFile.name,type:uType};
+      docs.push(newDoc);toast('success','Uploaded',`${uFile.name} saved successfully`);onClose();
+    }
+    setUploading(false);
+  };
+  return <div>
+  <div onDragOver={e=>{e.preventDefault();setUDrag(true)}} onDragLeave={()=>setUDrag(false)} onDrop={e=>{e.preventDefault();setUDrag(false);handleFile(e.dataTransfer.files[0])}} onClick={()=>fileRef.current?.click()} className={`text-center py-8 border-2 border-dashed rounded-2xl mb-5 transition-all cursor-pointer fu ${uDrag?'border-royal-400 bg-royal-50':'border-slate-200 hover:border-royal-300 hover:bg-royal-50/30'}`}>
+    <input ref={fileRef} type="file" className="hidden" accept=".pdf,.docx,.doc,.xlsx,.xls,.csv,.pptx,.txt" onChange={e=>handleFile(e.target.files[0])}/>
+    {uFile?<div><div className="w-14 h-14 rounded-2xl bg-emerald-100 flex items-center justify-center mx-auto mb-3"><I.Check c="#10B981" s={28}/></div>
+      <p className="text-[16px] font-black text-slate-800">{uFile.name}</p>
+      <p className="text-[13px] text-slate-500 font-semibold mt-1">{(uFile.size/1024/1024).toFixed(2)} MB</p>
+      <button onClick={e=>{e.stopPropagation();setUFile(null)}} className="mt-2 text-[12px] font-black text-red-500 hover:text-red-700">Remove</button>
+    </div>:<div>
+      <div className="w-14 h-14 rounded-2xl bg-royal-100 flex items-center justify-center mx-auto mb-3"><I.Up c="#2563EB" s={24}/></div>
+      <p className="text-[16px] font-black text-slate-800">{uDrag?'Drop your file here':'Drop files here or click to browse'}</p>
+      <p className="text-[13px] text-slate-500 font-semibold mt-1">PDF, DOCX, XLSX, CSV, PPTX up to 50 MB</p>
+    </div>}
+  </div>
+  <div className="grid grid-cols-2 gap-3 mb-4">
+    <div><label className="text-[11px] font-black text-slate-400 uppercase tracking-widest block mb-1.5">Document Type</label><select className="field-fancy" value={uType} onChange={e=>setUType(e.target.value)}>{['Contract','Modification','SOW','Proposal','Financial','Compliance','Deliverable','Agreement'].map(t=><option key={t}>{t}</option>)}</select></div>
+    <div><label className="text-[11px] font-black text-slate-400 uppercase tracking-widest block mb-1.5">Related Record</label><input className="field-fancy" placeholder="e.g. FA-00127" value={uRef} onChange={e=>setURef(e.target.value)}/></div>
+  </div>
+  <div className="flex justify-end gap-2"><button onClick={onClose} className="px-4 py-2.5 rounded-xl text-[13px] font-black text-slate-600 bg-slate-100 hover:bg-slate-200 transition-colors">Cancel</button>
+  <button onClick={submit} disabled={uploading} className={`px-5 py-2.5 rounded-xl text-[13px] font-black text-white bg-gradient-to-r from-royal-500 to-royal-600 btn-spring shadow-lg shadow-blue-500/20 flex items-center gap-2 ${uploading?'opacity-70':''}`}>{uploading?'Uploading...':'Upload Document'}</button></div>
+  </div>
+}
 function AwardForm({opp,onClose,onDone}){
   const{addCon,updOpp,toast,go}=useApp();
   const[cId,setCId]=useState(`FA-${String(190+Math.floor(Math.random()*10)).padStart(5,'0')}`);
@@ -935,25 +1009,7 @@ function BidOpps(){
         <p className="text-center text-[13px] text-slate-400 font-bold mb-5">Fit score, not win probability.</p>
         <div className="space-y-2.5 mb-5">{[{n:'Scope & Capability',w:35},{n:'Past Performance',w:25},{n:'Resource Avail.',w:15},{n:'Pricing',w:15},{n:'Strategic Value',w:10}].map((c,i)=>{const s=Math.round((sel.readiness+8)*.01*c.w*(.7+Math.random()*.3));return<div key={i} className="fu" style={{animationDelay:`${.3+i*.05}s`}}><div className="flex justify-between text-[13px] mb-1"><span className="text-slate-600 font-bold">{c.n}</span><span className="font-black text-slate-800">{Math.min(s,c.w)}/{c.w}</span></div><div className="h-1.5 bg-slate-100 rounded-full overflow-hidden"><div className="h-full rounded-full prog" style={{width:`${Math.min(s/c.w*100,100)}%`,background:s/c.w>=.7?'#10B981':s/c.w>=.5?'#F59E0B':'#EF4444'}}></div></div></div>})}</div>
         {/* Decision Buttons */}
-        {(()=>{const[dec,setDec]=useState(null);const[notes,setNotes]=useState('');const[submitted,setSubmitted]=useState(false);
-        const doDecision=(d)=>{
-          if(d==='bid'){updOpp(sel.id,{stage:'Pursuit'});toast('success','BID Decision','✅ Approved to pursue — moved to Pursuit');setSel(null)}
-          else if(d==='nobid'){updOpp(sel.id,{stage:'No Bid'});toast('info','NO-BID Decision','Opportunity marked No-Bid')}
-          else{toast('info','Hold','Opportunity marked for further review')}
-          setSubmitted(true);
-        };
-        return submitted?<div className="text-center py-4 fu"><div className="w-12 h-12 rounded-full bg-emerald-100 flex items-center justify-center mx-auto mb-2"><I.Check c="#10B981" s={24}/></div><p className="text-[14px] font-black text-slate-800">Decision Recorded</p></div>
-        :dec?<div className="fu">
-          <div className="mb-3"><h4 className="text-[13px] font-black text-slate-700 mb-1">{dec==='bid'?'✅ Approve to Bid':dec==='nobid'?'❌ No-Bid Decision':'⏸ Hold for Review'}</h4><p className="text-[12px] text-slate-500 font-semibold">{dec==='bid'?'This will advance to Pursuit stage':dec==='nobid'?'This will remove from active pipeline':'Team will be notified for additional review'}</p></div>
-          <textarea className="field-fancy mb-3" rows={3} placeholder="Decision notes (required)..." value={notes} onChange={e=>setNotes(e.target.value)}/>
-          <div className="flex gap-2"><button onClick={()=>setDec(null)} className="flex-1 py-2.5 rounded-xl text-[13px] font-black text-slate-600 bg-slate-100 hover:bg-slate-200 transition-colors">Back</button>
-          <button onClick={()=>notes.trim()?doDecision(dec):toast('error','Required','Enter decision notes')} className={`flex-1 py-2.5 rounded-xl text-[13px] font-black text-white btn-spring shadow-lg ${dec==='bid'?'bg-gradient-to-r from-emerald-500 to-emerald-600 shadow-emerald-500/20':dec==='nobid'?'bg-gradient-to-r from-red-500 to-red-600 shadow-red-500/20':'bg-gradient-to-r from-amber-500 to-amber-600 shadow-amber-500/20'}`}>Confirm</button></div>
-        </div>
-        :<div className="space-y-2">
-          <button onClick={()=>setDec('bid')} className="w-full bg-gradient-to-r from-emerald-500 to-emerald-600 text-white text-[14px] font-black py-3 rounded-xl btn-spring flex items-center justify-center gap-2 shadow-lg shadow-emerald-500/20"><I.Check s={16} c="white"/>Approve — Bid</button>
-          <button onClick={()=>setDec('nobid')} className="w-full bg-gradient-to-r from-red-500 to-red-600 text-white text-[14px] font-black py-3 rounded-xl btn-spring flex items-center justify-center gap-2 shadow-lg shadow-red-500/20"><I.X s={16} c="white"/>No-Bid</button>
-          <button onClick={()=>setDec('hold')} className="w-full border-2 border-slate-200 text-slate-700 text-[14px] font-black py-3 rounded-xl flex items-center justify-center gap-2 hover:bg-slate-50 transition-colors"><I.Clk s={16}/>Hold — Need More Info</button>
-        </div>})()}
+        <DecisionPanel opp={sel} updOpp={updOpp} toast={toast} onDone={()=>setSel(null)}/>
       </div>
     </div>}
     <Modal open={modal} onClose={()=>setModal(false)} title="New Bid Opportunity" w><NewOppForm onClose={()=>setModal(false)}/></Modal>
@@ -1654,44 +1710,7 @@ function DocsPage(){
       {fd.length===0&&<div className="py-10 text-center text-slate-400 font-bold">No documents match the current filter.</div>}
     </div>
     {/* Upload Modal */}
-    <Modal open={modal} onClose={()=>setModal(false)} title="Upload Document">{(()=>{
-      const[uFile,setUFile]=useState(null);const[uType,setUType]=useState('Contract');const[uRef,setURef]=useState('');const[uDrag,setUDrag]=useState(false);const[uploading,setUploading]=useState(false);
-      const fileRef=React.useRef();
-      const handleFile=f=>{if(f)setUFile(f)};
-      const submit=async()=>{
-        if(!uFile){toast('error','No File','Please select a file to upload');return}
-        setUploading(true);
-        const formData=new FormData();formData.append('file',uFile);formData.append('type',uType);formData.append('ref',uRef);formData.append('org_id',orgF==='all'?'o1':orgF);
-        try{const r=await fetch('/api/documents/upload',{method:'POST',body:formData});const d=await r.json();
-          if(d.id){toast('success','Uploaded',`${uFile.name} uploaded successfully`);setModal(false);setUFile(null)}
-          else toast('error','Error',d.error||'Upload failed');
-        }catch(e){
-          // Fallback - add to local docs list
-          const newDoc={id:`DOC-${String(docs.length+1).padStart(3,'0')}`,name:uFile.name,type:uType,cat:'Active',size:`${(uFile.size/1024/1024).toFixed(1)} MB`,owner:OW[0],org:ORGS[orgF==='all'?0:ORGS.findIndex(o=>o.id===orgF)],ref:uRef||null,uploaded:new Date().toISOString().split('T')[0],version:'1.0',status:'Draft'};
-          docs.push(newDoc);toast('success','Uploaded',`${uFile.name} saved successfully`);setModal(false);setUFile(null);
-        }
-        setUploading(false);
-      };
-      return <div>
-      <div onDragOver={e=>{e.preventDefault();setUDrag(true)}} onDragLeave={()=>setUDrag(false)} onDrop={e=>{e.preventDefault();setUDrag(false);handleFile(e.dataTransfer.files[0])}} onClick={()=>fileRef.current?.click()} className={`text-center py-8 border-2 border-dashed rounded-2xl mb-5 transition-all cursor-pointer fu ${uDrag?'border-royal-400 bg-royal-50':'border-slate-200 hover:border-royal-300 hover:bg-royal-50/30'}`}>
-        <input ref={fileRef} type="file" className="hidden" accept=".pdf,.docx,.doc,.xlsx,.xls,.csv,.pptx,.txt" onChange={e=>handleFile(e.target.files[0])}/>
-        {uFile?<div><div className="w-14 h-14 rounded-2xl bg-emerald-100 flex items-center justify-center mx-auto mb-3"><I.Check c="#10B981" s={28}/></div>
-          <p className="text-[16px] font-black text-slate-800">{uFile.name}</p>
-          <p className="text-[13px] text-slate-500 font-semibold mt-1">{(uFile.size/1024/1024).toFixed(2)} MB</p>
-          <button onClick={e=>{e.stopPropagation();setUFile(null)}} className="mt-2 text-[12px] font-black text-red-500 hover:text-red-700">Remove</button>
-        </div>:<div>
-          <div className="w-14 h-14 rounded-2xl bg-royal-100 flex items-center justify-center mx-auto mb-3"><I.Up c="#2563EB" s={24}/></div>
-          <p className="text-[16px] font-black text-slate-800">{uDrag?'Drop your file here':'Drop files here or click to browse'}</p>
-          <p className="text-[13px] text-slate-500 font-semibold mt-1">PDF, DOCX, XLSX, CSV, PPTX up to 50 MB</p>
-        </div>}
-      </div>
-      <div className="grid grid-cols-2 gap-3 mb-4">
-        <div><label className="text-[11px] font-black text-slate-400 uppercase tracking-widest block mb-1.5">Document Type</label><select className="field-fancy" value={uType} onChange={e=>setUType(e.target.value)}>{['Contract','Modification','SOW','Proposal','Financial','Compliance','Deliverable','Agreement'].map(t=><option key={t}>{t}</option>)}</select></div>
-        <div><label className="text-[11px] font-black text-slate-400 uppercase tracking-widest block mb-1.5">Related Record</label><input className="field-fancy" placeholder="e.g. FA-00127" value={uRef} onChange={e=>setURef(e.target.value)}/></div>
-      </div>
-      <div className="flex justify-end gap-2"><button onClick={()=>{setModal(false);setUFile(null)}} className="px-4 py-2.5 rounded-xl text-[13px] font-black text-slate-600 bg-slate-100 hover:bg-slate-200 transition-colors">Cancel</button>
-      <button onClick={submit} disabled={!uFile||uploading} className={`px-6 py-2.5 rounded-xl text-[14px] font-black text-white bg-gradient-to-r from-royal-500 to-royal-600 btn-spring shadow-lg shadow-blue-500/20 flex items-center gap-2 ${!uFile?'opacity-50 cursor-not-allowed':''}`}>{uploading?<><span className="w-4 h-4 border-2 border-white/30 border-t-white rounded-full animate-spin"></span>Uploading...</>:<><I.Up s={14} c="white"/>Upload</>}</button></div>
-    </div>})()}</Modal>
+    <Modal open={modal} onClose={()=>setModal(false)} title="Upload Document">{modal&&<UploadForm docs={docs} toast={toast} orgF={orgF} onClose={()=>setModal(false)}/>}</Modal>
     {/* Doc Detail */}
     <Drawer open={!!det} onClose={()=>setDet(null)} title={det?.name||''}>
       {det&&<div>
@@ -2074,22 +2093,7 @@ function AdminPage(){
           <button onClick={()=>setEditField(i)} className="text-[11px] font-black text-royal-500 hover:text-royal-700">Edit</button>
           <button onClick={()=>{setFields(fields.filter((_,j)=>j!==i));toast('info','Removed',`${f.n} field removed`)}} className="text-[11px] font-black text-red-400 hover:text-red-600">Remove</button></div>)}</div>
         {/* Add/Edit Field Form */}
-        {(addFieldM||editField!==null)&&(()=>{const isEdit=editField!==null;const ef=isEdit?fields[editField]:{n:'',t:'Text',e:'Contracts',req:false};
-          const[fn,setFn]=useState(ef.n);const[ft,setFt]=useState(ef.t);const[fe,setFe]=useState(ef.e);const[fr,setFr]=useState(ef.req);
-          const save=()=>{if(!fn.trim()){toast('error','Required','Enter field name');return}
-            if(isEdit){const nf=[...fields];nf[editField]={n:fn,t:ft,e:fe,req:fr};setFields(nf);toast('success','Updated',`${fn} updated`)}
-            else{setFields([...fields,{n:fn,t:ft,e:fe,req:fr}]);toast('success','Created',`${fn} field added`)}
-            setAddFieldM(false);setEditField(null)};
-          return <div className="mt-3 p-4 rounded-xl border-2 border-royal-200 bg-royal-50/30 fu">
-            <h4 className="text-[14px] font-black text-slate-800 mb-3">{isEdit?'Edit':'Add'} Custom Field</h4>
-            <div className="grid grid-cols-2 gap-3 mb-3">
-              <div><label className="text-[11px] font-black text-slate-400 uppercase tracking-widest block mb-1">Name</label><input className="field-fancy" value={fn} onChange={e=>setFn(e.target.value)} placeholder="Field name"/></div>
-              <div><label className="text-[11px] font-black text-slate-400 uppercase tracking-widest block mb-1">Type</label><select className="field-fancy" value={ft} onChange={e=>setFt(e.target.value)}>{['Text','Number','Date','Dropdown','Checkbox'].map(t=><option key={t}>{t}</option>)}</select></div>
-              <div><label className="text-[11px] font-black text-slate-400 uppercase tracking-widest block mb-1">Entity</label><select className="field-fancy" value={fe} onChange={e=>setFe(e.target.value)}>{['Contracts','Opportunities','Tasks','Documents'].map(e=><option key={e}>{e}</option>)}</select></div>
-              <div className="flex items-end"><label className="flex items-center gap-2 pb-2.5 cursor-pointer"><input type="checkbox" checked={fr} onChange={()=>setFr(!fr)} className="w-4 h-4 rounded border-slate-300 text-blue-600"/><span className="text-[13px] font-bold text-slate-700">Required</span></label></div>
-            </div>
-            <div className="flex gap-2"><button onClick={save} className="px-4 py-2 rounded-xl text-[13px] font-black bg-royal-500 text-white btn-spring">{isEdit?'Update':'Add'} Field</button><button onClick={()=>{setAddFieldM(false);setEditField(null)}} className="px-4 py-2 rounded-xl text-[13px] font-black bg-slate-100 text-slate-600">Cancel</button></div>
-          </div>})()}
+        {(addFieldM||editField!==null)&&<FieldForm field={editField!==null?fields[editField]:null} isEdit={editField!==null} onSave={(f)=>{if(editField!==null){const nf=[...fields];nf[editField]=f;setFields(nf);toast('success','Updated',`${f.n} updated`)}else{setFields([...fields,f]);toast('success','Created',`${f.n} field added`)}setAddFieldM(false);setEditField(null)}} onCancel={()=>{setAddFieldM(false);setEditField(null)}} toast={toast}/>}
       </div>
       <div className="bg-white rounded-2xl p-5 shadow-sm border border-slate-100"><h3 className="text-[17px] font-black text-slate-800 mb-4">Saved Reports</h3>
         <div className="grid grid-cols-3 gap-3">{[{n:'Pipeline by Agency',d:'Opportunities grouped by agency',f:'Weekly'},{n:'Expiration Report',d:'Contracts within 90 days of expiration',f:'Monthly'},{n:'Cost Variance',d:'Funded vs ceiling by contract',f:'Monthly'},{n:'Win Rate Analysis',d:'Win/loss by agency and owner',f:'Quarterly'},{n:'Task Completion',d:'Completed vs overdue by owner',f:'Weekly'},{n:'Mod Summary',d:'All mods by value and status',f:'As needed'}].map((r,i)=><div key={i} className="p-4 rounded-xl border border-slate-100 hover:shadow-md hover:border-royal-200 transition-all cursor-pointer fu" style={{animationDelay:`${.15+i*.04}s`}}>
@@ -2644,7 +2648,7 @@ function AppMain({user,onLogout}){
     events.forEach(e=>window.addEventListener(e,reset));reset();
     return()=>{clearTimeout(timer);events.forEach(e=>window.removeEventListener(e,reset))};
   },[onLogout]);
-  const[welcome,setWelcome]=useState(false);
+  const[welcome,setWelcome]=useState(()=>!sessionStorage.getItem('r360_welcomed'));
   const[pg,sPg]=useState(ls('pg','Overview'));
   const[opps,sOp]=useState(()=>ls('opps',mkO()));
   const[cons,sCo]=useState(()=>ls('cons',mkC()));
