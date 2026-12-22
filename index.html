@@ -1287,6 +1287,7 @@ function ModsTab({conId,mods:initMods,go,toast,updCon,con}){
   const[nTitle,setNTitle]=useState('');const[nDate,setNDate]=useState(new Date().toISOString().split('T')[0]);const[nDesc,setNDesc]=useState('');const[nCustNum,setNCustNum]=useState(con.custNum||'');
   const[changes,setChanges]=useState([{f:'',c:'',p:''}]);
   const[importing,setImporting]=useState(false);const[pdfFile,setPdfFile]=useState(null);
+  const[reviewPrompt,setReviewPrompt]=useState(false);const[aiReview,setAiReview]=useState(null);const[aiLoading,setAiLoading]=useState(false);
   const fileRef=React.useRef();
 
   const addChange=()=>setChanges([...changes,{f:'',c:'',p:''}]);
@@ -1309,7 +1310,6 @@ function ModsTab({conId,mods:initMods,go,toast,updCon,con}){
   const importPdf=()=>{
     if(!pdfFile){toast('error','No File','Select a PDF to import');return}
     setImporting(true);
-    // Simulate PDF extraction
     setTimeout(()=>{
       const extracted={title:`${pdfFile.name.replace('.pdf','')}`,date:new Date().toISOString().split('T')[0],
         changes:[{f:'Period of Performance',c:fD(con.end),p:'Extended per modification'},{f:'Funded Amount',c:fF(con.fund),p:'See attached document'},{f:'Customer Contract #',c:con.custNum||'—',p:`${con.custNum||'TBD'}-MOD${String(mods.length+1).padStart(2,'0')}`}],
@@ -1317,10 +1317,30 @@ function ModsTab({conId,mods:initMods,go,toast,updCon,con}){
       setNTitle(extracted.title);setNDate(extracted.date);setNDesc(extracted.desc);
       setNCustNum(extracted.changes.find(c=>c.f==='Customer Contract #')?.p||con.custNum||'');
       setChanges(extracted.changes.map(c=>({f:c.f,c:c.c,p:c.p})));
-      setImporting(false);setImportM(false);setAddM(true);setPdfFile(null);
-      toast('success','PDF Extracted',`Data extracted from ${pdfFile.name} — review and save`);
+      setImporting(false);setImportM(false);setPdfFile(null);
+      setReviewPrompt(true);
     },1500);
   };
+
+  const runAiReview=()=>{
+    setAiLoading(true);setReviewPrompt(false);setAddM(true);
+    setTimeout(()=>{
+      const fundChange=changes.find(c=>c.f.toLowerCase().includes('fund'));
+      const popChange=changes.find(c=>c.f.toLowerCase().includes('period'));
+      const custChange=changes.find(c=>c.f.toLowerCase().includes('contract #'));
+      const recs=[];
+      if(fundChange)recs.push({type:'funding',icon:'$',title:'Funding Impact Analysis',detail:`This modification changes funded amount from ${fundChange.c} to ${fundChange.p}. Verify the new amount aligns with the approved budget and that incremental funding is within the contract ceiling of ${fF(con.ceil)}.`,risk:con.fund/con.ceil>.85?'high':'medium',action:'Verify funding does not exceed ceiling. Current utilization: '+Math.round(con.fund/con.ceil*100)+'%'});
+      if(popChange)recs.push({type:'schedule',icon:'T',title:'Schedule Impact',detail:`Period of performance change detected. Current end date: ${fD(con.end)}. Ensure staffing plans, deliverable schedules, and option year pricing are updated accordingly.`,risk:'medium',action:'Update staffing plan, deliverable schedule, and notify subcontractors'});
+      if(custChange)recs.push({type:'admin',icon:'#',title:'Contract Number Update',detail:`Customer contract number changing from ${custChange.c} to ${custChange.p}. Update all references in invoicing system, correspondence templates, and subcontract agreements.`,risk:'low',action:'Update invoicing templates and notify accounts payable'});
+      recs.push({type:'compliance',icon:'!',title:'Compliance Check',detail:'Verify this modification complies with all applicable FAR/DFARS clauses. Check if the modification triggers any new clause requirements (e.g., FAR 52.217-9 for option exercises, FAR 52.243-1 for scope changes).',risk:'medium',action:'Review clause matrix and update if needed'});
+      recs.push({type:'approval',icon:'A',title:'Approval Routing',detail:`This modification should be routed through ${con.ceil>1000000?'Director-level':'Manager-level'} approval based on contract value of ${fF(con.ceil)}. Ensure CO signature is obtained before execution.`,risk:'low',action:`Route to ${con.ceil>1000000?'Director':'Program Manager'} for review and approval`});
+      if(con.fund/con.ceil>.75)recs.push({type:'alert',icon:'W',title:'Budget Alert',detail:`Contract is at ${Math.round(con.fund/con.ceil*100)}% funded. This modification may push funding above the alert threshold. Consider requesting additional ceiling if scope is expanding.`,risk:'high',action:'Request ceiling increase or reallocate funds'});
+      setAiReview(recs);setAiLoading(false);
+      toast('success','AI Review Complete','Recommendations generated — review below');
+    },2000);
+  };
+
+  const skipReview=()=>{setReviewPrompt(false);setAddM(true);toast('info','Imported','Data ready for review — save when ready')};
 
   const updateModStatus=(modId,newSt)=>{
     setMods(mods.map(m=>m.id===modId?{...m,st:newSt,changes:m.changes.map(c=>({...c,a:newSt==='Applied'?'accept':c.a}))}:m));
@@ -1358,6 +1378,57 @@ function ModsTab({conId,mods:initMods,go,toast,updCon,con}){
       <div className="flex gap-2"><button onClick={importPdf} disabled={!pdfFile||importing} className={`flex-1 py-2.5 rounded-xl text-[13px] font-black text-white bg-gradient-to-r from-royal-500 to-royal-600 btn-spring ${!pdfFile||importing?'opacity-50':''}`}>{importing?'Extracting...':'Extract & Import'}</button>
         <button onClick={()=>{setImportM(false);setPdfFile(null)}} className="px-4 py-2.5 rounded-xl text-[13px] font-black bg-slate-100 text-slate-600">Cancel</button></div>
     </Modal>
+
+    {/* Review Prompt */}
+    <Modal open={reviewPrompt} onClose={()=>{setReviewPrompt(false);setAddM(true)}}>
+      <div className="text-center py-4">
+        <div className="w-16 h-16 rounded-2xl bg-gradient-to-br from-blue-500 to-indigo-600 flex items-center justify-center mx-auto mb-4 shadow-xl shadow-blue-500/30" style={{animation:'float 3s ease-in-out infinite'}}><I.Star c="white" s={28}/></div>
+        <h2 className="text-[22px] font-black text-slate-900 mb-2">Modification Imported</h2>
+        <p className="text-[14px] text-slate-500 font-semibold mb-6">Relief Intelligence has extracted the modification data. Would you like an AI-powered review?</p>
+        <div className="space-y-3">
+          <button onClick={runAiReview} className="w-full p-4 rounded-2xl border-2 border-royal-200 bg-royal-50/50 hover:bg-royal-100 transition-all text-left flex items-center gap-4 group">
+            <div className="w-12 h-12 rounded-xl bg-royal-500 flex items-center justify-center shrink-0 group-hover:scale-110 transition-transform shadow-lg shadow-blue-500/20"><I.Star c="white" s={22}/></div>
+            <div><p className="text-[15px] font-black text-slate-800">Yes — Review & Recommend</p><p className="text-[12px] text-slate-500 font-semibold">AI will analyze funding impact, compliance, schedule risks, and provide action recommendations</p></div>
+          </button>
+          <button onClick={skipReview} className="w-full p-4 rounded-2xl border border-slate-200 hover:border-slate-300 hover:bg-slate-50 transition-all text-left flex items-center gap-4">
+            <div className="w-12 h-12 rounded-xl bg-slate-100 flex items-center justify-center shrink-0"><I.ArrR c="#64748B" s={22}/></div>
+            <div><p className="text-[15px] font-black text-slate-800">Skip — Go Straight to Edit</p><p className="text-[12px] text-slate-500 font-semibold">Review the extracted data yourself and save when ready</p></div>
+          </button>
+        </div>
+      </div>
+    </Modal>
+
+    {/* AI Review Recommendations */}
+    {aiLoading&&<div className="p-6 rounded-2xl border-2 border-blue-200 bg-gradient-to-r from-blue-50 to-indigo-50 mb-4 text-center fu">
+      <div className="flex items-center justify-center gap-3"><div className="w-8 h-8 rounded-xl bg-royal-500 flex items-center justify-center" style={{animation:'pulse 1.5s infinite'}}><I.Star c="white" s={16}/></div>
+      <span className="text-[14px] font-black text-slate-700">Relief Intelligence is analyzing the modification...</span></div>
+      <div className="flex justify-center gap-1.5 mt-3">{[0,1,2].map(i=><span key={i} className="w-2 h-2 rounded-full bg-royal-400" style={{animation:`pulse 1s infinite ${i*.2}s`}}></span>)}</div>
+    </div>}
+
+    {aiReview&&<div className="mb-4 fu">
+      <div className="flex items-center justify-between mb-3">
+        <div className="flex items-center gap-2"><div className="w-8 h-8 rounded-xl bg-gradient-to-br from-blue-500 to-indigo-600 flex items-center justify-center"><I.Star c="white" s={14}/></div><span className="text-[15px] font-black text-slate-800">AI Review & Recommendations</span></div>
+        <button onClick={()=>setAiReview(null)} className="text-[11px] font-black text-slate-400 hover:text-slate-600">Dismiss</button>
+      </div>
+      <div className="space-y-2.5">{aiReview.map((rec,ri)=>{
+        const rClr=rec.risk==='high'?{bg:'border-red-200 bg-red-50/50',badge:'bg-red-100 text-red-700',icon:'bg-red-500'}:rec.risk==='medium'?{bg:'border-amber-200 bg-amber-50/50',badge:'bg-amber-100 text-amber-700',icon:'bg-amber-500'}:{bg:'border-emerald-200 bg-emerald-50/50',badge:'bg-emerald-100 text-emerald-700',icon:'bg-emerald-500'};
+        return <div key={ri} className={`rounded-xl border-2 p-3.5 fu ${rClr.bg}`} style={{animationDelay:`${ri*.08}s`}}>
+          <div className="flex items-start gap-3">
+            <div className={`w-8 h-8 rounded-lg flex items-center justify-center shrink-0 text-white text-[11px] font-black ${rClr.icon}`}>{rec.icon}</div>
+            <div className="flex-1">
+              <div className="flex items-center gap-2 mb-1"><span className="text-[14px] font-black text-slate-800">{rec.title}</span><span className={`px-1.5 py-0.5 rounded text-[9px] font-black ${rClr.badge}`}>{rec.risk} risk</span></div>
+              <p className="text-[12px] text-slate-600 font-semibold mb-2">{rec.detail}</p>
+              <div className="flex items-center gap-2 p-2 rounded-lg bg-white/60 border border-slate-200/50">
+                <I.ArrR s={10} c="#2563EB"/><span className="text-[11px] font-bold text-royal-600">{rec.action}</span>
+              </div>
+            </div>
+          </div>
+        </div>})}</div>
+      <div className="mt-3 p-3 rounded-xl bg-slate-50 border border-slate-200 flex items-center gap-3">
+        <I.Star c="#2563EB" s={14}/><span className="text-[12px] font-semibold text-slate-600 flex-1">Review the recommendations above, then edit and save the modification below.</span>
+        <button onClick={()=>{setAiReview(null);toast('info','Dismissed','Recommendations cleared')}} className="text-[11px] font-black text-slate-500 hover:text-slate-700">Clear</button>
+      </div>
+    </div>}
 
     {/* Add/Edit Mod Form */}
     {addM&&<div className="p-4 rounded-xl border-2 border-royal-200 bg-royal-50/30 mb-4 fu">
