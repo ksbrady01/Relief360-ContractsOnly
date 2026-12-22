@@ -128,7 +128,7 @@ const server = http.createServer(async (req, res) => {
     if (p === '/api/contracts' && method === 'POST') {
       const b = await parseBody(req);
       const id = b.id || `FA-00${300+Math.floor(Math.random()*700)}`;
-      db.prepare('INSERT INTO contracts (id,title,customer,org_id,owner_initials,owner_name,contract_type,start_date,end_date,ceiling,funded,status) VALUES (?,?,?,?,?,?,?,?,?,?,?,?)').run(id,b.title,b.customer,b.org_id,b.owner_initials,b.owner_name,b.contract_type||'Government',b.start_date,b.end_date,b.ceiling||0,b.funded||0,b.status||'Draft');
+      db.prepare('INSERT INTO contracts (id,title,customer,org_id,owner_initials,owner_name,contract_type,start_date,end_date,ceiling,funded,status,customer_contract_num) VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?)').run(id,b.title,b.customer,b.org_id,b.owner_initials,b.owner_name,b.contract_type||'Government',b.start_date,b.end_date,b.ceiling||0,b.funded||0,b.status||'Draft',b.customer_contract_num||'');
       audit('contract',id,'created',b);
       return json(res, {id,...b}, 201);
     }
@@ -136,7 +136,7 @@ const server = http.createServer(async (req, res) => {
     if (conMatch && method === 'PATCH') {
       const b = await parseBody(req); const id = conMatch[1];
       Object.entries(b).forEach(([k,v]) => {
-        const col = {status:'status',funded:'funded',ceiling:'ceiling',end_date:'end_date',start_date:'start_date',title:'title',customer:'customer',owner_initials:'owner_initials',owner_name:'owner_name'}[k];
+        const col = {status:'status',funded:'funded',ceiling:'ceiling',end_date:'end_date',start_date:'start_date',title:'title',customer:'customer',owner_initials:'owner_initials',owner_name:'owner_name',customer_contract_num:'customer_contract_num',contract_type:'contract_type',custNum:'customer_contract_num'}[k];
         if (col) db.prepare(`UPDATE contracts SET ${col}=?, updated_at=CURRENT_TIMESTAMP WHERE id=?`).run(v, id);
       });
       audit('contract',id,'patched',b);

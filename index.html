@@ -210,16 +210,16 @@ function mkO(){
   return t.map((x,i)=>({id:`OP-0${26431+i*46}`,title:x,agency:AG[i%8],svc:SV[i%5],value:v[i],stage:STG[sa[i]],owner:OW[i%8],org:ORGS[i%3],readiness:rd[i],risk:RK[rk[i]],due:dd[i],naics:'561720',sol:`SOL-2026-${1000+i}`,notes:''}));
 }
 function mkC(){return[
-  {id:'FA-00127',title:'Federal Janitorial Services',cu:CU[0],org:ORGS[0],ow:OW[0],end:'2026-12-31',ceil:3600000,fund:2400000,st:'Active',type:'Government',start:'2024-01-01'},
-  {id:'FA-00131',title:'Grounds Maintenance Services',cu:CU[1],org:ORGS[1],ow:OW[3],end:'2026-09-30',ceil:1200000,fund:600000,st:'Pending Approval',type:'Government',start:'2024-04-01'},
-  {id:'FA-00134',title:'Facility Services Operations',cu:CU[2],org:ORGS[0],ow:OW[4],end:'2027-12-31',ceil:5000000,fund:3750000,st:'Active',type:'Government',start:'2025-01-01'},
-  {id:'FA-00139',title:'Janitorial & Facility Support',cu:CU[6],org:ORGS[2],ow:OW[5],end:'2026-06-30',ceil:2000000,fund:1200000,st:'Renewal Review',type:'Service Agreement',start:'2023-07-01'},
-  {id:'FA-00142',title:'Grounds & Exterior Maint.',cu:CU[7],org:ORGS[2],ow:OW[6],end:'2026-12-31',ceil:1800000,fund:1440000,st:'Active',type:'Government',start:'2024-01-01'},
-  {id:'FA-00145',title:'Building Custodial Services',cu:CU[0],org:ORGS[0],ow:OW[0],end:'2027-03-31',ceil:2800000,fund:1900000,st:'Active',type:'Government',start:'2025-04-01'},
-  {id:'FA-00148',title:'Facility Maint. – Region 3',cu:CU[4],org:ORGS[1],ow:OW[1],end:'2026-08-15',ceil:1500000,fund:800000,st:'Pending Approval',type:'Subcontract',start:'2024-09-01'},
-  {id:'FA-00151',title:'Janitorial – Medical Center',cu:CU[5],org:ORGS[2],ow:OW[4],end:'2026-11-30',ceil:3200000,fund:2100000,st:'Active',type:'Government',start:'2024-12-01'},
-  {id:'FA-00154',title:'Grounds – Installation Site',cu:CU[4],org:ORGS[0],ow:OW[2],end:'2027-06-30',ceil:900000,fund:450000,st:'Active',type:'Government',start:'2025-07-01'},
-  {id:'FA-00157',title:'Exterior Maint. – Complex',cu:CU[1],org:ORGS[2],ow:OW[6],end:'2026-04-30',ceil:1100000,fund:880000,st:'Renewal Review',type:'Service Agreement',start:'2023-05-01'},
+  {id:'FA-00127',title:'Federal Janitorial Services',cu:CU[0],org:ORGS[0],ow:OW[0],end:'2026-12-31',ceil:3600000,fund:2400000,st:'Active',type:'Government',start:'2024-01-01',custNum:'GS-07F-0127-MOD04'},
+  {id:'FA-00131',title:'Grounds Maintenance Services',cu:CU[1],org:ORGS[1],ow:OW[3],end:'2026-09-30',ceil:1200000,fund:600000,st:'Pending Approval',type:'Government',start:'2024-04-01',custNum:'VA-257-14-D-0131'},
+  {id:'FA-00134',title:'Facility Services Operations',cu:CU[2],org:ORGS[0],ow:OW[4],end:'2027-12-31',ceil:5000000,fund:3750000,st:'Active',type:'Government',start:'2025-01-01',custNum:'HSCEDM-15-D-0134-MOD02'},
+  {id:'FA-00139',title:'Janitorial & Facility Support',cu:CU[6],org:ORGS[2],ow:OW[5],end:'2026-06-30',ceil:2000000,fund:1200000,st:'Renewal Review',type:'Service Agreement',start:'2023-07-01',custNum:'AG-3142-S-23-0139-MOD02'},
+  {id:'FA-00142',title:'Grounds & Exterior Maint.',cu:CU[7],org:ORGS[2],ow:OW[6],end:'2026-12-31',ceil:1800000,fund:1440000,st:'Active',type:'Government',start:'2024-01-01',custNum:'DTFH-61-14-D-0142'},
+  {id:'FA-00145',title:'Building Custodial Services',cu:CU[0],org:ORGS[0],ow:OW[0],end:'2027-03-31',ceil:2800000,fund:1900000,st:'Active',type:'Government',start:'2025-04-01',custNum:'GS-07F-0145'},
+  {id:'FA-00148',title:'Facility Maint. – Region 3',cu:CU[4],org:ORGS[1],ow:OW[1],end:'2026-08-15',ceil:1500000,fund:800000,st:'Pending Approval',type:'Subcontract',start:'2024-09-01',custNum:'W912DY-24-D-0148'},
+  {id:'FA-00151',title:'Janitorial – Medical Center',cu:CU[5],org:ORGS[2],ow:OW[4],end:'2026-11-30',ceil:3200000,fund:2100000,st:'Active',type:'Government',start:'2024-12-01',custNum:'HHSM-500-24-0151-MOD01'},
+  {id:'FA-00154',title:'Grounds – Installation Site',cu:CU[4],org:ORGS[0],ow:OW[2],end:'2027-06-30',ceil:900000,fund:450000,st:'Active',type:'Government',start:'2025-07-01',custNum:'W912DY-25-D-0154'},
+  {id:'FA-00157',title:'Exterior Maint. – Complex',cu:CU[1],org:ORGS[2],ow:OW[6],end:'2026-04-30',ceil:1100000,fund:880000,st:'Renewal Review',type:'Service Agreement',start:'2023-05-01',custNum:'VA-257-13-S-0157-MOD01'},
 ]}
 // Modifications seed per contract
 const MODS_DB={
@@ -227,7 +227,7 @@ const MODS_DB={
     {id:'MOD-001',date:'2024-06-15',title:'Incremental Funding',st:'Applied',changes:[{f:'Funded Amount',c:'$600,000',p:'$1,200,000',a:'accept'}],desc:'Added $600K funding for continued base year performance.'},
     {id:'MOD-002',date:'2025-01-10',title:'Scope Adjustment',st:'Applied',changes:[{f:'Scope',c:'3 buildings',p:'4 buildings',a:'accept'},{f:'Ceiling',c:'$3,200,000',p:'$3,600,000',a:'accept'}],desc:'Added Building D to scope of work. Ceiling increased by $400K.'},
     {id:'MOD-003',date:'2025-08-20',title:'Key Personnel Change',st:'Applied',changes:[{f:'Project Manager',c:'T. Williams',p:'M. Carter',a:'accept'}],desc:'Replaced PM due to reassignment. No cost impact.'},
-    {id:'MOD-004',date:'2026-01-15',title:'Option Year 1 Exercise',st:'Proposed',changes:[{f:'End Date',c:'31 Dec 2026',p:'31 Dec 2027',a:null},{f:'Funded Amount',c:'$840,000',p:'$1,020,000',a:null},{f:'Option Period',c:'Base Year',p:'Option Year 1',a:null}],desc:'Government exercises Option Year 1. Period extended 1 year, additional $180K obligated.'},
+    {id:'MOD-004',date:'2026-01-15',title:'Option Year 1 Exercise',st:'Proposed',changes:[{f:'Customer Contract #',c:'GS-07F-0127-MOD03',p:'GS-07F-0127-MOD04',a:null},{f:'End Date',c:'31 Dec 2026',p:'31 Dec 2027',a:null},{f:'Funded Amount',c:'$840,000',p:'$1,020,000',a:null},{f:'Option Period',c:'Base Year',p:'Option Year 1',a:null}],desc:'Government exercises Option Year 1. Customer contract number updated. Period extended 1 year, additional $180K obligated.'},
   ],
   'FA-00131':[
     {id:'MOD-001',date:'2024-10-01',title:'Initial Funding',st:'Applied',changes:[{f:'Funded Amount',c:'$0',p:'$600,000',a:'accept'}],desc:'Initial obligation of funds for base period.'},
@@ -760,7 +760,7 @@ function NewOppForm({onClose}){
 // ═══ NEW CONTRACT — IMMERSIVE FORM ═══
 function NewConForm({onClose}){
   const{addCon,toast}=useApp();
-  const[f,sF]=useState({title:'',cu:CU[0],org:ORGS[0].id,ow:OW[0].i,type:'Government',start:'',end:'',ceil:'',fund:'',st:'Draft'});
+  const[f,sF]=useState({title:'',cu:CU[0],org:ORGS[0].id,ow:OW[0].i,type:'Government',start:'',end:'',ceil:'',fund:'',st:'Draft',custNum:''});
   const[step,setStep]=useState(1);const[saving,setSaving]=useState(false);
   const u=(k,v)=>sF({...f,[k]:v});
   const types=['Government','Subcontract','Service Agreement','Vendor Agreement','NDA','Teaming Agreement'];
@@ -768,7 +768,7 @@ function NewConForm({onClose}){
     if(!f.title||!f.ceil||!f.end){toast('error','Missing Fields','Title, ceiling, and end date required.');return}
     setSaving(true);
     setTimeout(()=>{
-      addCon({id:`FA-00${300+Math.floor(Math.random()*700)}`,title:f.title,cu:f.cu,org:ORGS.find(o=>o.id===f.org),ow:OW.find(o=>o.i===f.ow),type:f.type,start:f.start,end:f.end,ceil:parseInt(f.ceil),fund:parseInt(f.fund||0),st:f.st});
+      addCon({id:`FA-00${300+Math.floor(Math.random()*700)}`,title:f.title,cu:f.cu,org:ORGS.find(o=>o.id===f.org),ow:OW.find(o=>o.i===f.ow),type:f.type,start:f.start,end:f.end,ceil:parseInt(f.ceil),fund:parseInt(f.fund||0),st:f.st,custNum:f.custNum});
       toast('success','Contract Created',`${f.title} added`);setSaving(false);onClose();
     },600);
   };
@@ -792,6 +792,7 @@ function NewConForm({onClose}){
       </div>
     </div>}
     {step===2&&<div className="grid grid-cols-2 gap-5">
+      <div className="col-span-2"><F label="Customer Contract Number" delay={.03}><input className="field-fancy" value={f.custNum} onChange={e=>u('custNum',e.target.value)} placeholder="e.g. GS-07F-0127"/></F></div>
       <F label="Effective Date" delay={.05}><input className="field-fancy" type="date" value={f.start} onChange={e=>u('start',e.target.value)}/></F>
       <F label="End Date" req delay={.1}><input className="field-fancy" type="date" value={f.end} onChange={e=>u('end',e.target.value)}/></F>
       <F label="Ceiling ($)" req delay={.15}><input className="field-fancy" type="number" value={f.ceil} onChange={e=>u('ceil',e.target.value)} placeholder="3,600,000"/></F>
@@ -1262,8 +1263,8 @@ function ConDetail({con}){
   const[editing,setEditing]=useState(false);
   const[eTitle,setETitle]=useState(con.title);const[eCu,setECu]=useState(con.cu);const[eType,setEType]=useState(con.type);
   const[eStart,setEStart]=useState(con.start);const[eEnd,setEEnd]=useState(con.end);const[eCeil,setECeil]=useState(con.ceil);
-  const[eFund,setEFund]=useState(con.fund);const[eSt,setESt]=useState(con.st);
-  const saveCon=()=>{updCon(con.id,{title:eTitle,cu:eCu,type:eType,start:eStart,end:eEnd,ceil:Number(eCeil),fund:Number(eFund),st:eSt});toast('success','Contract Saved','Changes saved to database');setEditing(false)};
+  const[eFund,setEFund]=useState(con.fund);const[eSt,setESt]=useState(con.st);const[eCustNum,setECustNum]=useState(con.custNum||'');
+  const saveCon=()=>{updCon(con.id,{title:eTitle,cu:eCu,type:eType,start:eStart,end:eEnd,ceil:Number(eCeil),fund:Number(eFund),st:eSt,custNum:eCustNum});toast('success','Contract Saved','Changes saved to database');setEditing(false)};
   const tabs=['Overview','Modifications','Financials','Obligations','Documents','Activity'];
   const mods=MODS_DB[con.id]||[];
   const obligs=OBLIGS_DB[con.id]||[];
@@ -1293,10 +1294,11 @@ function ConDetail({con}){
           <div><label className="text-[11px] font-black text-slate-400 uppercase tracking-widest block mb-1">Ceiling ($)</label><input className="field-fancy" type="number" value={eCeil} onChange={e=>setECeil(e.target.value)}/></div>
           <div><label className="text-[11px] font-black text-slate-400 uppercase tracking-widest block mb-1">Funded ($)</label><input className="field-fancy" type="number" value={eFund} onChange={e=>setEFund(e.target.value)}/></div>
           <div><label className="text-[11px] font-black text-slate-400 uppercase tracking-widest block mb-1">Status</label><select className="field-fancy" value={eSt} onChange={e=>setESt(e.target.value)}>{['Draft','Active','Pending Approval','Renewal Review','Expired','Closed'].map(s=><option key={s}>{s}</option>)}</select></div>
+          <div className="col-span-2"><label className="text-[11px] font-black text-slate-400 uppercase tracking-widest block mb-1">Customer Contract Number</label><input className="field-fancy" value={eCustNum} onChange={e=>setECustNum(e.target.value)} placeholder="e.g. GS-07F-0127-MOD04"/></div>
         </div>
         <div className="flex gap-2"><button onClick={saveCon} className="px-4 py-2 rounded-xl text-[13px] font-black bg-royal-500 text-white btn-spring">Save Changes</button><button onClick={()=>setEditing(false)} className="px-4 py-2 rounded-xl text-[13px] font-black bg-slate-100 text-slate-600">Cancel</button></div>
       </div>}
-      <div className="space-y-2.5 mb-5">{[['Customer',con.cu],['Organization',con.org.name],['Owner',con.ow.n],['Type',con.type],['Effective Date',fD(con.start)],['End Date',fD(con.end)],['Ceiling',fF(con.ceil)],['Funded',fF(con.fund)],['Remaining',fF(con.ceil-con.fund)],
+      <div className="space-y-2.5 mb-5">{[['Customer Contract #',con.custNum||'—'],['Customer',con.cu],['Organization',con.org.name],['Owner',con.ow.n],['Type',con.type],['Effective Date',fD(con.start)],['End Date',fD(con.end)],['Ceiling',fF(con.ceil)],['Funded',fF(con.fund)],['Remaining',fF(con.ceil-con.fund)],
         // Contract-type-specific fields
         ...(con.type==='IDIQ'?[['Task Order Ceiling','Per task order'],['Ordering Period','5 Years'],['Min Guarantee',fF(Math.round(con.ceil*.02))],['IDIQ Vehicle','GSA MAS / OASIS']]:
         con.type==='Time & Materials'?[['Labor Rate Schedule','Attached'],['T&M Ceiling (NTE)',fF(con.ceil)],['Billing Cycle','Bi-weekly'],['ODC Cap',fF(Math.round(con.ceil*.15))]]:
@@ -2706,7 +2708,7 @@ function AppMain({user,onLogout}){
   // Load from API on mount
   useEffect(()=>{
     api.get('/opportunities').then(d=>{if(d&&d.length){sOp(d.map(r=>({id:r.id,title:r.title,agency:r.agency,svc:r.service_type,value:r.value,stage:r.stage,owner:{i:r.owner_initials,n:r.owner_name},org:ORGS.find(o=>o.id===r.org_id)||ORGS[0],readiness:r.readiness,risk:r.risk,due:r.due_date,naics:r.naics,sol:r.solicitation,notes:r.notes||''})));setDbC(true)}});
-    api.get('/contracts').then(d=>{if(d&&d.length)sCo(d.map(r=>({id:r.id,title:r.title,cu:r.customer,org:ORGS.find(o=>o.id===r.org_id)||ORGS[0],ow:{i:r.owner_initials,n:r.owner_name},type:r.contract_type,start:r.start_date,end:r.end_date,ceil:r.ceiling,fund:r.funded,st:r.status})))});
+    api.get('/contracts').then(d=>{if(d&&d.length)sCo(d.map(r=>({id:r.id,title:r.title,cu:r.customer,org:ORGS.find(o=>o.id===r.org_id)||ORGS[0],ow:{i:r.owner_initials,n:r.owner_name},type:r.contract_type,start:r.start_date,end:r.end_date,ceil:r.ceiling,fund:r.funded,st:r.status,custNum:r.customer_contract_num||''})))});
     api.get('/tasks').then(d=>{if(d&&d.length)sTk(d.map(r=>({id:r.id,title:r.title,desc:r.description,pri:r.priority,st:r.status,cat:r.category,owner:{i:r.owner_initials,n:r.owner_name},org:ORGS.find(o=>o.id===r.org_id)||ORGS[0],due:r.due_date,ref:r.related_ref,refType:r.related_type,created:r.created_at?.slice(0,10)})))});
   },[]);
   const[orgF,sOrgF]=useState('all');
@@ -2719,7 +2721,7 @@ function AppMain({user,onLogout}){
   const go=useCallback(p=>{sPg(p);sPk(k=>k+1)},[]);
   const toast=useCallback((type,title,msg)=>{const id=Date.now();sTs(t=>[...t,{id,type,title,msg}]);setTimeout(()=>sTs(t=>t.map(x=>x.id===id?{...x,out:true}:x)),3500);setTimeout(()=>sTs(t=>t.filter(x=>x.id!==id)),4000)},[]);
   const addOpp=useCallback(o=>{sOp(p=>[o,...p]);api.post('/opportunities',{id:o.id,title:o.title,agency:o.agency,service_type:o.svc,value:o.value,stage:o.stage,owner_initials:o.owner?.i,owner_name:o.owner?.n,org_id:o.org?.id,readiness:o.readiness,risk:o.risk,due_date:o.due,naics:o.naics,solicitation:o.sol,notes:o.notes})},[]);
-  const addCon=useCallback(c=>{sCo(p=>[c,...p]);api.post('/contracts',{id:c.id,title:c.title,customer:c.cu,org_id:c.org?.id,owner_initials:c.ow?.i,owner_name:c.ow?.n,contract_type:c.type,start_date:c.start,end_date:c.end,ceiling:c.ceil,funded:c.fund,status:c.st})},[]);
+  const addCon=useCallback(c=>{sCo(p=>[c,...p]);api.post('/contracts',{id:c.id,title:c.title,customer:c.cu,org_id:c.org?.id,owner_initials:c.ow?.i,owner_name:c.ow?.n,contract_type:c.type,start_date:c.start,end_date:c.end,ceiling:c.ceil,funded:c.fund,status:c.st,customer_contract_num:c.custNum})},[]);
   const updOpp=useCallback((id,u)=>{sOp(p=>p.map(o=>o.id===id?{...o,...u}:o));api.patch(`/opportunities/${id}`,u)},[]);
   const updCon=useCallback((id,u)=>{sCo(p=>p.map(c=>c.id===id?{...c,...u}:c));api.patch(`/contracts/${id}`,u)},[]);
   const addTask=useCallback(t=>{sTk(p=>[t,...p]);api.post('/tasks',{id:t.id,title:t.title,description:t.desc,priority:t.pri,status:t.st,category:t.cat,owner_initials:t.owner?.i,owner_name:t.owner?.n,org_id:t.org?.id,due_date:t.due,related_ref:t.ref,related_type:t.refType})},[]);

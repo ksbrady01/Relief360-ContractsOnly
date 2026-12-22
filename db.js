@@ -51,6 +51,7 @@ CREATE TABLE IF NOT EXISTS contracts (
   ceiling REAL DEFAULT 0,
   funded REAL DEFAULT 0,
   status TEXT DEFAULT 'Draft',
+  customer_contract_num TEXT DEFAULT '',
   created_at DATETIME DEFAULT CURRENT_TIMESTAMP,
   updated_at DATETIME DEFAULT CURRENT_TIMESTAMP
 );
@@ -228,19 +229,19 @@ function seedIfEmpty() {
   insOppMany();
 
   // Contracts
-  const insCon = db.prepare('INSERT INTO contracts (id,title,customer,org_id,owner_initials,owner_name,contract_type,start_date,end_date,ceiling,funded,status) VALUES (?,?,?,?,?,?,?,?,?,?,?,?)');
+  const insCon = db.prepare('INSERT INTO contracts (id,title,customer,org_id,owner_initials,owner_name,contract_type,start_date,end_date,ceiling,funded,status,customer_contract_num) VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?)');
   const CU = ['U.S. General Services Admin. (GSA)','U.S. Dept. of Veterans Affairs (VA)','U.S. Dept. of Homeland Security (DHS)','U.S. Army Corps of Engineers (USACE)','U.S. Dept. of Defense (DoD)','U.S. Dept. of HHS','U.S. Dept. of Agriculture (USDA)','U.S. Dept. of Transportation (DOT)'];
   const contracts = [
-    ['FA-00127','Federal Janitorial Services',CU[0],'o1','MC','M. Carter','Government','2024-01-01','2026-12-31',3600000,2400000,'Active'],
-    ['FA-00131','Grounds Maintenance Services',CU[1],'o2','JR','J. Rivera','Government','2024-04-01','2026-09-30',1200000,600000,'Pending Approval'],
-    ['FA-00134','Facility Services Operations',CU[2],'o1','SP','S. Patel','Government','2025-01-01','2027-12-31',5000000,3750000,'Active'],
-    ['FA-00139','Janitorial & Facility Support',CU[6],'o3','RL','R. Lawson','Service Agreement','2023-07-01','2026-06-30',2000000,1200000,'Renewal Review'],
-    ['FA-00142','Grounds & Exterior Maint.',CU[7],'o3','EM','E. Morgan','Government','2024-01-01','2026-12-31',1800000,1440000,'Active'],
-    ['FA-00145','Building Custodial Services',CU[0],'o1','MC','M. Carter','Government','2025-04-01','2027-03-31',2800000,1900000,'Active'],
-    ['FA-00148','Facility Maint. – Region 3',CU[4],'o2','AR','A. Rodriguez','Subcontract','2024-09-01','2026-08-15',1500000,800000,'Pending Approval'],
-    ['FA-00151','Janitorial – Medical Center',CU[5],'o3','SP','S. Patel','Government','2024-12-01','2026-11-30',3200000,2100000,'Active'],
-    ['FA-00154','Grounds – Installation Site',CU[4],'o1','JP','J. Patel','Government','2025-07-01','2027-06-30',900000,450000,'Active'],
-    ['FA-00157','Exterior Maint. – Complex',CU[1],'o3','EM','E. Morgan','Service Agreement','2023-05-01','2026-04-30',1100000,880000,'Renewal Review'],
+    ['FA-00127','Federal Janitorial Services',CU[0],'o1','MC','M. Carter','Government','2024-01-01','2026-12-31',3600000,2400000,'Active','GS-07F-0127-MOD04'],
+    ['FA-00131','Grounds Maintenance Services',CU[1],'o2','JR','J. Rivera','Government','2024-04-01','2026-09-30',1200000,600000,'Pending Approval','VA-257-14-D-0131'],
+    ['FA-00134','Facility Services Operations',CU[2],'o1','SP','S. Patel','Government','2025-01-01','2027-12-31',5000000,3750000,'Active','HSCEDM-15-D-0134-MOD02'],
+    ['FA-00139','Janitorial & Facility Support',CU[6],'o3','RL','R. Lawson','Service Agreement','2023-07-01','2026-06-30',2000000,1200000,'Renewal Review','AG-3142-S-23-0139-MOD02'],
+    ['FA-00142','Grounds & Exterior Maint.',CU[7],'o3','EM','E. Morgan','Government','2024-01-01','2026-12-31',1800000,1440000,'Active','DTFH-61-14-D-0142'],
+    ['FA-00145','Building Custodial Services',CU[0],'o1','MC','M. Carter','Government','2025-04-01','2027-03-31',2800000,1900000,'Active','GS-07F-0145'],
+    ['FA-00148','Facility Maint. – Region 3',CU[4],'o2','AR','A. Rodriguez','Subcontract','2024-09-01','2026-08-15',1500000,800000,'Pending Approval','W912DY-24-D-0148'],
+    ['FA-00151','Janitorial – Medical Center',CU[5],'o3','SP','S. Patel','Government','2024-12-01','2026-11-30',3200000,2100000,'Active','HHSM-500-24-0151-MOD01'],
+    ['FA-00154','Grounds – Installation Site',CU[4],'o1','JP','J. Patel','Government','2025-07-01','2027-06-30',900000,450000,'Active','W912DY-25-D-0154'],
+    ['FA-00157','Exterior Maint. – Complex',CU[1],'o3','EM','E. Morgan','Service Agreement','2023-05-01','2026-04-30',1100000,880000,'Renewal Review','VA-257-13-S-0157-MOD01'],
   ];
   const insConMany = db.transaction(() => { contracts.forEach(c => insCon.run(...c)); });
   insConMany();
