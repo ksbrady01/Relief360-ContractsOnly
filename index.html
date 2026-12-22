@@ -524,7 +524,7 @@ function Intel(){
     {id:'STG-003',subject:'Rate Adjustment: FA-00131 Annual Escalation',from:'contracting@gsa.gov',detected:'Dec 5, 2026',con:'FA-00131',type:'mod',pri:'low',st:'applied',changes:[{f:'Labor Rate',old:'$42.50/hr',nw:'$44.10/hr'}]}
   ]);
   const[scanning,setScanning]=useState(false);
-  if(pan)return <button onClick={()=>setPan(false)} className="absolute right-0 top-4 bg-white shadow-xl rounded-l-xl px-3 py-4 z-20 hover:bg-slate-50 hover:px-4 transition-all duration-300" style={{animation:'glow 2s infinite'}}><I.Star c="#2563EB" s={20}/></button>;
+  if(pan)return <button onClick={()=>setPan(false)} className="absolute right-0 top-1/4 bg-gradient-to-r from-blue-500 to-indigo-600 shadow-2xl rounded-l-2xl px-3 py-5 z-20 hover:px-5 transition-all duration-300 flex flex-col items-center gap-2 group" style={{animation:'glow 2s infinite',boxShadow:'0 8px 32px -4px rgba(37,99,235,.4)'}} title="Open Relief Intelligence"><I.Star c="white" s={22}/><span className="text-white text-[9px] font-black uppercase tracking-widest writing-mode-vertical" style={{writingMode:'vertical-rl',textOrientation:'mixed',letterSpacing:'.15em'}}>INTEL</span></button>;
 
   // Contextual insights based on current page and data
   const overdue=tasks.filter(t=>t.st!=='Complete'&&new Date(t.due)<new Date());
