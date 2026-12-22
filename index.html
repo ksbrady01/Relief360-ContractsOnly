@@ -934,6 +934,40 @@ function UploadForm({docs,toast,orgF,onClose}){
   <button onClick={submit} disabled={uploading} className={`px-5 py-2.5 rounded-xl text-[13px] font-black text-white bg-gradient-to-r from-royal-500 to-royal-600 btn-spring shadow-lg shadow-blue-500/20 flex items-center gap-2 ${uploading?'opacity-70':''}`}>{uploading?'Uploading...':'Upload Document'}</button></div>
   </div>
 }
+function OppDetail({opp,onUpdate,onAward,toast}){
+  const[editing,setEditing]=useState(false);
+  const[eTitle,setETitle]=useState(opp.title);const[eAgency,setEAgency]=useState(opp.agency);const[eSvc,setESvc]=useState(opp.svc);
+  const[eValue,setEValue]=useState(opp.value);const[eDue,setEDue]=useState(opp.due);const[eRisk,setERisk]=useState(opp.risk);
+  const[eStage,setEStage]=useState(opp.stage);const[eNaics,setENaics]=useState(opp.naics||'');const[eSol,setESol]=useState(opp.sol||'');const[eNotes,setENotes]=useState(opp.notes||'');
+  const saveOpp=()=>{onUpdate(opp.id,{title:eTitle,agency:eAgency,svc:eSvc,value:Number(eValue),due:eDue,risk:eRisk,stage:eStage,naics:eNaics,sol:eSol,notes:eNotes});toast('success','Opportunity Saved','Changes saved to database');setEditing(false)};
+  return <div>
+    <div className="flex gap-2 mb-4"><span className="text-[14px] font-black text-royal-500">{opp.id}</span><span className="px-2.5 py-0.5 rounded-xl text-[12px] font-black" style={{background:SC[opp.stage]+'20',color:SC[opp.stage]}}>{opp.stage}</span>
+      <button onClick={()=>setEditing(!editing)} className="ml-auto px-2.5 py-1 rounded-lg text-[11px] font-black bg-slate-100 text-slate-600 hover:bg-slate-200 transition-colors">{editing?'Cancel':'Edit'}</button>
+    </div>
+    {editing?<div className="p-4 rounded-xl border-2 border-royal-200 bg-royal-50/30 mb-5 fu">
+      <h4 className="text-[14px] font-black text-slate-800 mb-3">Edit Opportunity</h4>
+      <div className="grid grid-cols-2 gap-3 mb-3">
+        <div className="col-span-2"><label className="text-[11px] font-black text-slate-400 uppercase tracking-widest block mb-1">Title</label><input className="field-fancy" value={eTitle} onChange={e=>setETitle(e.target.value)}/></div>
+        <div><label className="text-[11px] font-black text-slate-400 uppercase tracking-widest block mb-1">Agency</label><select className="field-fancy" value={eAgency} onChange={e=>setEAgency(e.target.value)}>{AG.map(a=><option key={a}>{a}</option>)}</select></div>
+        <div><label className="text-[11px] font-black text-slate-400 uppercase tracking-widest block mb-1">Service Type</label><select className="field-fancy" value={eSvc} onChange={e=>setESvc(e.target.value)}>{SV.map(s=><option key={s}>{s}</option>)}</select></div>
+        <div><label className="text-[11px] font-black text-slate-400 uppercase tracking-widest block mb-1">Value ($)</label><input className="field-fancy" type="number" value={eValue} onChange={e=>setEValue(e.target.value)}/></div>
+        <div><label className="text-[11px] font-black text-slate-400 uppercase tracking-widest block mb-1">Due Date</label><input className="field-fancy" type="date" value={eDue} onChange={e=>setEDue(e.target.value)}/></div>
+        <div><label className="text-[11px] font-black text-slate-400 uppercase tracking-widest block mb-1">Stage</label><select className="field-fancy" value={eStage} onChange={e=>setEStage(e.target.value)}>{[...STG,'Awarded','No Bid'].map(s=><option key={s}>{s}</option>)}</select></div>
+        <div><label className="text-[11px] font-black text-slate-400 uppercase tracking-widest block mb-1">Risk</label><select className="field-fancy" value={eRisk} onChange={e=>setERisk(e.target.value)}>{RK.map(r=><option key={r}>{r}</option>)}</select></div>
+        <div><label className="text-[11px] font-black text-slate-400 uppercase tracking-widest block mb-1">NAICS</label><input className="field-fancy" value={eNaics} onChange={e=>setENaics(e.target.value)}/></div>
+        <div><label className="text-[11px] font-black text-slate-400 uppercase tracking-widest block mb-1">Solicitation #</label><input className="field-fancy" value={eSol} onChange={e=>setESol(e.target.value)}/></div>
+        <div className="col-span-2"><label className="text-[11px] font-black text-slate-400 uppercase tracking-widest block mb-1">Notes</label><textarea className="field-fancy" rows={2} value={eNotes} onChange={e=>setENotes(e.target.value)}/></div>
+      </div>
+      <div className="flex gap-2"><button onClick={saveOpp} className="px-4 py-2 rounded-xl text-[13px] font-black bg-royal-500 text-white btn-spring">Save Changes</button><button onClick={()=>setEditing(false)} className="px-4 py-2 rounded-xl text-[13px] font-black bg-slate-100 text-slate-600">Cancel</button></div>
+    </div>
+    :<div className="space-y-3 mb-5">{[['Agency',opp.agency],['Service',opp.svc],['Organization',opp.org.name],['Owner',opp.owner.n],['Due',fD(opp.due)],['Value',fF(opp.value)],['Readiness',opp.readiness+'%'],['Risk',opp.risk],['NAICS',opp.naics||'—'],['Solicitation',opp.sol||'—'],['Notes',opp.notes||'—']].map(([k,v],i)=><div key={i} className="flex justify-between py-2 border-b border-slate-50 fu" style={{animationDelay:`${i*.03}s`}}><span className="text-slate-500 font-bold text-[14px]">{k}</span><span className="font-black text-slate-800 text-[14px]">{v}</span></div>)}</div>}
+    {/* Stage Actions */}
+    <div className="space-y-2 fu" style={{animationDelay:'.35s'}}>
+      {opp.stage==='Submitted'&&<button onClick={onAward} className="w-full bg-gradient-to-r from-emerald-500 to-emerald-600 text-white text-[14px] font-black py-3 rounded-xl btn-spring flex items-center justify-center gap-2 shadow-lg shadow-emerald-500/20"><I.Check s={16} c="white"/>Award — Convert to Contract</button>}
+      {opp.stage!=='Submitted'&&STG.includes(opp.stage)&&<button onClick={()=>{const ni=STG.indexOf(opp.stage)+1;if(ni<STG.length){onUpdate(opp.id,{stage:STG[ni]});toast('success','Advanced',`Moved to ${STG[ni]}`)}}} className="w-full bg-gradient-to-r from-royal-500 to-royal-600 text-white text-[13px] font-black py-2.5 rounded-xl btn-spring flex items-center justify-center gap-2 shadow-lg shadow-blue-500/20">Advance to {STG[Math.min(STG.indexOf(opp.stage)+1,4)]} <I.ArrR s={14} c="white"/></button>}
+    </div>
+  </div>
+}
 function AwardForm({opp,onClose,onDone}){
   const{addCon,updOpp,toast,go}=useApp();
   const[cId,setCId]=useState(`FA-${String(190+Math.floor(Math.random()*10)).padStart(5,'0')}`);
@@ -1014,14 +1048,7 @@ function BidOpps(){
     </div>}
     <Modal open={modal} onClose={()=>setModal(false)} title="New Bid Opportunity" w><NewOppForm onClose={()=>setModal(false)}/></Modal>
     <Drawer open={!!det} onClose={()=>setDet(null)} title={det?.title||''}>
-      {det&&<div><div className="flex gap-2 mb-5"><span className="text-[14px] font-black text-royal-500">{det.id}</span><span className="px-2.5 py-0.5 rounded-xl text-[12px] font-black" style={{background:SC[det.stage]+'20',color:SC[det.stage]}}>{det.stage}</span></div>
-        <div className="space-y-3 mb-5">{[['Agency',det.agency],['Service',det.svc],['Organization',det.org.name],['Owner',det.owner.n],['Due',fD(det.due)],['Value',fF(det.value)],['Readiness',det.readiness+'%'],['Risk',det.risk],['NAICS',det.naics||'—'],['Solicitation',det.sol||'—']].map(([k,v],i)=><div key={i} className="flex justify-between py-2 border-b border-slate-50 fu" style={{animationDelay:`${i*.03}s`}}><span className="text-slate-500 font-bold text-[14px]">{k}</span><span className="font-black text-slate-800 text-[14px]">{v}</span></div>)}</div>
-        {/* Stage Actions */}
-        <div className="space-y-2 fu" style={{animationDelay:'.35s'}}>
-          {det.stage==='Submitted'&&<button onClick={()=>setAwardM(det)} className="w-full bg-gradient-to-r from-emerald-500 to-emerald-600 text-white text-[14px] font-black py-3 rounded-xl btn-spring flex items-center justify-center gap-2 shadow-lg shadow-emerald-500/20"><I.Check s={16} c="white"/>Award — Convert to Contract</button>}
-          {det.stage!=='Submitted'&&STG.includes(det.stage)&&<button onClick={()=>{const ni=STG.indexOf(det.stage)+1;if(ni<STG.length){updOpp(det.id,{stage:STG[ni]});setDet({...det,stage:STG[ni]});toast('success','Advanced',`→ ${STG[ni]}`)}}} className="w-full bg-gradient-to-r from-royal-500 to-royal-600 text-white text-[13px] font-black py-2.5 rounded-xl btn-spring flex items-center justify-center gap-2 shadow-lg shadow-blue-500/20">Advance to {STG[Math.min(STG.indexOf(det.stage)+1,4)]} <I.ArrR s={14} c="white"/></button>}
-        </div>
-      </div>}
+      {det&&<OppDetail opp={det} onUpdate={(id,u)=>{updOpp(id,u);setDet({...det,...u})}} onAward={()=>setAwardM(det)} toast={toast}/>}
     </Drawer>
     {/* AWARD / CONVERT TO CONTRACT MODAL */}
     <Modal open={!!awardM} onClose={()=>setAwardM(null)} title="Award — Convert to Contract" w>{awardM&&<AwardForm opp={awardM} onClose={()=>setAwardM(null)} onDone={()=>{setAwardM(null);setDet(null)}}/>}</Modal>
@@ -1230,8 +1257,13 @@ function DocRow({d,i,toast}){
   </div>
 }
 function ConDetail({con}){
-  const{go,toast}=useApp();
+  const{go,toast,updCon}=useApp();
   const[tab,setTab]=useState('Overview');
+  const[editing,setEditing]=useState(false);
+  const[eTitle,setETitle]=useState(con.title);const[eCu,setECu]=useState(con.cu);const[eType,setEType]=useState(con.type);
+  const[eStart,setEStart]=useState(con.start);const[eEnd,setEEnd]=useState(con.end);const[eCeil,setECeil]=useState(con.ceil);
+  const[eFund,setEFund]=useState(con.fund);const[eSt,setESt]=useState(con.st);
+  const saveCon=()=>{updCon(con.id,{title:eTitle,cu:eCu,type:eType,start:eStart,end:eEnd,ceil:Number(eCeil),fund:Number(eFund),st:eSt});toast('success','Contract Saved','Changes saved to database');setEditing(false)};
   const tabs=['Overview','Modifications','Financials','Obligations','Documents','Activity'];
   const mods=MODS_DB[con.id]||[];
   const obligs=OBLIGS_DB[con.id]||[];
@@ -1240,7 +1272,9 @@ function ConDetail({con}){
 
   return <div>
     {/* Header badges */}
-    <div className="flex items-center gap-2 mb-1 fu"><span className="text-[15px] font-black text-royal-500">{con.id}</span><span className={`px-2.5 py-0.5 rounded-xl text-[12px] font-black ${stClr}`}>{con.st}</span><span className="px-2 py-0.5 rounded-lg text-[11px] font-bold bg-slate-100 text-slate-600">{con.type}</span></div>
+    <div className="flex items-center gap-2 mb-1 fu"><span className="text-[15px] font-black text-royal-500">{con.id}</span><span className={`px-2.5 py-0.5 rounded-xl text-[12px] font-black ${stClr}`}>{con.st}</span><span className="px-2 py-0.5 rounded-lg text-[11px] font-bold bg-slate-100 text-slate-600">{con.type}</span>
+      <button onClick={()=>setEditing(!editing)} className="ml-auto px-2.5 py-1 rounded-lg text-[11px] font-black bg-slate-100 text-slate-600 hover:bg-slate-200 transition-colors flex items-center gap-1">{editing?'Cancel':'Edit'}</button>
+    </div>
     <p className="text-[13px] text-slate-500 font-semibold mb-4 fu" style={{animationDelay:'.03s'}}>{con.cu}</p>
 
     {/* Tabs */}
@@ -1248,6 +1282,20 @@ function ConDetail({con}){
 
     {/* Overview Tab */}
     {tab==='Overview'&&<div>
+      {editing&&<div className="p-4 rounded-xl border-2 border-royal-200 bg-royal-50/30 mb-5 fu">
+        <h4 className="text-[14px] font-black text-slate-800 mb-3">Edit Contract</h4>
+        <div className="grid grid-cols-2 gap-3 mb-3">
+          <div className="col-span-2"><label className="text-[11px] font-black text-slate-400 uppercase tracking-widest block mb-1">Title</label><input className="field-fancy" value={eTitle} onChange={e=>setETitle(e.target.value)}/></div>
+          <div><label className="text-[11px] font-black text-slate-400 uppercase tracking-widest block mb-1">Customer</label><select className="field-fancy" value={eCu} onChange={e=>setECu(e.target.value)}>{CU.map(c=><option key={c}>{c}</option>)}</select></div>
+          <div><label className="text-[11px] font-black text-slate-400 uppercase tracking-widest block mb-1">Type</label><select className="field-fancy" value={eType} onChange={e=>setEType(e.target.value)}>{['Government','Subcontract','Service Agreement','IDIQ','Time & Materials','Firm Fixed Price','Cost Plus','BPA','BOA','Vendor Agreement','NDA','Teaming Agreement'].map(t=><option key={t}>{t}</option>)}</select></div>
+          <div><label className="text-[11px] font-black text-slate-400 uppercase tracking-widest block mb-1">Start Date</label><input className="field-fancy" type="date" value={eStart} onChange={e=>setEStart(e.target.value)}/></div>
+          <div><label className="text-[11px] font-black text-slate-400 uppercase tracking-widest block mb-1">End Date</label><input className="field-fancy" type="date" value={eEnd} onChange={e=>setEEnd(e.target.value)}/></div>
+          <div><label className="text-[11px] font-black text-slate-400 uppercase tracking-widest block mb-1">Ceiling ($)</label><input className="field-fancy" type="number" value={eCeil} onChange={e=>setECeil(e.target.value)}/></div>
+          <div><label className="text-[11px] font-black text-slate-400 uppercase tracking-widest block mb-1">Funded ($)</label><input className="field-fancy" type="number" value={eFund} onChange={e=>setEFund(e.target.value)}/></div>
+          <div><label className="text-[11px] font-black text-slate-400 uppercase tracking-widest block mb-1">Status</label><select className="field-fancy" value={eSt} onChange={e=>setESt(e.target.value)}>{['Draft','Active','Pending Approval','Renewal Review','Expired','Closed'].map(s=><option key={s}>{s}</option>)}</select></div>
+        </div>
+        <div className="flex gap-2"><button onClick={saveCon} className="px-4 py-2 rounded-xl text-[13px] font-black bg-royal-500 text-white btn-spring">Save Changes</button><button onClick={()=>setEditing(false)} className="px-4 py-2 rounded-xl text-[13px] font-black bg-slate-100 text-slate-600">Cancel</button></div>
+      </div>}
       <div className="space-y-2.5 mb-5">{[['Customer',con.cu],['Organization',con.org.name],['Owner',con.ow.n],['Type',con.type],['Effective Date',fD(con.start)],['End Date',fD(con.end)],['Ceiling',fF(con.ceil)],['Funded',fF(con.fund)],['Remaining',fF(con.ceil-con.fund)],
         // Contract-type-specific fields
         ...(con.type==='IDIQ'?[['Task Order Ceiling','Per task order'],['Ordering Period','5 Years'],['Min Guarantee',fF(Math.round(con.ceil*.02))],['IDIQ Vehicle','GSA MAS / OASIS']]:
