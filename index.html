@@ -269,6 +269,31 @@ function mkTasks(){return[
   {id:'TSK-014',title:'Compliance training records',desc:'Collect and file compliance training completion records for all site managers.',pri:'Low',st:'Complete',cat:'Compliance',owner:OW[6],org:ORGS[2],due:'2025-12-20',ref:null,refType:null,created:'2025-12-01'},
   {id:'TSK-015',title:'Transition plan – FA-00157',desc:'Draft transition plan for expiring complex maintenance contract.',pri:'Critical',st:'In Progress',cat:'Contract',owner:OW[6],org:ORGS[2],due:'2026-02-28',ref:'FA-00157',refType:'con',created:'2026-01-02'},
 ]}
+// Clauses seed per contract
+const CLAUSES_DB={
+  'FA-00127':[
+    {id:'CL-001',num:'FAR 52.212-4',title:'Contract Terms and Conditions — Commercial Products',type:'FAR',st:'Active',notes:'Standard commercial terms. Alt I applies.'},
+    {id:'CL-002',num:'FAR 52.217-9',title:'Option to Extend the Term of the Contract',type:'FAR',st:'Active',notes:'Government may extend for 3 additional one-year periods.'},
+    {id:'CL-003',num:'FAR 52.222-41',title:'Service Contract Labor Standards',type:'FAR',st:'Active',notes:'SCA wage determination WD-2024-0127 applies.'},
+    {id:'CL-004',num:'FAR 52.232-18',title:'Availability of Funds',type:'FAR',st:'Active',notes:'Funding subject to annual appropriation.'},
+    {id:'CL-005',num:'GSAR 552.270-1',title:'Instructions to Offerors — Acquisition of Leasehold Interests',type:'GSAR',st:'Active',notes:'GSA-specific leasehold clause.'},
+    {id:'CL-006',num:'DFARS 252.204-7012',title:'Safeguarding Covered Defense Information',type:'DFARS',st:'Active',notes:'NIST SP 800-171 compliance required.'},
+    {id:'CL-007',num:'H-001',title:'Key Personnel',type:'Custom',st:'Active',notes:'PM and Site Supervisor designated as key. 30-day advance notice for replacement.'},
+    {id:'CL-008',num:'H-002',title:'Quality Control Plan',type:'Custom',st:'Active',notes:'Contractor shall submit QCP within 30 days of award.'},
+  ],
+  'FA-00134':[
+    {id:'CL-001',num:'FAR 52.212-4',title:'Contract Terms and Conditions — Commercial Products',type:'FAR',st:'Active',notes:''},
+    {id:'CL-002',num:'FAR 52.216-7',title:'Allowable Cost and Payment',type:'FAR',st:'Active',notes:'Cost-reimbursement clause.'},
+    {id:'CL-003',num:'FAR 52.222-41',title:'Service Contract Labor Standards',type:'FAR',st:'Active',notes:''},
+    {id:'CL-004',num:'H-001',title:'Transition Plan',type:'Custom',st:'Active',notes:'60-day transition period at contract end.'},
+    {id:'CL-005',num:'H-002',title:'Organizational Conflict of Interest',type:'Custom',st:'Active',notes:'Contractor certifies no OCI exists.'},
+  ],
+};
+const defaultClauses=[
+  {id:'CL-001',num:'FAR 52.212-4',title:'Contract Terms and Conditions — Commercial Products',type:'FAR',st:'Active',notes:''},
+  {id:'CL-002',num:'FAR 52.222-41',title:'Service Contract Labor Standards',type:'FAR',st:'Active',notes:''},
+  {id:'CL-003',num:'FAR 52.232-18',title:'Availability of Funds',type:'FAR',st:'Active',notes:''},
+];
 const OBLIGS_DB={
   'FA-00127':[{id:'OBL-001',title:'Monthly Performance Report',due:'2026-01-31',rec:'Monthly',st:'Complete',owner:'M. Carter'},{id:'OBL-002',title:'Quality Control Inspection',due:'2026-02-15',rec:'Quarterly',st:'Upcoming',owner:'M. Carter'},{id:'OBL-003',title:'Annual Insurance Certificate',due:'2026-03-01',rec:'Annual',st:'Upcoming',owner:'J. Davis'}],
   'FA-00134':[{id:'OBL-001',title:'Deliverable: Staffing Plan',due:'2025-02-01',rec:'One-time',st:'Complete',owner:'S. Patel'},{id:'OBL-002',title:'Monthly Invoice Submission',due:'2026-01-15',rec:'Monthly',st:'Complete',owner:'S. Patel'}],
@@ -1257,6 +1282,65 @@ function DocRow({d,i,toast}){
     </div>}
   </div>
 }
+function ClausesTab({conId,toast}){
+  const[clauses,setClauses]=useState(CLAUSES_DB[conId]||defaultClauses);
+  const[addM,setAddM]=useState(false);const[selCl,setSelCl]=useState(null);
+  const[nNum,setNNum]=useState('');const[nTitle,setNTitle]=useState('');const[nType,setNType]=useState('FAR');const[nNotes,setNNotes]=useState('');
+  const addClause=()=>{
+    if(!nNum.trim()||!nTitle.trim()){toast('error','Required','Clause number and title are required');return}
+    const nc={id:`CL-${String(clauses.length+1).padStart(3,'0')}`,num:nNum,title:nTitle,type:nType,st:'Active',notes:nNotes};
+    setClauses([...clauses,nc]);setAddM(false);setNNum('');setNTitle('');setNNotes('');
+    toast('success','Clause Added',`${nNum} — ${nTitle}`);
+  };
+  const removeCl=(id)=>{setClauses(clauses.filter(c=>c.id!==id));toast('info','Removed','Clause removed from contract')};
+  const toggleSt=(id)=>{setClauses(clauses.map(c=>c.id===id?{...c,st:c.st==='Active'?'Inactive':'Active'}:c))};
+  const tC={FAR:'bg-blue-100 text-blue-700',DFARS:'bg-purple-100 text-purple-700',GSAR:'bg-teal-100 text-teal-700',Custom:'bg-amber-100 text-amber-700'};
+  return <div>
+    <div className="flex items-center justify-between mb-4">
+      <div><span className="text-[14px] font-black text-slate-800">{clauses.length} Clauses</span><span className="text-[12px] text-slate-500 font-semibold ml-2">{clauses.filter(c=>c.st==='Active').length} active</span></div>
+      <button onClick={()=>setAddM(!addM)} className="bg-gradient-to-r from-royal-500 to-royal-600 text-white px-3 py-1.5 rounded-xl text-[12px] font-black flex items-center gap-1 btn-spring"><I.Plus s={12}/>Add Clause</button>
+    </div>
+    {addM&&<div className="p-4 rounded-xl border-2 border-royal-200 bg-royal-50/30 mb-4 fu">
+      <h4 className="text-[13px] font-black text-slate-800 mb-3">Add Contract Clause</h4>
+      <div className="grid grid-cols-2 gap-3 mb-3">
+        <div><label className="text-[11px] font-black text-slate-400 uppercase tracking-widest block mb-1">Clause Number</label><input className="field-fancy" value={nNum} onChange={e=>setNNum(e.target.value)} placeholder="e.g. FAR 52.212-4"/></div>
+        <div><label className="text-[11px] font-black text-slate-400 uppercase tracking-widest block mb-1">Type</label><select className="field-fancy" value={nType} onChange={e=>setNType(e.target.value)}>{['FAR','DFARS','GSAR','Custom'].map(t=><option key={t}>{t}</option>)}</select></div>
+        <div className="col-span-2"><label className="text-[11px] font-black text-slate-400 uppercase tracking-widest block mb-1">Title</label><input className="field-fancy" value={nTitle} onChange={e=>setNTitle(e.target.value)} placeholder="Contract Terms and Conditions..."/></div>
+        <div className="col-span-2"><label className="text-[11px] font-black text-slate-400 uppercase tracking-widest block mb-1">Notes</label><textarea className="field-fancy" rows={2} value={nNotes} onChange={e=>setNNotes(e.target.value)} placeholder="Applicability notes, deviations, special conditions..."/></div>
+      </div>
+      <div className="flex gap-2"><button onClick={addClause} className="px-4 py-2 rounded-xl text-[12px] font-black bg-royal-500 text-white btn-spring">Add Clause</button><button onClick={()=>setAddM(false)} className="px-4 py-2 rounded-xl text-[12px] font-black bg-slate-100 text-slate-600">Cancel</button></div>
+    </div>}
+    <div className="space-y-2">{clauses.map((cl,i)=><div key={cl.id} className={`rounded-xl border overflow-hidden transition-all fu ${selCl===cl.id?'border-royal-300 bg-royal-50/20':'border-slate-100 hover:border-slate-200'}`} style={{animationDelay:`${i*.03}s`}}>
+      <div className="flex items-center gap-3 p-3 cursor-pointer" onClick={()=>setSelCl(selCl===cl.id?null:cl.id)}>
+        <div className={`w-2 h-2 rounded-full shrink-0 ${cl.st==='Active'?'bg-emerald-500':'bg-slate-300'}`}></div>
+        <span className={`px-2 py-0.5 rounded-lg text-[10px] font-black shrink-0 ${tC[cl.type]||'bg-slate-100 text-slate-600'}`}>{cl.type}</span>
+        <span className="text-[13px] font-black text-royal-600 shrink-0 w-28">{cl.num}</span>
+        <span className="text-[13px] font-bold text-slate-800 flex-1 truncate">{cl.title}</span>
+        <span className={`text-[10px] font-black px-1.5 py-0.5 rounded ${cl.st==='Active'?'bg-emerald-100 text-emerald-700':'bg-slate-100 text-slate-500'}`}>{cl.st}</span>
+        <svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="#94A3B8" strokeWidth="3" strokeLinecap="round" className={`transition-transform shrink-0 ${selCl===cl.id?'rotate-180':''}`}><polyline points="6 9 12 15 18 9"/></svg>
+      </div>
+      {selCl===cl.id&&<div className="px-3 pb-3 border-t border-slate-100 pt-2" style={{animation:'fadeUp .2s var(--smooth) both'}}>
+        {cl.notes&&<p className="text-[12px] text-slate-600 font-semibold mb-3 p-2 bg-slate-50 rounded-lg">{cl.notes}</p>}
+        <div className="flex gap-2">
+          <button onClick={()=>{toggleSt(cl.id);toast('info',cl.st==='Active'?'Deactivated':'Activated',cl.num)}} className="px-3 py-1.5 rounded-lg text-[11px] font-black bg-slate-100 text-slate-700 hover:bg-slate-200">{cl.st==='Active'?'Deactivate':'Activate'}</button>
+          <button onClick={()=>removeCl(cl.id)} className="px-3 py-1.5 rounded-lg text-[11px] font-black bg-red-50 text-red-600 hover:bg-red-100">Remove</button>
+          <button onClick={()=>toast('info','Copied',`${cl.num} copied`)} className="px-3 py-1.5 rounded-lg text-[11px] font-black bg-slate-100 text-slate-700 hover:bg-slate-200">Copy Reference</button>
+        </div>
+      </div>}
+    </div>)}</div>
+    {clauses.length===0&&<div className="text-center py-8"><p className="text-[15px] font-bold text-slate-400">No clauses added</p><p className="text-[13px] text-slate-400 mt-1">Click "Add Clause" to include FAR, DFARS, or custom clauses.</p></div>}
+    <div className="mt-4 p-3 rounded-xl bg-slate-50 border border-slate-100">
+      <span className="text-[11px] font-black text-slate-400 uppercase tracking-widest">Quick Add Standard Clauses</span>
+      <div className="flex flex-wrap gap-1.5 mt-2">{[
+        {n:'FAR 52.204-25',t:'Prohibition on Contracting for Hardware/Software from Covered Sources'},
+        {n:'FAR 52.219-8',t:'Utilization of Small Business Concerns'},
+        {n:'FAR 52.222-50',t:'Combating Trafficking in Persons'},
+        {n:'FAR 52.223-18',t:'Encouraging Contractor Policies to Ban Text Messaging'},
+        {n:'DFARS 252.225-7001',t:'Buy American and Balance of Payments Program'},
+      ].filter(q=>!clauses.find(c=>c.num===q.n)).map((q,i)=><button key={i} onClick={()=>{setClauses([...clauses,{id:`CL-${String(clauses.length+1).padStart(3,'0')}`,num:q.n,title:q.t,type:q.n.startsWith('DFARS')?'DFARS':'FAR',st:'Active',notes:''}]);toast('success','Added',q.n)}} className="px-2.5 py-1 rounded-lg text-[10px] font-bold bg-white border border-slate-200 text-slate-700 hover:border-royal-300 hover:bg-royal-50 transition-all">{q.n}</button>)}</div>
+    </div>
+  </div>
+}
 function ConDetail({con}){
   const{go,toast,updCon}=useApp();
   const[tab,setTab]=useState('Overview');
@@ -1265,7 +1349,7 @@ function ConDetail({con}){
   const[eStart,setEStart]=useState(con.start);const[eEnd,setEEnd]=useState(con.end);const[eCeil,setECeil]=useState(con.ceil);
   const[eFund,setEFund]=useState(con.fund);const[eSt,setESt]=useState(con.st);const[eCustNum,setECustNum]=useState(con.custNum||'');
   const saveCon=()=>{updCon(con.id,{title:eTitle,cu:eCu,type:eType,start:eStart,end:eEnd,ceil:Number(eCeil),fund:Number(eFund),st:eSt,custNum:eCustNum});toast('success','Contract Saved','Changes saved to database');setEditing(false)};
-  const tabs=['Overview','Modifications','Financials','Obligations','Documents','Activity'];
+  const tabs=['Overview','Clauses','Modifications','Financials','Obligations','Documents','Activity'];
   const mods=MODS_DB[con.id]||[];
   const obligs=OBLIGS_DB[con.id]||[];
   const fundPct=con.ceil>0?Math.round(con.fund/con.ceil*100):0;
@@ -1329,6 +1413,9 @@ function ConDetail({con}){
         </div>
       </div>}
     </div>}
+
+    {/* Clauses Tab */}
+    {tab==='Clauses'&&<ClausesTab conId={con.id} toast={toast}/>}
 
     {/* Modifications Tab */}
     {tab==='Modifications'&&<div>
